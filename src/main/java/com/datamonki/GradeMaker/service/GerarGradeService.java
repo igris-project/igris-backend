@@ -29,10 +29,10 @@ public class GerarGradeService {
 	
     // Construtor para injetar WebClient
     public GerarGradeService(WebClient.Builder webClientBuilder) {
-        this.webClient = webClientBuilder.baseUrl("http://127.0.0.1:8000/api/v2/").build();
+        this.webClient = webClientBuilder.baseUrl("http://127.0.0.1:8000/api/").build();
     }
 	
-	public ResponseEntity<ApiResponse> getByGradeGen(){
+	public ResponseEntity<ApiResponse> getByGradeGenV2(){
 	    List<Matriz> matrizes = matrizRepository.findAll();
 	    List<Disponibilidade> disponibilidades = disponibilidadeRepository.findAll();
 
@@ -43,11 +43,31 @@ public class GerarGradeService {
 
 	    // Fazer a requisição POST corretamente
 	    GradeGeradaDto retorno = webClient.post()
-	            .uri("/gerar-grade/") 
+	            .uri("/v2/gerar-grade/") 
 	            .bodyValue(requestBody)  // Enviar o JSON correto
 	            .retrieve()
 	            .bodyToMono(GradeGeradaDto.class) 
 	            .block(); 
 	    return ResponseEntity.ok(new ApiResponse("Retorno", retorno));
 	}
+	
+	public ResponseEntity<ApiResponse> getByGradeGenV3(){
+	    List<Matriz> matrizes = matrizRepository.findAll();
+	    List<Disponibilidade> disponibilidades = disponibilidadeRepository.findAll();
+
+	    // Criar um mapa para enviar os dois objetos juntos no body
+	    Map<String, Object> requestBody = new HashMap<>();
+	    requestBody.put("matrizes", matrizes);
+	    requestBody.put("disponibilidades", disponibilidades);
+
+	    // Fazer a requisição POST corretamente
+	    GradeGeradaDto retorno = webClient.post()
+	            .uri("/v3/gerar-grade/") 
+	            .bodyValue(requestBody)  // Enviar o JSON correto
+	            .retrieve()
+	            .bodyToMono(GradeGeradaDto.class) 
+	            .block(); 
+	    return ResponseEntity.ok(new ApiResponse("Retorno", retorno));
+	}
+	
 }

@@ -20,9 +20,15 @@ public class GerarGradeController {
 	@Autowired
 	private GerarGradeJavaV1Service gerarGradeJavaV1Service;
 	
-	@GetMapping
-	public ResponseEntity<ApiResponse> getByGradeGen() {
-	        return gerarGradeService.getByGradeGen();
+	@GetMapping("/genetico/v2")
+	public ResponseEntity<ApiResponse> getByGradeGen2() {
+	        return gerarGradeService.getByGradeGenV2();
+	}
+	
+
+	@GetMapping("/genetico/v3")
+	public ResponseEntity<ApiResponse> getByGradeGen3() {
+	        return gerarGradeService.getByGradeGenV3();
 	}
 
     @GetMapping("/java/v1")
