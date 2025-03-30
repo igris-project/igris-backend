@@ -1,10 +1,10 @@
-package com.datamonki.ApiCadastro;
+package com.datamonki.GradeMaker;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class ApiCadastroApplicationTests {
+class GradeMakerApplicationTests {
 
 	@Test
 	void contextLoads() {
