@@ -1,93 +1,242 @@
-# BackEnd
+### Estrutura de pastas
+
+```mermaid
+graph TD
+    A[Api Cadastro] --> B[ApiCadastroApplication.java]
+    A --> C[Controller/]
+    A --> D[DTO/]
+    A --> E[Model/]
+    A --> F[Service/]
+    A --> G[Repository/]
+    A --> H[Exception/]
+    A --> I[Infra/]
+    A --> J[Response/]
+
+    H --> HA[IdNotFoundException.java]
+    H --> HB[ValidationException.java]
+
+    I --> IA[GlobalExceptionHandler.java]
+    I --> IB[Security/]
+
+    J --> JA[ApiResponse.java]
+```
+
+### Tabelas do banco de dados
+```sql
+CREATE TABLE curso (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(255)
+);
+
+CREATE TABLE turno (
+    id SERIAL PRIMARY KEY ,
+    descricao VARCHAR(255),
+    ativo INTEGER
+);
+
+CREATE TABLE disciplina (
+    id SERIAL PRIMARY KEY ,
+    nome VARCHAR(255)
+);
+
+CREATE TABLE professor (
+    id SERIAL PRIMARY KEY ,
+    nome VARCHAR(255)
+);
+
+CREATE TABLE dia_semana (
+    id SERIAL PRIMARY KEY ,
+    descricao VARCHAR(255),
+    ativo INTEGER
+);
+
+CREATE TABLE turma (
+    id SERIAL PRIMARY KEY ,
+    nome VARCHAR(255),
+    semestre INTEGER,
+    ano INTEGER,
+    id_curso INTEGER,
+    id_turno INTEGER,
+    FOREIGN KEY (id_curso) REFERENCES curso(id) ON DELETE CASCADE,
+    FOREIGN KEY (id_turno) REFERENCES turno(id) ON DELETE CASCADE
+);
+
+CREATE TABLE matriz (
+    id SERIAL PRIMARY KEY ,
+    id_turma INTEGER,
+    id_disciplina INTEGER,
+    ano INTEGER,
+    semestre INTEGER,
+    FOREIGN KEY (id_turma) REFERENCES turma(id) ON DELETE CASCADE,
+    FOREIGN KEY (id_disciplina) REFERENCES disciplina(id) ON DELETE CASCADE
+);
+
+CREATE TABLE disciplina_curso (
+    id SERIAL PRIMARY KEY ,
+    id_curso INTEGER,
+    id_disciplina INTEGER,
+    FOREIGN KEY (id_curso) REFERENCES curso(id) ON DELETE CASCADE,
+    FOREIGN KEY (id_disciplina) REFERENCES disciplina(id) ON DELETE CASCADE
+);
+
+CREATE TABLE disponibilidade (
+    id SERIAL PRIMARY KEY ,
+    semestre INTEGER,
+    ano INTEGER,
+    id_dia_semana INTEGER,
+    id_professor INTEGER,
+    id_turno INTEGER,
+    id_disciplina INTEGER,
+    FOREIGN KEY (id_professor) REFERENCES professor(id) ON DELETE CASCADE,
+    FOREIGN KEY (id_disciplina) REFERENCES disciplina(id) ON DELETE CASCADE,
+    FOREIGN KEY (id_dia_semana) REFERENCES dia_semana(id) ON DELETE CASCADE,
+    FOREIGN KEY (id_turno) REFERENCES turno(id) ON DELETE CASCADE
+);
+
+CREATE TABLE grade (
+    id SERIAL PRIMARY KEY ,
+	id_turma INTEGER,
+    seg INTEGER,
+    ter INTEGER,
+    qua INTEGER,
+    qui INTEGER,
+    sex INTEGER,
+    sab INTEGER,
+    versao INTEGER,
+    status INTEGER,
+	FOREIGN KEY (id_turma) REFERENCES turma(id) ON DELETE CASCADE
+);
+
+CREATE TABLE erros (
+    id SERIAL PRIMARY KEY,
+    versao INTEGER NOT NULL,
+    erros VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE config (
+    id SERIAL PRIMARY KEY,
+    campo VARCHAR(255) NOT NULL,
+    valor INTEGER NOT NULL
+);
+
+CREATE TABLE usuarios (
+    id BIGSERIAL PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL
+);
+CREATE TABLE roles (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE,
+    descricao TEXT
+);
+
+CREATE TABLE usuario_roles (
+    usuario_id BIGINT NOT NULL,
+    role_id BIGINT NOT NULL,
+    PRIMARY KEY (usuario_id, role_id),
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
+);
 
 
 
-## Getting started
+-- ______________________________________
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+INSERT INTO turno (descricao, ativo) VALUES
+('Matutino', 1),   -- 1
+('Vespertino', 1), -- 2
+('Noturno', 1);    -- 3
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+INSERT INTO dia_semana (descricao, ativo) VALUES
+('Domingo', 1),          -- 1
+('Segunda-feira', 1),    -- 2
+('Terça-feira', 1),      -- 3
+('Quarta-feira', 1),     -- 4
+('Quinta-feira', 1),     -- 5
+('Sexta-feira', 1),      -- 6
+('Sábado', 1);           -- 7
 
-## Add your files
+INSERT INTO professor (nome) VALUES
+('Alex Delgado Goncalves Casanas'),        -- 1
+('Alfredo Manoel de Oliveira Neto'),       -- 2
+('Eliel Silva da Cruz'),                   -- 3
+('Fernando Antonio Fernandes Anselmo'),    -- 4
+('Flavia Maria Alves Lopes'),              -- 5
+('Gabriel de Oliveira Alves'),             -- 6
+('Gleidson Porto Batista'),                -- 7
+('Herbert Antonio Moreira Severino'),      -- 8
+('Ione Ferrarini Goulart'),                -- 9
+('Kadidja Valeria Reginaldo de Oliveira'), -- 10
+('Karla Roberto Sartin'),                  -- 11
+('Leonardo Fillipe Marinho Araujo'),       -- 12
+('Leticia Toledo Maia Zoby'),              -- 13
+('Rafael Soares de Almeida'),              -- 14
+('Relyson Lima de Magalhaes Ramos'),       -- 15
+('Welton Dias de Lima'),                   -- 16
+('Wilson Amaral Martins');                 -- 17
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+INSERT INTO curso (nome) VALUES
+('Ciência da Computação (Bacharelado)'),          -- 1
+('CST em Análise e Desenvolvimento de Sistemas'), -- 2
+('Engenharia de Software (Bacharelado)'),         -- 3
+('Sistemas de Informação (Bacharelado)');         -- 4
+
+INSERT INTO disciplina (nome) VALUES
+('Análise e Projeto de Sistemas'),                -- 1
+('Análise e Projeto de Sistemas II'),             -- 2
+('Ciência de Dados e Aprendizagem de Máquina'),   -- 3
+('Computação Gráfica'),                           -- 4
+('Engenharia de Software'),                       -- 5
+('Estruturas de Dados I'),                        -- 6
+('Estruturas de Dados II'),                       -- 7
+('Fundamentos de Inteligência Artificial'),       -- 8
+('Gestão de Projeto em Sistemas de Informação'),  -- 9
+('Gestão de Sistemas de Informação e Métodos'),   -- 10
+('Laboratório de Banco de Dados'),                -- 11
+('Paradigmas de Linguagens de Programação'),      -- 12
+('Programação Para Dispositivos Móveis'),         -- 13
+('Programação Web'),                              -- 14
+('Projeto de Linguagens de Programação'),         -- 15
+('Redes de Computadores'),                        -- 16
+('Segurança e Auditoria de Sistemas'),            -- 17
+('Sistemas Operacionais'),                        -- 18
+('Técnicas de Desenvolvimento de Algoritmos'),    -- 19
+('Técnicas de Programação'),                      -- 20
+('Teoria Geral da Administração');                -- 21
+
+INSERT INTO disciplina_curso (id_curso, id_disciplina) VALUES
+(1, 1),
+(1, 3),
+(1, 4),
+(1, 6),
+(1, 7),
+(1, 12),
+(1, 14),
+(1, 15),
+(1, 16),
+(1, 18),
+(1, 19),
+(2, 2),
+(2, 5),
+(2, 13),
+(2, 14),
+(2, 16),
+(2, 18),
+(2, 19),
+(3, 5),
+(3, 14),
+(3, 20),
+(4, 1),
+(4, 5),
+(4, 8),
+(4, 9),
+(4, 10),
+(4, 11),
+(4, 16),
+(4, 17),
+(4, 19),
+(4, 21);
+
+
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/grademaker/backend.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab.com/grademaker/backend/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
