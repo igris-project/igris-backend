@@ -240,4 +240,3 @@ INSERT INTO disciplina_curso (id_curso, id_disciplina) VALUES
 
 
 ```
-
