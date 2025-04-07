@@ -31,9 +31,6 @@ public class DiaSemanaService {
 
     private void verificar(DiaSemanaDto diaSemanaDto) {
         List<String> messages = new ArrayList<>();
-        if (diaSemanaDto.ativo() != 0 && diaSemanaDto.ativo() != 1) {
-            messages.add("O campo ativo deve ser 0 (desativado) ou 1 (ativado)");
-        }
         if (!messages.isEmpty()) {
             throw new ValidationException(messages);
         }
@@ -60,7 +57,7 @@ public class DiaSemanaService {
         diaSemana.setAtivo(diaSemanaDto.ativo());
         diaSemanaRepository.save(diaSemana);
         
-        String status = diaSemanaDto.ativo() == 1 ? "ativado" : "desativado";
+        String status = diaSemanaDto.ativo() ? "ativado" : "desativado";
         return ResponseEntity.status(HttpStatus.OK)
             .body(new ApiResponse("Dia da Semana com o id '" + id + "' foi " + status + " com sucesso", diaSemana));
     }

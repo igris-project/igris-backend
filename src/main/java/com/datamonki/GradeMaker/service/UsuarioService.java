@@ -9,7 +9,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.datamonki.GradeMaker.dto.UsuarioDto;
+import com.datamonki.GradeMaker.dto.UsuarioPerfilDto;
 import com.datamonki.GradeMaker.exceptions.ValidationException;
+import com.datamonki.GradeMaker.model.Instituicao;
 import com.datamonki.GradeMaker.model.Usuario;
 import com.datamonki.GradeMaker.repository.UsuarioRepository;
 import com.datamonki.GradeMaker.response.ApiResponse;
@@ -24,12 +26,12 @@ public class UsuarioService {
 	
 	private void verificarUsuario(UsuarioDto usuarioDto) {
 		List<String> messages = new ArrayList<>();
-		if (usuarioDto.userName().isBlank()) {
-			messages.add("O campo  userName está vazio");
+		if (usuarioDto.email().isBlank()) {
+			messages.add("O campo  email está vazio");
 		}else if (usuarioDto.password().isBlank()) {
 			messages.add("O campo  password está vazio");
-		}else if(usuarioRepository.findByUsername(usuarioDto.userName()).isPresent()) {
-			messages.add("Usuário  já cadastrado");
+		}else if(usuarioRepository.findByEmail(usuarioDto.email()).isPresent()) {
+			messages.add("Email já cadastrado");
 		}else if(usuarioDto.password().length() < 5) {
 			messages.add("A senha precisa ter mais de 5 caracateres");
 		}	
@@ -45,10 +47,16 @@ public class UsuarioService {
 		verificarUsuario(usuarioDto);
 		String senhaCodificada = passwordEncoder.encode(usuarioDto.password());
 		Usuario usuario = new Usuario();
-		usuario.setUsername(usuarioDto.userName());
+		usuario.setEmail(usuarioDto.email());
+		usuario.setNome(usuarioDto.nome());
 		usuario.setPassword(senhaCodificada);
 		usuarioRepository.save(usuario);
 		return ResponseEntity.ok(new ApiResponse("Usuário cadastrado com sucesso", usuario.getUsername()));
 		
 	}
+	
+
+	
+
+	
 }

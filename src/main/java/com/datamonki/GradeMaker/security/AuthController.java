@@ -36,7 +36,7 @@ public class AuthController {
     public ResponseEntity<ApiResponse> login(@RequestBody AuthRequest authRequest, HttpServletResponse response) {
        try {
     	   Authentication authentication = authenticationManager.authenticate(
-                   new UsernamePasswordAuthenticationToken(authRequest.getUsername(), authRequest.getPassword())
+                   new UsernamePasswordAuthenticationToken(authRequest.getEmail(), authRequest.getPassword())
            );
 
            // Gera o token JWT
@@ -81,7 +81,7 @@ public class AuthController {
             String username = jwtUtil.extractUsername(token);
 
             // Busca o usuário no banco de dados
-            Usuario usuario = usuarioRepository.findByUsername(username)
+            Usuario usuario = usuarioRepository.findByEmail(username)
                     .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
             
             CurrentUserDto currentUserDto = new CurrentUserDto(usuario);
@@ -97,6 +97,6 @@ public class AuthController {
 @Getter
 @Setter
 class AuthRequest {
-    private String username;
+    private String email;
     private String password;
 }

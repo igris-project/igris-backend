@@ -27,6 +27,6 @@ public class DiaSemana {
     private String descricao;
 
     @Column
-    private Integer ativo;
+    private Boolean ativo;
     
 }
