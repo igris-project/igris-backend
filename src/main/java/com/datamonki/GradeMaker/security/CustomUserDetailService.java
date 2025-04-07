@@ -1,5 +1,6 @@
 package com.datamonki.GradeMaker.security;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -10,6 +11,7 @@ import com.datamonki.GradeMaker.repository.UsuarioRepository;
 @Service
 public class CustomUserDetailService implements UserDetailsService{
 	
+	@Autowired
 	private UsuarioRepository usuarioRepository;
 	
 	
@@ -19,7 +21,7 @@ public class CustomUserDetailService implements UserDetailsService{
 	
 	 @Override
 	    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-	        return usuarioRepository.findByUsername(username)
+	        return usuarioRepository.findByEmail(username)
 	                .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
 	    }
 	

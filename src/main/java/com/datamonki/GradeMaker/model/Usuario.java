@@ -8,6 +8,8 @@ import java.util.stream.Collectors;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -15,6 +17,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.transaction.Transactional;
 import lombok.Getter;
@@ -25,36 +28,25 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@Table(name = "usuarios")
-public class Usuario implements UserDetails{
-	@Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+@Table(name = "usuario")
+public class Usuario implements UserDetails {
 
-    private String username;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer id;
+    private String nome;
     private String password;
     private String email;
-    
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "usuario_roles") // Apenas define o nome da tabela intermediária
-    private Set<Role> role = new HashSet<>();
 
-    
-    public Usuario(String username, String password, Set<Role> roles, String email) {
-        this.username = username;
-        this.password = password;
-        this.role = roles;
-        this.email = email;
-    }
+    // Relacionamento com a tabela intermediária UsuarioPerfil
+    @OneToMany(mappedBy = "usuario", fetch = FetchType.EAGER)
+    private Set<UsuarioPerfil> perfis;
 
-    // Getters e Setters omitidos para brevidade
-    
-    // Converte os papéis (roles) em GrantedAuthority
+    // Métodos implementados de UserDetails
     @Override
-    @Transactional
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return role.stream()
-                .map(role -> (GrantedAuthority) () -> role.getName())
+        return perfis.stream()
+                .map(usuarioPerfil -> (GrantedAuthority) () -> usuarioPerfil.getPerfil().getName())
                 .collect(Collectors.toSet());
     }
     
@@ -65,7 +57,7 @@ public class Usuario implements UserDetails{
 
     @Override
     public String getUsername() {
-        return username;
+        return email;
     }
 
     public String getEmail() {

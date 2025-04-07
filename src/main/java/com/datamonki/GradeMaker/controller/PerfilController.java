@@ -10,22 +10,22 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.datamonki.GradeMaker.dto.RoleDto;
 import com.datamonki.GradeMaker.response.ApiResponse;
-import com.datamonki.GradeMaker.service.RoleService;
+import com.datamonki.GradeMaker.service.PerfilService;
 
 @Controller
 @RequestMapping("/public/acessos")
-public class RoleController {
+public class PerfilController {
 
 	@Autowired
-	private RoleService roleService;
+	private PerfilService perfilService;
 
 	@PostMapping
 	public ResponseEntity<ApiResponse> save(@RequestBody RoleDto roleDto) {
-		return roleService.save(roleDto);
+		return perfilService.save(roleDto);
 	}
 
 	@GetMapping
 	public ResponseEntity<ApiResponse> getAll() {
-		return roleService.getAll();
+		return perfilService.getAll();
 	}
 }

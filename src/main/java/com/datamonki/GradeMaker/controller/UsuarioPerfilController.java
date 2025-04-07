@@ -9,27 +9,28 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import com.datamonki.GradeMaker.dto.UsuarioRoleDto;
+import com.datamonki.GradeMaker.dto.UsuarioPerfilDto;
 import com.datamonki.GradeMaker.response.ApiResponse;
-import com.datamonki.GradeMaker.service.UsuarioRoleService;
+import com.datamonki.GradeMaker.service.UsuarioPerfilService;
 
 @Controller
 @RequestMapping("/public/dar-acesso")
-public class UsuarioRoleController {
+public class UsuarioPerfilController {
 
 	@Autowired
-	private UsuarioRoleService usuarioRoleService;
+	private UsuarioPerfilService usuarioPerfilService;
 
 	@PostMapping
-	public ResponseEntity<ApiResponse> save(@RequestBody UsuarioRoleDto dto) {
-		return usuarioRoleService.adicionarRoleAoUsuario(dto);
+	public ResponseEntity<ApiResponse> save(@RequestBody UsuarioPerfilDto dto) {
+		return usuarioPerfilService.adicionarPerfilAoUsuario(dto);
 	}
 
 	@DeleteMapping
 	public ResponseEntity<ApiResponse> delete(
-			@RequestParam("idUsuario") Integer idUsuario,
-			@RequestParam("idRole") Integer idRole) {
-		UsuarioRoleDto dto = new UsuarioRoleDto(idUsuario, idRole);
-		return usuarioRoleService.removerRoleDoUsuario(dto);
+			@RequestParam("usuarioEmail") String usuarioEmail,
+			@RequestParam("idRole") Integer idRole,
+			@RequestParam("idInstituicao") Integer idInstituicao ){
+		UsuarioPerfilDto dto = new UsuarioPerfilDto(usuarioEmail, idRole, idInstituicao);
+		return usuarioPerfilService.removerRoleDoUsuario(dto);
 	}
 }

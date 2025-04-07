@@ -24,9 +24,7 @@ public class TurnoService {
     
     private void verificar(TurnoDto turnoDto) {
         List<String> messages = new ArrayList<>();
-        if (turnoDto.ativo() != 0 && turnoDto.ativo() != 1) {
-            messages.add("O campo ativo deve ser 0 (desativado) ou 1 (ativado)");
-        }
+
         if (!messages.isEmpty()) {
             throw new ValidationException(messages);
         }
@@ -61,7 +59,7 @@ public class TurnoService {
         turno.setAtivo(turnoDto.ativo());
         turnoRepository.save(turno);
         
-        String status = turnoDto.ativo() == 1 ? "ativado" : "desativado";
+        String status = turnoDto.ativo() ? "ativado" : "desativado";
         return ResponseEntity.status(HttpStatus.OK)
             .body(new ApiResponse("Turno com o id '" + id + "' foi " + status + " com sucesso", turno));
     }
