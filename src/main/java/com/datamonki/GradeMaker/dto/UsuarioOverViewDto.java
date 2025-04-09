@@ -12,10 +12,12 @@ import com.datamonki.GradeMaker.model.Instituicao;
 
 import java.util.Set;
 
-public record CurrentUserDto(Integer id, String email, String nome,  Set<PerfilInstituicaoDto> perfis) {
+
+//Feito com o objetivo de exibir uma visão geral do usuário, mas sem expor informações sensíveis
+public record UsuarioOverViewDto(Integer id, String email, String nome,  Set<PerfilInstituicaoDto> perfis) {
 
     // Construtor personalizado para converter o modelo Usuario em UsuarioDTO
-    public CurrentUserDto(Usuario usuario) {
+    public UsuarioOverViewDto(Usuario usuario) {
         this(usuario.getId(),
              usuario.getEmail(),
              usuario.getNome(),

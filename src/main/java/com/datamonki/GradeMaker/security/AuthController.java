@@ -5,9 +5,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
-import com.datamonki.GradeMaker.dto.CurrentUserDto;
+import com.datamonki.GradeMaker.dto.UsuarioOverViewDto;
 import com.datamonki.GradeMaker.model.Usuario;
 import com.datamonki.GradeMaker.repository.UsuarioRepository;
 import com.datamonki.GradeMaker.response.ApiResponse;
@@ -84,13 +85,27 @@ public class AuthController {
             Usuario usuario = usuarioRepository.findByEmail(username)
                     .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
             
-            CurrentUserDto currentUserDto = new CurrentUserDto(usuario);
+            // Armazena o usuário no contexto de segurança
+            Authentication authentication = new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+
+            UsuarioOverViewDto usuarioOverViewDto = new UsuarioOverViewDto(usuario);
             // Retorna o usuário
-            return ResponseEntity.ok(new ApiResponse("Usuário autenticado", currentUserDto));
+            return ResponseEntity.ok(new ApiResponse("Usuário autenticado", usuarioOverViewDto));
         } catch (Exception e) {
             return ResponseEntity.status(401).body(new ApiResponse("Token inválido ou expirado", null));
         }
     }
+    
+    
+    public static  Usuario getAuthenticatedUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null) {
+            return (Usuario) authentication.getPrincipal();  // O usuário autenticado
+        }
+        throw new RuntimeException("Usuário não autenticado");
+    }
+
 
 }
 
