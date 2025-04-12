@@ -82,9 +82,15 @@ public class UsuarioService {
 	}
 	
 	
-	public ResponseEntity<ApiResponse> getUsuariosProfessor(){
-		Usuario usuarioLogado = AuthController.getAuthenticatedUser();
-		return ResponseEntity.ok(new ApiResponse("Sucesso! Todos os itens retornados", usuarioLogado));
+	public ResponseEntity<ApiResponse> getAllUsuariosProfessor(Integer idInstituicao){
+		Usuario usuarioLogado = AuthController.getAuthenticatedUser();	
+		List <UsuarioOverViewDto> usuarios = usuarioRepository.findByPerfilNameAndInstituicaoId("ACESSO_PROFESSOR", idInstituicao).stream()
+				.map(usuario->new UsuarioOverViewDto(usuario)).
+				collect(Collectors.toList());
+		
+		
+		
+		return ResponseEntity.ok(new ApiResponse("Sucesso! Todos os itens retornados", usuarios));
 	}
 	
 	

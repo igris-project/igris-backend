@@ -27,16 +27,6 @@ public class UsuarioController {
 		return usuarioService.save(usuarioDto);
 	}
 	
-	@GetMapping
-	public ResponseEntity<ApiResponse> getAll() {
-		return usuarioService.getAllUsuariosSimples();
-	}
-	
-	@GetMapping("/professores")
-	public ResponseEntity<ApiResponse> getUsuariosProfessor(){
-		return usuarioService.getUsuariosProfessor();
-	}
-	
 	
 	
 	
