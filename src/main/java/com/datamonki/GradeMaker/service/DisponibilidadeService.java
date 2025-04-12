@@ -8,14 +8,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.datamonki.GradeMaker.dto.DisponibilidadeDto;
+import com.datamonki.GradeMaker.dto.UsuarioProfessorDto;
 import com.datamonki.GradeMaker.exceptions.IdNotFoundException;
 import com.datamonki.GradeMaker.exceptions.ValidationException;
 import com.datamonki.GradeMaker.model.Disponibilidade;
 import com.datamonki.GradeMaker.repository.DiaSemanaRepository;
 import com.datamonki.GradeMaker.repository.DisciplinaRepository;
 import com.datamonki.GradeMaker.repository.DisponibilidadeRepository;
-import com.datamonki.GradeMaker.repository.ProfessorRepository;
 import com.datamonki.GradeMaker.repository.TurnoRepository;
+import com.datamonki.GradeMaker.repository.UsuarioRepository;
 import com.datamonki.GradeMaker.response.ApiResponse;
 
 import jakarta.transaction.Transactional;
@@ -27,7 +28,7 @@ public class DisponibilidadeService {
 	private DisponibilidadeRepository disponibilidadeRepository;
 
 	@Autowired
-	private ProfessorRepository professorRepository;
+	private UsuarioRepository usuarioRepository;
 
 	@Autowired
 	private DisciplinaRepository disciplinaRepository;
@@ -39,7 +40,7 @@ public class DisponibilidadeService {
 	private DiaSemanaRepository diaSemanaRepository;
 	
 	private void verificarProfessorId(Integer id) {
-		if(!professorRepository.existsById(id)) {
+		if(!usuarioRepository.existsById(id)) {
 			throw new IdNotFoundException("Não há professor registrado com o id: "+ id + " verifique e tente novamente");
 		}
 	}
@@ -48,8 +49,8 @@ public class DisponibilidadeService {
 	private void verificar(DisponibilidadeDto disponibilidadeDto) {
 		List<String> messages = new ArrayList<String>();
 
-		if(!professorRepository.existsById(disponibilidadeDto.idProfessor())){
-			messages.add("Não há professor registrado com o id:"+ disponibilidadeDto.idProfessor() + " verifique e tente novamente");
+		if(!usuarioRepository.existsByEmail(disponibilidadeDto.usuarioEmail())){
+			messages.add("Não há professor registrado com o email:"+ disponibilidadeDto.usuarioEmail() + " verifique e tente novamente");
 		}
 		else if(!disciplinaRepository.existsById(disponibilidadeDto.idDisciplina())) {
 			messages.add("Não há disciplina registrada com o id:"+ disponibilidadeDto.idDisciplina() + " verifique e tente novamente");
@@ -60,7 +61,7 @@ public class DisponibilidadeService {
 		else if(!diaSemanaRepository.existsById(disponibilidadeDto.idDiaSemana())) {
 			messages.add("Não há dia da semana registrado com o id:"+ disponibilidadeDto.idDiaSemana() + " verifique e tente novamente");
 		}
-		else if(disponibilidadeRepository.verifyRepeticao(disponibilidadeDto.idProfessor(), disponibilidadeDto.idDiaSemana(), 
+		else if(disponibilidadeRepository.verifyRepeticao(disponibilidadeDto.usuarioEmail(), disponibilidadeDto.idDiaSemana(), 
 				disponibilidadeDto.idTurno(), disponibilidadeDto.semestre(), disponibilidadeDto.ano(), disponibilidadeDto.idDisciplina())) {
 			messages.add("Disponibilidade já registrada");
 		}
@@ -78,9 +79,11 @@ public class DisponibilidadeService {
 	public ResponseEntity<ApiResponse> save(DisponibilidadeDto disponibilidadeDto){
 		verificar(disponibilidadeDto);
 		
+		
+		
+		
 		Disponibilidade disponibilidade = new Disponibilidade();
-		disponibilidade.setProfessor(professorRepository.findById(disponibilidadeDto.idProfessor()).get());
-		disponibilidade.setDiaSemana(diaSemanaRepository.findById(disponibilidadeDto.idDiaSemana()).get());
+		disponibilidade.setUsuarioProfessor(usuarioRepository.findByEmail(disponibilidadeDto.usuarioEmail()).get()); 
 		disponibilidade.setTurno(turnoRepository.findById(disponibilidadeDto.idTurno()).get());
 		disponibilidade.setSemestre(disponibilidadeDto.semestre());
 		disponibilidade.setAno(disponibilidadeDto.ano());
@@ -97,7 +100,7 @@ public class DisponibilidadeService {
 		for (DisponibilidadeDto dto: disponibilidadesDto) {
 			verificar(dto);
 			Disponibilidade disponibilidade = new Disponibilidade();
-			disponibilidade.setProfessor(professorRepository.findById(dto.idProfessor()).get());
+			disponibilidade.setUsuarioProfessor(usuarioRepository.findByEmail(dto.usuarioEmail()).get());
 			disponibilidade.setDiaSemana(diaSemanaRepository.findById(dto.idDiaSemana()).get());
 			disponibilidade.setTurno(turnoRepository.findById(dto.idTurno()).get());
 			disponibilidade.setSemestre(dto.semestre());

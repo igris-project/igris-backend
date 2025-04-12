@@ -23,7 +23,7 @@ public record UsuarioOverViewDto(Integer id, String email, String nome,  Set<Per
              usuario.getNome(),
              usuario.getPerfis().stream()  // Acessa a lista de UsuarioPerfil
                     .map(usuarioPerfil -> new PerfilInstituicaoDto(
-                        usuarioPerfil.getPerfil().getName(),    // Nome do perfil
+                        usuarioPerfil.getPerfil().getNome(),    // Nome do perfil
                         usuarioPerfil.getInstituicao().getIdInstituicao(), //Id da instituicao
                         usuarioPerfil.getInstituicao().getNome() // Nome da instituição
                     ))

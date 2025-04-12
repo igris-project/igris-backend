@@ -12,8 +12,8 @@ import com.datamonki.GradeMaker.model.UsuarioPerfil;
 @Repository
 public interface UsuarioPerfilRepository extends JpaRepository<UsuarioPerfil, Integer>{
 	
-	@Query("SELECT up.usuario FROM UsuarioPerfil up WHERE up.perfil.name = :perfilName")
-	List<Usuario> findUsuarioByPerfilName (String nome);
+	@Query("SELECT up.usuario FROM UsuarioPerfil up WHERE up.perfil.nome = :perfilNome")
+	List<Usuario> findUsuarioByPerfilNome (String perfilNome);
 	
 	
 	

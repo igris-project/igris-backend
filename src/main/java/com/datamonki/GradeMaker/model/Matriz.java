@@ -1,5 +1,6 @@
 package com.datamonki.GradeMaker.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -24,8 +25,10 @@ public class Matriz {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @Column(name = "semestre")
     private Integer semestre;
     
+    @Column(name = "ano")
     private Integer ano;
     
     @ManyToOne

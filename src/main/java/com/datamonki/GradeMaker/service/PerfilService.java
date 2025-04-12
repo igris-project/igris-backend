@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import com.datamonki.GradeMaker.dto.RoleDto;
+import com.datamonki.GradeMaker.dto.PerfilDto;
 import com.datamonki.GradeMaker.exceptions.ValidationException;
 import com.datamonki.GradeMaker.model.Perfil;
 import com.datamonki.GradeMaker.repository.PerfilRepository;
@@ -18,15 +18,15 @@ public class PerfilService {
 	@Autowired
 	private PerfilRepository perfilRepository;
 	
-	private void verificarRole(RoleDto roleDto) {
+	private void verificarRole(PerfilDto perfilDto) {
 		List<String> messages = new ArrayList<>();
-		if (roleDto.name().isBlank()) {
+		if (perfilDto.nome().isBlank()) {
 			messages.add("O campo  name está vazio");
-		}else if (roleDto.descricao().isBlank()) {
+		}else if (perfilDto.descricao().isBlank()) {
 			messages.add("O campo  descricao está vazio");
-		}else if(roleDto.name().length() < 5) {
+		}else if(perfilDto.nome().length() < 5) {
 			messages.add("O nome precisa ter mais de 5 caracateres");
-		}else if(perfilRepository.findByName(roleDto.name()).isPresent()) {
+		}else if(perfilRepository.findByNome(perfilDto.nome()).isPresent()) {
 			messages.add("Usuário  já cadastrado");
 		}	
 		if (!messages.isEmpty()) {
@@ -34,11 +34,11 @@ public class PerfilService {
 		}
 	}
 	
-	public ResponseEntity<ApiResponse> save(RoleDto roleDto){
-		verificarRole(roleDto);
+	public ResponseEntity<ApiResponse> save(PerfilDto perfilDto){
+		verificarRole(perfilDto);
 		Perfil role = new Perfil();
-		role.setName(roleDto.name());
-		role.setDescricao(roleDto.descricao());
+		role.setNome(perfilDto.nome());
+		role.setDescricao(perfilDto.descricao());
 		perfilRepository.save(role);
 		return ResponseEntity.ok(new ApiResponse("Acesso criado com sucesso", role));
 	}

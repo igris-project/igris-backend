@@ -57,7 +57,7 @@ public class UsuarioService {
 		Usuario usuario = new Usuario();
 		usuario.setEmail(usuarioDto.email());
 		usuario.setNome(usuarioDto.nome());
-		usuario.setPassword(senhaCodificada);
+		usuario.setSenha(senhaCodificada);
 		usuarioRepository.save(usuario);
 		return ResponseEntity.ok(new ApiResponse("Usuário cadastrado com sucesso", usuario.getUsername()));
 		
@@ -84,7 +84,7 @@ public class UsuarioService {
 	
 	public ResponseEntity<ApiResponse> getAllUsuariosProfessor(Integer idInstituicao){
 		Usuario usuarioLogado = AuthController.getAuthenticatedUser();	
-		List <UsuarioOverViewDto> usuarios = usuarioRepository.findByPerfilNameAndInstituicaoId("ACESSO_PROFESSOR", idInstituicao).stream()
+		List <UsuarioOverViewDto> usuarios = usuarioRepository.findByPerfilNomeAndInstituicaoId("ACESSO_PROFESSOR", idInstituicao).stream()
 				.map(usuario->new UsuarioOverViewDto(usuario)).
 				collect(Collectors.toList());
 		
