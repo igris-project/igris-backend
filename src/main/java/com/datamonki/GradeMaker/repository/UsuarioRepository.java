@@ -4,10 +4,13 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.datamonki.GradeMaker.model.Usuario;
+
+import jakarta.transaction.Transactional;
 
 public interface UsuarioRepository extends JpaRepository<Usuario, Integer>{
 	 Optional<Usuario> findByEmail(String email);
@@ -20,4 +23,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer>{
 	 
 	 Boolean existsByEmail(String email);
 
+	 @Modifying
+	 @Transactional
+	 @Query("UPDATE Usuario u SET u.senha=:senha WHERE u.email=:email")
+	 void updateSenha(@Param("email") String email, @Param("senha") String senha);
+		
+	 
 }

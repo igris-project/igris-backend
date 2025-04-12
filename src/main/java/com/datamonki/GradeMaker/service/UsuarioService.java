@@ -14,9 +14,15 @@ import org.springframework.stereotype.Service;
 import com.datamonki.GradeMaker.dto.UsuarioOverViewDto;
 import com.datamonki.GradeMaker.dto.UsuarioDto;
 import com.datamonki.GradeMaker.dto.UsuarioPerfilDto;
+import com.datamonki.GradeMaker.dto.UsuarioTrocaSenhaDto;
 import com.datamonki.GradeMaker.exceptions.ValidationException;
 import com.datamonki.GradeMaker.model.Instituicao;
+import com.datamonki.GradeMaker.model.Perfil;
 import com.datamonki.GradeMaker.model.Usuario;
+import com.datamonki.GradeMaker.model.UsuarioPerfil;
+import com.datamonki.GradeMaker.repository.InstituicaoRepository;
+import com.datamonki.GradeMaker.repository.PerfilRepository;
+import com.datamonki.GradeMaker.repository.UsuarioPerfilRepository;
 import com.datamonki.GradeMaker.repository.UsuarioRepository;
 import com.datamonki.GradeMaker.response.ApiResponse;
 import com.datamonki.GradeMaker.security.AuthController;
@@ -29,8 +35,13 @@ public class UsuarioService {
 	@Autowired
 	private PasswordEncoder passwordEncoder;
 
+	@Autowired
+	private UsuarioPerfilRepository usuarioPerfilRepository;
+	@Autowired
+	private PerfilRepository perfilRepository;
 	
-	
+	@Autowired
+	private InstituicaoRepository instituicaoRepository;
 	
 	private void verificarUsuario(UsuarioDto usuarioDto) {
 		List<String> messages = new ArrayList<>();
@@ -64,6 +75,32 @@ public class UsuarioService {
 	}
 	
 	
+	public ResponseEntity<ApiResponse> saveComPerfil (UsuarioDto usuarioDto, String nomePerfl, Integer idInstituicao){
+		verificarUsuario(usuarioDto);
+		String senhaCodificada = passwordEncoder.encode(usuarioDto.password());
+		Usuario usuario = new Usuario();
+		usuario.setEmail(usuarioDto.email());
+		usuario.setNome(usuarioDto.nome());
+		usuario.setSenha(senhaCodificada);
+		usuarioRepository.save(usuario);
+		
+		
+		Perfil perfil = perfilRepository.findByNome(nomePerfl)//IMPORTANTE definirá o que serpá 
+		        .orElseThrow(() -> new RuntimeException("Perfil não encontrado"));
+
+		Instituicao instituicao = instituicaoRepository.findById(idInstituicao)
+				 .orElseThrow(() -> new RuntimeException("Instituicao não encontrada"));
+		
+		    UsuarioPerfil usuarioPerfil = new UsuarioPerfil();
+		    usuarioPerfil.setUsuario(usuario);
+		    usuarioPerfil.setPerfil(perfil);
+		    usuarioPerfil.setInstituicao(instituicao);
+		    usuarioPerfilRepository.save(usuarioPerfil);
+
+		return ResponseEntity.ok(new ApiResponse("Usuário cadastrado com sucesso", usuario.getUsername()));
+		
+	}
+
 	
 	public ResponseEntity<ApiResponse> getAll() {
 		
@@ -95,11 +132,43 @@ public class UsuarioService {
 	
 	
 	
-	public ResponseEntity<ApiResponse> updateSenha(){
+	
+	public ResponseEntity<ApiResponse> getAllUsuariosCoordenador(Integer idInstituicao){
+		Usuario usuarioLogado = AuthController.getAuthenticatedUser();	
+		List <UsuarioOverViewDto> usuarios = usuarioRepository.findByPerfilNomeAndInstituicaoId("ACESSO_COORDENADOR", idInstituicao).stream()
+				.map(usuario->new UsuarioOverViewDto(usuario)).
+				collect(Collectors.toList());
 		
 		
 		
-		return null;
+		return ResponseEntity.ok(new ApiResponse("Sucesso! Todos os itens retornados", usuarios));
+	}
+	
+	
+	
+	public ResponseEntity<ApiResponse> updateSenha(UsuarioTrocaSenhaDto dto) {
+
+		
+		Usuario usuarioLogado = AuthController.getAuthenticatedUser();
+		
+		
+		
+	    if (!dto.senhaNova().equals(dto.senhaConfirmada())) {
+	        throw new Error("As senhas estão diferentes");
+	    }
+	    	    
+	  
+	    String senhaArmazenadaNoBanco = usuarioLogado.getSenha(); 
+	    
+	    if (!passwordEncoder.matches(dto.senhaAntiga(), senhaArmazenadaNoBanco)) {
+	        throw new Error("A senha antiga está incorreta");
+	    }
+
+	    String senhaCodificada = passwordEncoder.encode(dto.senhaNova());
+
+	    usuarioRepository.updateSenha(usuarioLogado.getEmail(), senhaCodificada);
+
+	    return ResponseEntity.ok(new ApiResponse("Senha alterada com sucesso", dto));
 	}
 	
 	
