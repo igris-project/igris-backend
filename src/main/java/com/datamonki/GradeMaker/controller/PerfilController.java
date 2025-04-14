@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.datamonki.GradeMaker.dto.RoleDto;
+import com.datamonki.GradeMaker.dto.PerfilDto;
 import com.datamonki.GradeMaker.response.ApiResponse;
 import com.datamonki.GradeMaker.service.PerfilService;
 
@@ -20,8 +20,8 @@ public class PerfilController {
 	private PerfilService perfilService;
 
 	@PostMapping
-	public ResponseEntity<ApiResponse> save(@RequestBody RoleDto roleDto) {
-		return perfilService.save(roleDto);
+	public ResponseEntity<ApiResponse> save(@RequestBody PerfilDto perfilDto) {
+		return perfilService.save(perfilDto);
 	}
 
 	@GetMapping

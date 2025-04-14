@@ -1,5 +1,7 @@
 package com.datamonki.GradeMaker.model;
 
+import com.datamonki.GradeMaker.dto.UsuarioProfessorDto;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -45,8 +47,8 @@ public class Disponibilidade {
     private Turno turno;
 
     @ManyToOne
-    @JoinColumn(name = "id_professor")
-    private Professor professor;
+    @JoinColumn(name = "usuario_email", referencedColumnName = "email")
+    private Usuario usuarioProfessor;
 
     @ManyToOne
     @JoinColumn(name = "id_disciplina")

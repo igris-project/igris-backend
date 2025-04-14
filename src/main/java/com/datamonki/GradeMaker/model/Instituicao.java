@@ -24,4 +24,6 @@ public class Instituicao {
 	private Integer idInstituicao;
 	@Column(name = "nome")
 	private String nome;
+	@Column(name = "ativo")
+	private Boolean ativo;
 }

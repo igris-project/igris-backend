@@ -23,10 +23,10 @@ public class Turno {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column
+    @Column(name = "descricao")
     private String descricao;
 
-    @Column
+    @Column(name = "ativo")
     private Boolean ativo;
     
 }

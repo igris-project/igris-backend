@@ -4,17 +4,29 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.datamonki.GradeMaker.model.Usuario;
+
+import jakarta.transaction.Transactional;
 
 public interface UsuarioRepository extends JpaRepository<Usuario, Integer>{
 	 Optional<Usuario> findByEmail(String email);
 	 
 	 
 	 @Query("SELECT u FROM Usuario u JOIN u.perfis up JOIN up.perfil p JOIN up.instituicao i " +
-	           "WHERE p.name = :perfilName AND i.idInstituicao = :instituicaoId")
-	    List<Usuario> findByPerfilNameAndInstituicaoId(@Param("perfilName") String perfilName, 
+	           "WHERE p.nome = :perfilNome AND i.idInstituicao = :instituicaoId")
+	    List<Usuario> findByPerfilNomeAndInstituicaoId(@Param("perfilNome") String perfilNome, 
 	                                                   @Param("instituicaoId") Integer instituicaoId);
+	 
+	 Boolean existsByEmail(String email);
+
+	 @Modifying
+	 @Transactional
+	 @Query("UPDATE Usuario u SET u.senha=:senha WHERE u.email=:email")
+	 void updateSenha(@Param("email") String email, @Param("senha") String senha);
+		
+	 
 }

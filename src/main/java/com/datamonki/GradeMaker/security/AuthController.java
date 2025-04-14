@@ -37,7 +37,7 @@ public class AuthController {
     public ResponseEntity<ApiResponse> login(@RequestBody AuthRequest authRequest, HttpServletResponse response) {
        try {
     	   Authentication authentication = authenticationManager.authenticate(
-                   new UsernamePasswordAuthenticationToken(authRequest.getEmail(), authRequest.getPassword())
+                   new UsernamePasswordAuthenticationToken(authRequest.getEmail(), authRequest.getSenha())
            );
 
            // Gera o token JWT
@@ -113,5 +113,5 @@ public class AuthController {
 @Setter
 class AuthRequest {
     private String email;
-    private String password;
+    private String senha;
 }

@@ -9,5 +9,5 @@ import com.datamonki.GradeMaker.model.Perfil;
 
 @Repository
 public interface PerfilRepository extends JpaRepository<Perfil, Integer>{
-	Optional<Perfil> findByName(String name);
+	Optional<Perfil> findByNome(String name);
 }

@@ -2,6 +2,7 @@ package com.datamonki.GradeMaker.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.access.PermissionEvaluator;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -71,5 +72,11 @@ public class SecurityConfig {
         config.setAllowCredentials(true); // Permite o envio de cookies
         source.registerCorsConfiguration("/**", config);
         return source;
+    }
+    
+    // Registrar o PermissionEvaluator customizado
+    @Bean
+    public PermissionEvaluator permissionEvaluator() {
+        return new CustomPermissionEvaluator();
     }
 }

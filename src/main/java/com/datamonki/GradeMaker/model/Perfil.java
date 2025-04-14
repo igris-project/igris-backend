@@ -24,14 +24,14 @@ public class Perfil {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "id")
 	private Integer id;
-	@Column(name = "name")
-	private String name;
+	@Column(name = "nome")
+	private String nome;
 	@Column(name = "descricao")
 	private String descricao;
 	
 	public Perfil(String name) {
 		super();
-		this.name = name;
+		this.nome = name;
 	}
 
 } 

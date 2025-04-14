@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -30,6 +31,11 @@ public class Curso {
 
     @Column
     private String nome;
+    
+    @ManyToOne
+    @JoinColumn(name="id_coordenacao")
+    private Coordenacao coordenacao;
+    
     
     @ManyToMany
     @JoinTable(

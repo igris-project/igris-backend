@@ -10,13 +10,16 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.transaction.Transactional;
@@ -34,11 +37,22 @@ public class Usuario implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+    @Column(name="nome")
     private String nome;
     @JsonIgnore
-    private String password;
+    private String senha;
+    @Column(name="email")
     private String email;
-
+    // Relacionamento bidirecional com Coordenacao
+    /*
+          @ManyToOne
+    @JoinColumn(name = "id_coordenacao")  // Nome da coluna de referência
+    private Coordenacao coordenacao; 
+     * */
+    
+    
+    
+    
     // Relacionamento com a tabela intermediária UsuarioPerfil
     @OneToMany(mappedBy = "usuario", fetch = FetchType.EAGER)
     @JsonIgnore
@@ -48,13 +62,13 @@ public class Usuario implements UserDetails {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return perfis.stream()
-                .map(usuarioPerfil -> (GrantedAuthority) () -> usuarioPerfil.getPerfil().getName())
+                .map(usuarioPerfil -> (GrantedAuthority) () -> usuarioPerfil.getPerfil().getNome())
                 .collect(Collectors.toSet());
     }
     
     @Override
     public String getPassword() {
-        return password;
+        return senha;
     }
 
     @Override
