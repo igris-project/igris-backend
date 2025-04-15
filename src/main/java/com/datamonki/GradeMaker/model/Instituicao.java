@@ -1,11 +1,14 @@
 package com.datamonki.GradeMaker.model;
 
 
+import java.util.List;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -26,4 +29,13 @@ public class Instituicao {
 	private String nome;
 	@Column(name = "ativo")
 	private Boolean ativo;
+	
+    // Relacionamento com as coordenações
+    @OneToMany(mappedBy = "instituicao")
+    private List<Coordenacao> coordenacoes;
+
+    // Relacionamento com as coordenações dos usuários
+    @OneToMany(mappedBy = "instituicao")
+    private List<CoordenacaoUsuario>  usuariosCoordenadores;
+	
 }
