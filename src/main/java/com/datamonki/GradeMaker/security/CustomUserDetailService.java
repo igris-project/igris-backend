@@ -26,15 +26,19 @@ public class CustomUserDetailService implements UserDetailsService {
             .findFirst()
             .orElseThrow(() -> new UsernameNotFoundException("Perfil não encontrado"));
 
+        String nome = usuarioPerfil.getUsuario().getNome();
         String nomePerfil = usuarioPerfil.getPerfil().getNome();
         String nomeInstituicao = usuarioPerfil.getInstituicao().getNome();
-
+        Integer idInstituicao = usuarioPerfil.getInstituicao().getId();
+        
         return new UsuarioSecurityDto(
             usuario.getEmail(),
-            usuario.getNome(),
+            nome,
             usuario.getSenha(),
             nomePerfil,
-            nomeInstituicao
+            nomeInstituicao,
+            idInstituicao
+            
         );
     }
 }

@@ -54,14 +54,16 @@ public class AuthController {
             UsuarioSecurityDto userDetails = (UsuarioSecurityDto) authentication.getPrincipal();
 
             String token = jwtUtil.generateToken(
-                    userDetails.getUsername(),
-                    userDetails.getPerfilAtivo(),
-                    userDetails.getInstituicaoAtiva()
+                userDetails.getUsername(),            
+                userDetails.getNome(),               
+                userDetails.getPerfilAtivo(),         
+                userDetails.getInstituicaoAtiva(),  
+                userDetails.getIdInstituicao()        
             );
 
             Cookie cookie = new Cookie("token", token);
             cookie.setHttpOnly(true);
-            cookie.setSecure(true); // colocar false se for testar localmente sem HTTPS
+            cookie.setSecure(true); // colocar false em dev se necessário
             cookie.setPath("/");
             cookie.setMaxAge(10 * 60 * 60); // 10 horas
 
@@ -72,6 +74,7 @@ public class AuthController {
             return ResponseEntity.status(401).body(new ApiResponse("Falha ao logar", null));
         }
     }
+
 
     @PostMapping("/logout")
     public void logout(HttpServletResponse response) {
@@ -105,9 +108,13 @@ public class AuthController {
 
             String novoToken = jwtUtil.generateToken(
                 email,
+                usuarioPerfil.getUsuario().getNome(),
                 usuarioPerfil.getPerfil().getNome(),
-                usuarioPerfil.getInstituicao().getNome()
+                usuarioPerfil.getInstituicao().getNome(),
+                usuarioPerfil.getInstituicao().getId()
             );
+            
+                     
 
             Cookie cookie = new Cookie("token", novoToken);
             cookie.setHttpOnly(true);
@@ -132,16 +139,18 @@ public class AuthController {
 
         try {
             String email = jwtUtil.extractUsername(token);
+            String nome = jwtUtil.extractClaim(token, "nome", String.class);
             String perfil = jwtUtil.extractClaim(token, "perfil", String.class);
             String instituicao = jwtUtil.extractClaim(token, "instituicao", String.class);
+            Integer idInstituicao = jwtUtil.extractClaim(token, "idInstituicao", Integer.class);
 
-            UsuarioSecurityDto user = new UsuarioSecurityDto(email, "", "", perfil, instituicao);
+            UsuarioSecurityDto user = new UsuarioSecurityDto(email, nome, "", perfil, instituicao, idInstituicao);
 
             Authentication authentication = new UsernamePasswordAuthenticationToken(
                     user, null, user.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
-            CurrentUserDto currentUserDto= new CurrentUserDto(user);
+            CurrentUserDto currentUserDto = new CurrentUserDto(user);
             return ResponseEntity.ok(new ApiResponse("Usuário autenticado", currentUserDto));
         } catch (Exception e) {
             return ResponseEntity.status(401).body(new ApiResponse("Token inválido ou expirado", null));
