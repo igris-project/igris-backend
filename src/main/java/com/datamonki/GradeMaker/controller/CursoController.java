@@ -38,6 +38,7 @@ public class CursoController {
 	}
 	
 	@GetMapping
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
 	public ResponseEntity<ApiResponse> getAll(){ 
 
 		return cursoService.getAll();

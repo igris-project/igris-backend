@@ -32,7 +32,7 @@ public class UsuarioInternoController {
 	
 	
 	@GetMapping("/professores/{idInstituicao}")
-	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+	@PreAuthorize("hasRole('ACESSO_ADMIN')")
 	public ResponseEntity<ApiResponse> getUsuariosProfessor(@PathVariable Integer idInstituicao){
 		return usuarioService.getAllUsuariosProfessor(idInstituicao);
 	}

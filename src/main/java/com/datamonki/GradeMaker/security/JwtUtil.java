@@ -15,7 +15,7 @@ import java.util.Date;
 @Component
 public class JwtUtil {
 
-    @Value("${spring.boot.security.jwt.secret}") // Injetar o valor do arquivo application.properties
+    @Value("${spring.boot.security.jwt.secret}")
     private String secret;
 
     private Key secretKey;
@@ -25,14 +25,16 @@ public class JwtUtil {
 
     @PostConstruct
     public void init() {
-        // Decodifica a chave base64 e cria a Key
         byte[] decodedKey = Base64.getDecoder().decode(secret);
         this.secretKey = Keys.hmacShaKeyFor(decodedKey);
     }
 
-    public String generateToken(String userName) {
+    // Gerar token com claims adicionais (perfil e instituicao)
+    public String generateToken(String email, String perfil, String instituicao) {
         return Jwts.builder()
-                .setSubject(userName)
+                .setSubject(email)
+                .claim("perfil", perfil)
+                .claim("instituicao", instituicao)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expirationTime))
                 .signWith(secretKey, SignatureAlgorithm.HS256)
@@ -41,6 +43,11 @@ public class JwtUtil {
 
     public String extractUsername(String token) {
         return getClaims(token).getSubject();
+    }
+
+    public <T> T extractClaim(String token, String claimName, Class<T> clazz) {
+        Claims claims = getClaims(token);
+        return claims.get(claimName, clazz);
     }
 
     public boolean validateToken(String token, String userName) {
@@ -52,6 +59,10 @@ public class JwtUtil {
     }
 
     private Claims getClaims(String token) {
-        return Jwts.parserBuilder().setSigningKey(secretKey).build().parseClaimsJws(token).getBody();
+        return Jwts.parserBuilder()
+                .setSigningKey(secretKey)
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
     }
 }
