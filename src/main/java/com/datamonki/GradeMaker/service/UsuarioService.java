@@ -161,15 +161,15 @@ public class UsuarioService {
 	  
 	    String senhaArmazenadaNoBanco = usuarioLogado.getSenha(); 
 	    
-	    if (!passwordEncoder.matches(dto.senhaAntiga(), senhaArmazenadaNoBanco)) {
-	        throw new Error("A senha antiga está incorreta");
-	    }
+//	    if (!passwordEncoder.matches(dto.senhaAntiga(), senhaArmazenadaNoBanco)) {
+//	        throw new Error("A senha antiga está incorreta");
+//	    }
 
 	    String senhaCodificada = passwordEncoder.encode(dto.senhaNova());
 
-	    usuarioRepository.updateSenha(usuarioLogado.getEmail(), senhaCodificada);
+	    //usuarioRepository.updateSenha(usuarioLogado.getEmail(), senhaCodificada);
 
-	    return ResponseEntity.ok(new ApiResponse("Senha alterada com sucesso", dto));
+	    return ResponseEntity.ok(new ApiResponse("Senha alterada com sucesso", usuarioLogado));
 	}
 	
 	

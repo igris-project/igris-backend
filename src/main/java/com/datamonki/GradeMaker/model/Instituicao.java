@@ -24,7 +24,7 @@ public class Instituicao {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "id")
-	private Integer idInstituicao;
+	private Integer id;
 	@Column(name = "nome")
 	private String nome;
 	@Column(name = "ativo")

@@ -1,6 +1,7 @@
 package com.datamonki.GradeMaker.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -16,5 +17,8 @@ public interface UsuarioPerfilRepository extends JpaRepository<UsuarioPerfil, In
 	List<Usuario> findUsuarioByPerfilNome (String perfilNome);
 	
 	
-	
+	 List<UsuarioPerfil> findByUsuarioEmail(String email);
+	 
+	 Optional<UsuarioPerfil> findByUsuarioEmailAndPerfilNomeAndInstituicaoId(String email, String perfilNome, Integer instituicaoId);
+
 }
