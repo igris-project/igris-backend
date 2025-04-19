@@ -1,33 +1,47 @@
 package com.datamonki.GradeMaker.security;
 
+import com.datamonki.GradeMaker.model.Usuario;
+import com.datamonki.GradeMaker.model.UsuarioPerfil;
+import com.datamonki.GradeMaker.repository.UsuarioRepository;
+import com.datamonki.GradeMaker.dto.UsuarioSecurityDto;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import com.datamonki.GradeMaker.repository.UsuarioRepository;
-
 @Service
-public class CustomUserDetailService implements UserDetailsService{
-	
-	@Autowired
-	private UsuarioRepository usuarioRepository;
-	
-	
-	 public CustomUserDetailService(UsuarioRepository usuarioRepository) {
-	        this.usuarioRepository = usuarioRepository;
-	    }
-	
-	 @Override
-	    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-	        return usuarioRepository.findByEmail(username)
-	                .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
-	    }
-	
+public class CustomUserDetailService implements UserDetailsService {
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Override
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        Usuario usuario = usuarioRepository.findByEmail(email)
+            .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
+
+        UsuarioPerfil usuarioPerfil = usuario.getPerfis().stream()
+            .findFirst()
+            .orElseThrow(() -> new UsernameNotFoundException("Perfil não encontrado"));
+
+        String nome = usuarioPerfil.getUsuario().getNome();
+        String nomePerfil = usuarioPerfil.getPerfil().getNome();
+        String nomeInstituicao = usuarioPerfil.getInstituicao().getNome();
+        Integer idInstituicao = usuarioPerfil.getInstituicao().getId();
+        
+        return new UsuarioSecurityDto(
+            usuario.getEmail(),
+            nome,
+            usuario.getSenha(),
+            nomePerfil,
+            nomeInstituicao,
+            idInstituicao
+            
+        );
+    }
 }
-
-
 
 
 //@Override

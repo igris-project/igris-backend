@@ -70,7 +70,7 @@ public class UsuarioPerfilService {
 
 	    usuarioPerfilRepository.save(usuarioPerfil);
 
-	    return ResponseEntity.ok(new ApiResponse("Acesso concedido com sucesso", usuario.getUsername()));
+	    return ResponseEntity.ok(new ApiResponse("Acesso concedido com sucesso", usuario.getEmail()));
 	}
 
 
@@ -81,7 +81,7 @@ public class UsuarioPerfilService {
 		Usuario usuario = usuarioRepository.findByEmail(dto.usuarioEmail()).get();
 		Perfil role =  perfilRepository.findById(dto.perfilId()).get();
 		usuario.getPerfis().remove(role);
-		return ResponseEntity.ok(new ApiResponse("Acesso removido com sucesso", usuario.getUsername()));
+		return ResponseEntity.ok(new ApiResponse("Acesso removido com sucesso", usuario.getEmail()));
 	}
 	
 	

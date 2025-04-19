@@ -1,5 +1,24 @@
 package com.datamonki.GradeMaker.security;
 
+import com.datamonki.GradeMaker.dto.CurrentUserDto;
+import com.datamonki.GradeMaker.dto.UsuarioOverViewDto;
+import com.datamonki.GradeMaker.dto.UsuarioSecurityDto;
+import com.datamonki.GradeMaker.model.UsuarioPerfil;
+import com.datamonki.GradeMaker.repository.UsuarioPerfilRepository;
+import com.datamonki.GradeMaker.repository.UsuarioRepository;
+import com.datamonki.GradeMaker.response.ApiResponse;
+
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -8,25 +27,18 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
-import com.datamonki.GradeMaker.dto.UsuarioOverViewDto;
-import com.datamonki.GradeMaker.model.Usuario;
-import com.datamonki.GradeMaker.repository.UsuarioRepository;
-import com.datamonki.GradeMaker.response.ApiResponse;
-
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletResponse;
-import lombok.Getter;
-import lombok.Setter;
-
-
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
+
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
+
     @Autowired
     private UsuarioRepository usuarioRepository;
     
+    @Autowired
+    private UsuarioPerfilRepository usuarioPerfilRepository;
     
     public AuthController(AuthenticationManager authenticationManager, JwtUtil jwtUtil) {
         this.authenticationManager = authenticationManager;
@@ -35,42 +47,90 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse> login(@RequestBody AuthRequest authRequest, HttpServletResponse response) {
-       try {
-    	   Authentication authentication = authenticationManager.authenticate(
-                   new UsernamePasswordAuthenticationToken(authRequest.getEmail(), authRequest.getSenha())
-           );
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(authRequest.getEmail(), authRequest.getSenha()));
 
-           // Gera o token JWT
-           String jwt = jwtUtil.generateToken(authentication.getName());
+            UsuarioSecurityDto userDetails = (UsuarioSecurityDto) authentication.getPrincipal();
 
-           // Cria o cookie HTTP-only com o token
-           Cookie cookie = new Cookie("token", jwt);
-           cookie.setHttpOnly(true); // Torna o cookie inacessível via JavaScript
-           cookie.setSecure(true);  // Requer HTTPS (desativar para testes locais, mas usar em produção)
-           cookie.setPath("/");     // Disponível em toda a aplicação
-           cookie.setMaxAge(10 * 60 * 60); // 10 horas
+            String token = jwtUtil.generateToken(
+                userDetails.getUsername(),            
+                userDetails.getNome(),               
+                userDetails.getPerfilAtivo(),         
+                userDetails.getInstituicaoAtiva(),  
+                userDetails.getIdInstituicao()        
+            );
 
-           // Adiciona o cookie na resposta
-           response.addCookie(cookie);
-           return ResponseEntity.ok(new ApiResponse("Logado com sucesso", null));
-       }catch(Exception e) {
-    	   return ResponseEntity.status(401).body(new ApiResponse("Falha ao logar", null));
-       }
-       
+            Cookie cookie = new Cookie("token", token);
+            cookie.setHttpOnly(true);
+            cookie.setSecure(true); // colocar false em dev se necessário
+            cookie.setPath("/");
+            cookie.setMaxAge(10 * 60 * 60); // 10 horas
+
+            response.addCookie(cookie);
+
+            return ResponseEntity.ok(new ApiResponse("Logado com sucesso", null));
+        } catch (Exception e) {
+            return ResponseEntity.status(401).body(new ApiResponse("Falha ao logar", null));
+        }
     }
+
 
     @PostMapping("/logout")
     public void logout(HttpServletResponse response) {
-        // Remove o cookie JWT no logout
         Cookie cookie = new Cookie("token", null);
         cookie.setHttpOnly(true);
-        cookie.setSecure(false);
+        cookie.setSecure(false); // deixar true em produção
         cookie.setPath("/");
-        cookie.setMaxAge(0); // Expira imediatamente
+        cookie.setMaxAge(0);
 
         response.addCookie(cookie);
     }
     
+    
+    @PostMapping("/trocar-perfil")
+    public ResponseEntity<ApiResponse> trocarPerfil(@CookieValue("token") String token,
+                                                    @RequestBody TrocaPerfilRequest request,
+                                                    HttpServletResponse response) {
+        try {
+            String email = jwtUtil.extractUsername(token);
+            String novoPerfil = request.getNovoPerfil();
+            Integer idInstituicao = request.getIdInstituicao();
+
+            Optional<UsuarioPerfil> up = usuarioPerfilRepository
+                    .findByUsuarioEmailAndPerfilNomeAndInstituicaoId(email, novoPerfil, idInstituicao);
+
+            if (up.isEmpty()) {
+                return ResponseEntity.status(403).body(new ApiResponse("Perfil ou instituição inválidos", null));
+            }
+
+            UsuarioPerfil usuarioPerfil = up.get();
+
+            String novoToken = jwtUtil.generateToken(
+                email,
+                usuarioPerfil.getUsuario().getNome(),
+                usuarioPerfil.getPerfil().getNome(),
+                usuarioPerfil.getInstituicao().getNome(),
+                usuarioPerfil.getInstituicao().getId()
+            );
+            
+                     
+
+            Cookie cookie = new Cookie("token", novoToken);
+            cookie.setHttpOnly(true);
+            cookie.setSecure(true); // false em dev se necessário
+            cookie.setPath("/");
+            cookie.setMaxAge(10 * 60 * 60);
+
+            response.addCookie(cookie);
+
+            return ResponseEntity.ok(new ApiResponse("Perfil alterado com sucesso", null));
+        } catch (Exception e) {
+            return ResponseEntity.status(401).body(new ApiResponse("Erro ao trocar perfil", null));
+        }
+    }
+    
+
     @GetMapping("/me")
     public ResponseEntity<ApiResponse> getCurrentUser(@CookieValue(value = "token", required = false) String token) {
         if (token == null) {
@@ -78,35 +138,50 @@ public class AuthController {
         }
 
         try {
-            // Extrai o nome do usuário do token
-            String username = jwtUtil.extractUsername(token);
+            String email = jwtUtil.extractUsername(token);
+            String nome = jwtUtil.extractClaim(token, "nome", String.class);
+            String perfil = jwtUtil.extractClaim(token, "perfil", String.class);
+            String instituicao = jwtUtil.extractClaim(token, "instituicao", String.class);
+            Integer idInstituicao = jwtUtil.extractClaim(token, "idInstituicao", Integer.class);
 
-            // Busca o usuário no banco de dados
-            Usuario usuario = usuarioRepository.findByEmail(username)
-                    .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
-            
-            // Armazena o usuário no contexto de segurança
-            Authentication authentication = new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
+            UsuarioSecurityDto user = new UsuarioSecurityDto(email, nome, "", perfil, instituicao, idInstituicao);
+
+            Authentication authentication = new UsernamePasswordAuthenticationToken(
+                    user, null, user.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
-            UsuarioOverViewDto usuarioOverViewDto = new UsuarioOverViewDto(usuario);
-            // Retorna o usuário
-            return ResponseEntity.ok(new ApiResponse("Usuário autenticado", usuarioOverViewDto));
+            CurrentUserDto currentUserDto = new CurrentUserDto(user);
+            return ResponseEntity.ok(new ApiResponse("Usuário autenticado", currentUserDto));
         } catch (Exception e) {
             return ResponseEntity.status(401).body(new ApiResponse("Token inválido ou expirado", null));
         }
     }
-    
-    
-    public static  Usuario getAuthenticatedUser() {
+
+    public static UsuarioSecurityDto getAuthenticatedUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null) {
-            return (Usuario) authentication.getPrincipal();  // O usuário autenticado
+        if (authentication != null && authentication.getPrincipal() instanceof UsuarioSecurityDto) {
+            return (UsuarioSecurityDto) authentication.getPrincipal();
         }
         throw new RuntimeException("Usuário não autenticado");
     }
+    
+    
+    @GetMapping("/auth/perfis-disponiveis")
+    public ResponseEntity<ApiResponse> listarPerfis(@RequestParam String email) {
+        List<UsuarioPerfil> perfis = usuarioPerfilRepository.findByUsuarioEmail(email);
 
+        List<Map<String, Object>> dados = perfis.stream().map(up -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("perfil", up.getPerfil().getNome());
+            map.put("instituicao", up.getInstituicao().getNome());
+            map.put("idInstituicao", up.getInstituicao().getId());
+            return map;
+        }).toList();
 
+        return ResponseEntity.ok(new ApiResponse("Perfis encontrados", dados));
+    }
+
+    
 }
 
 @Getter
@@ -115,3 +190,12 @@ class AuthRequest {
     private String email;
     private String senha;
 }
+
+
+@Getter 
+@Setter
+class TrocaPerfilRequest {
+    private String novoPerfil;      // ex: "ACESSO_COORDENADOR"
+    private Integer idInstituicao;  // ex: 37
+}
+

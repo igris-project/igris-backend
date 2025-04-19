@@ -16,6 +16,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+
+
+
 @Entity
 @Getter
 @Setter
@@ -28,24 +31,18 @@ public class Coordenacao {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_coordenacao")
     private Integer idCoordenacao;
-    
-    @Column(name ="nome")
+
+    @Column(name = "nome")
     private String nome;
-    
+
     @Column(name = "ativo")
     private Boolean ativo;
 
     @ManyToOne
     @JoinColumn(name = "id_instituicao", referencedColumnName = "id")
     private Instituicao instituicao;
-    	
-    
-    /*
-     * 
+
+    // Relacionamento com os usuários coordenadores
     @OneToMany(mappedBy = "coordenacao")
-    private List<Usuario> usuariosCoordenadores;
-     * */
-    
-    @OneToMany(mappedBy = "coordenacao")
-    private List<Curso> cursos;
+    private List<CoordenacaoUsuario> coordenacoesUsuarios;
 }

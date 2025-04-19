@@ -1,5 +1,6 @@
 package com.datamonki.GradeMaker.security;
 
+import com.datamonki.GradeMaker.dto.UsuarioSecurityDto;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -9,26 +10,26 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 
 @Component
-public class JwtAuthenticationFilter extends OncePerRequestFilter{
-	
-	private  JwtUtil jwtUtil;
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-	private  CustomUserDetailService userDetailService;
-	
+    private final JwtUtil jwtUtil;
 
-    public JwtAuthenticationFilter(JwtUtil jwtUtil, CustomUserDetailService userDetailsService) {
-	        this.jwtUtil = jwtUtil;
-	        this.userDetailService = userDetailsService;
-	}
-    
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) 
-            throws ServletException, IOException {
+    public JwtAuthenticationFilter(JwtUtil jwtUtil) {
+        this.jwtUtil = jwtUtil;
+    }
+
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain filterChain
+    ) throws ServletException, IOException {
 
         String token = null;
 
@@ -44,20 +45,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
 
         if (token != null) {
             try {
-                String username = jwtUtil.extractUsername(token);
-             // Imprime o usuário autenticado
-                System.out.println("Usuário autenticado: " + username);
-                if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                    UserDetails userDetails = userDetailService.loadUserByUsername(username);
+                String email = jwtUtil.extractUsername(token);
+                String nome = jwtUtil.extractClaim(token, "nome", String.class);
+                String perfil = jwtUtil.extractClaim(token, "perfil", String.class);
+                String instituicao = jwtUtil.extractClaim(token, "instituicao", String.class);
+                Integer idInstituicao = jwtUtil.extractClaim(token, "idInstituicao", Integer.class);
+                if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                    UsuarioSecurityDto user = new UsuarioSecurityDto(email, nome, "", perfil, instituicao, idInstituicao);
 
-                    if (jwtUtil.validateToken(token, userDetails.getUsername())) {
-                        var authToken = new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                                userDetails, null, userDetails.getAuthorities());
-                        SecurityContextHolder.getContext().setAuthentication(authToken);
+                    if (jwtUtil.validateToken(token, email)) {
+                        UsernamePasswordAuthenticationToken authenticationToken =
+                                new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+                        authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                        SecurityContextHolder.getContext().setAuthentication(authenticationToken);
                     }
                 }
             } catch (Exception e) {
-                System.err.println("Failed to authenticate token: " + e.getMessage());
+                System.err.println("Erro ao autenticar token: " + e.getMessage());
             }
         }
 

@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import com.datamonki.GradeMaker.dto.UsuarioOverViewDto;
 import com.datamonki.GradeMaker.dto.UsuarioDto;
 import com.datamonki.GradeMaker.dto.UsuarioPerfilDto;
+import com.datamonki.GradeMaker.dto.UsuarioSecurityDto;
 import com.datamonki.GradeMaker.dto.UsuarioTrocaSenhaDto;
 import com.datamonki.GradeMaker.exceptions.ValidationException;
 import com.datamonki.GradeMaker.model.Instituicao;
@@ -70,7 +71,7 @@ public class UsuarioService {
 		usuario.setNome(usuarioDto.nome());
 		usuario.setSenha(senhaCodificada);
 		usuarioRepository.save(usuario);
-		return ResponseEntity.ok(new ApiResponse("Usuário cadastrado com sucesso", usuario.getUsername()));
+		return ResponseEntity.ok(new ApiResponse("Usuário cadastrado com sucesso", usuario.getEmail()));
 		
 	}
 	
@@ -97,7 +98,7 @@ public class UsuarioService {
 		    usuarioPerfil.setInstituicao(instituicao);
 		    usuarioPerfilRepository.save(usuarioPerfil);
 
-		return ResponseEntity.ok(new ApiResponse("Usuário cadastrado com sucesso", usuario.getUsername()));
+		return ResponseEntity.ok(new ApiResponse("Usuário cadastrado com sucesso", usuario.getEmail()));
 		
 	}
 
@@ -120,7 +121,7 @@ public class UsuarioService {
 	
 	
 	public ResponseEntity<ApiResponse> getAllUsuariosProfessor(Integer idInstituicao){
-		Usuario usuarioLogado = AuthController.getAuthenticatedUser();	
+		//Usuario usuarioLogado = AuthController.getAuthenticatedUser();	
 		List <UsuarioOverViewDto> usuarios = usuarioRepository.findByPerfilNomeAndInstituicaoId("ACESSO_PROFESSOR", idInstituicao).stream()
 				.map(usuario->new UsuarioOverViewDto(usuario)).
 				collect(Collectors.toList());
@@ -134,7 +135,7 @@ public class UsuarioService {
 	
 	
 	public ResponseEntity<ApiResponse> getAllUsuariosCoordenador(Integer idInstituicao){
-		Usuario usuarioLogado = AuthController.getAuthenticatedUser();	
+		//Usuario usuarioLogado = AuthController.getAuthenticatedUser();
 		List <UsuarioOverViewDto> usuarios = usuarioRepository.findByPerfilNomeAndInstituicaoId("ACESSO_COORDENADOR", idInstituicao).stream()
 				.map(usuario->new UsuarioOverViewDto(usuario)).
 				collect(Collectors.toList());
@@ -149,7 +150,7 @@ public class UsuarioService {
 	public ResponseEntity<ApiResponse> updateSenha(UsuarioTrocaSenhaDto dto) {
 
 		
-		Usuario usuarioLogado = AuthController.getAuthenticatedUser();
+		UsuarioSecurityDto usuarioLogado = AuthController.getAuthenticatedUser();
 		
 		
 		
@@ -160,15 +161,15 @@ public class UsuarioService {
 	  
 	    String senhaArmazenadaNoBanco = usuarioLogado.getSenha(); 
 	    
-	    if (!passwordEncoder.matches(dto.senhaAntiga(), senhaArmazenadaNoBanco)) {
-	        throw new Error("A senha antiga está incorreta");
-	    }
+//	    if (!passwordEncoder.matches(dto.senhaAntiga(), senhaArmazenadaNoBanco)) {
+//	        throw new Error("A senha antiga está incorreta");
+//	    }
 
 	    String senhaCodificada = passwordEncoder.encode(dto.senhaNova());
 
-	    usuarioRepository.updateSenha(usuarioLogado.getEmail(), senhaCodificada);
+	    //usuarioRepository.updateSenha(usuarioLogado.getEmail(), senhaCodificada);
 
-	    return ResponseEntity.ok(new ApiResponse("Senha alterada com sucesso", dto));
+	    return ResponseEntity.ok(new ApiResponse("Senha alterada com sucesso", usuarioLogado));
 	}
 	
 	

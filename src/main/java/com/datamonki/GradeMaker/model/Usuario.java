@@ -32,7 +32,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Table(name = "usuario")
-public class Usuario implements UserDetails {
+public class Usuario {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,67 +43,10 @@ public class Usuario implements UserDetails {
     private String senha;
     @Column(name="email")
     private String email;
-    // Relacionamento bidirecional com Coordenacao
-    /*
-          @ManyToOne
-    @JoinColumn(name = "id_coordenacao")  // Nome da coluna de referência
-    private Coordenacao coordenacao; 
-     * */
-    
-    
-    
     
     // Relacionamento com a tabela intermediária UsuarioPerfil
     @OneToMany(mappedBy = "usuario", fetch = FetchType.EAGER)
     @JsonIgnore
     private Set<UsuarioPerfil> perfis;
 
-    // Métodos implementados de UserDetails
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return perfis.stream()
-                .map(usuarioPerfil -> (GrantedAuthority) () -> usuarioPerfil.getPerfil().getNome())
-                .collect(Collectors.toSet());
-    }
-    
-    @Override
-    public String getPassword() {
-        return senha;
-    }
-
-    @Override
-    @JsonIgnore
-    public String getUsername() {
-        return email;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    @Override
-    @JsonIgnore
-    public boolean isAccountNonExpired() {
-        return true;
-    }
-
-    @Override
-    @JsonIgnore
-    public boolean isAccountNonLocked() {
-        return true;
-    }
-
-    @Override
-    @JsonIgnore
-    public boolean isCredentialsNonExpired() {
-        return true;
-    }
-
-    @Override
-    @JsonIgnore
-    public boolean isEnabled() {
-        return true;
-    }
 }
-
- 

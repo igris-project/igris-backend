@@ -91,7 +91,7 @@ public class InstituicaoService {
         verificarId(idInstituicao);
 
         Instituicao instituicao = new Instituicao();
-        instituicao.setIdInstituicao(idInstituicao);
+        instituicao.setId(idInstituicao);
         instituicao.setNome(instituicaoDto.nome());
         instituicaoRepository.save(instituicao);
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Instituição com o id '" + idInstituicao + "' atualizada com sucesso", instituicaoDto));

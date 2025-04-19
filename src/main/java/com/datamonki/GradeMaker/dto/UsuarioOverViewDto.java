@@ -24,7 +24,7 @@ public record UsuarioOverViewDto(Integer id, String email, String nome,  Set<Per
              usuario.getPerfis().stream()  // Acessa a lista de UsuarioPerfil
                     .map(usuarioPerfil -> new PerfilInstituicaoDto(
                         usuarioPerfil.getPerfil().getNome(),    // Nome do perfil
-                        usuarioPerfil.getInstituicao().getIdInstituicao(), //Id da instituicao
+                        usuarioPerfil.getInstituicao().getId(), //Id da instituicao
                         usuarioPerfil.getInstituicao().getNome() // Nome da instituição
                     ))
                     .collect(Collectors.toSet()));  // Retorna um Set com os nomes dos perfis e instituições
