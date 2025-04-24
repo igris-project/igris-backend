@@ -1,6 +1,5 @@
 package com.datamonki.GradeMaker.security;
 
-import com.datamonki.GradeMaker.dto.UsuarioSecurityDto;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -13,6 +12,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+
+import com.datamonki.GradeMaker.usuario.dto.UsuarioSecurityDto;
+
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 
 @Component
