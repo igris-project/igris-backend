@@ -1,12 +1,12 @@
 package com.datamonki.GradeMaker.security;
 
-import com.datamonki.GradeMaker.dto.CurrentUserDto;
-import com.datamonki.GradeMaker.dto.UsuarioOverViewDto;
-import com.datamonki.GradeMaker.dto.UsuarioSecurityDto;
-import com.datamonki.GradeMaker.model.UsuarioPerfil;
-import com.datamonki.GradeMaker.repository.UsuarioPerfilRepository;
-import com.datamonki.GradeMaker.repository.UsuarioRepository;
-import com.datamonki.GradeMaker.response.ApiResponse;
+import com.datamonki.GradeMaker.common.response.ApiResponse;
+import com.datamonki.GradeMaker.usuario.dto.CurrentUserDto;
+import com.datamonki.GradeMaker.usuario.dto.UsuarioOverViewDto;
+import com.datamonki.GradeMaker.usuario.dto.UsuarioSecurityDto;
+import com.datamonki.GradeMaker.usuario.model.UsuarioPerfil;
+import com.datamonki.GradeMaker.usuario.repository.UsuarioPerfilRepository;
+import com.datamonki.GradeMaker.usuario.repository.UsuarioRepository;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;

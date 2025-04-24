@@ -1,9 +1,9 @@
 package com.datamonki.GradeMaker.security;
 
-import com.datamonki.GradeMaker.model.Usuario;
-import com.datamonki.GradeMaker.model.UsuarioPerfil;
-import com.datamonki.GradeMaker.repository.UsuarioRepository;
-import com.datamonki.GradeMaker.dto.UsuarioSecurityDto;
+import com.datamonki.GradeMaker.usuario.dto.UsuarioSecurityDto;
+import com.datamonki.GradeMaker.usuario.model.Usuario;
+import com.datamonki.GradeMaker.usuario.model.UsuarioPerfil;
+import com.datamonki.GradeMaker.usuario.repository.UsuarioRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
