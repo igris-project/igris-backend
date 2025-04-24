@@ -166,9 +166,10 @@ public class AuthController {
     }
     
     
-    @GetMapping("/auth/perfis-disponiveis")
-    public ResponseEntity<ApiResponse> listarPerfis(@RequestParam String email) {
-        List<UsuarioPerfil> perfis = usuarioPerfilRepository.findByUsuarioEmail(email);
+    @GetMapping("/perfis-disponiveis")
+    public ResponseEntity<ApiResponse> listarPerfis() {
+    	UsuarioSecurityDto usuarioLogado = getAuthenticatedUser();
+        List<UsuarioPerfil> perfis = usuarioPerfilRepository.findByUsuarioEmail(usuarioLogado.getEmail());
 
         List<Map<String, Object>> dados = perfis.stream().map(up -> {
             Map<String, Object> map = new HashMap<>();

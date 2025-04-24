@@ -49,10 +49,4 @@ public class ConfigController {
         return configService.deleteById(id);
     }
 
-    // Deletar todas as configurações
-    @DeleteMapping
-    @PreAuthorize("hasAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse> deleteAll() {
-        return configService.deleteAll();
-    }
 }
