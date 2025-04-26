@@ -200,7 +200,7 @@ public class UsuarioService {
 		
 		
 		 UUID uuid = UUID.randomUUID();
-		 String endPoint = "/public/usuarios/trocar-senha/";
+		 String endPoint = "/public/auth/trocar-senha/";
 		
 		 String emailCodificado = Base64.getUrlEncoder().encodeToString(email.getBytes());
 		 

@@ -38,16 +38,10 @@ public class UsuarioController {
 		return usuarioService.save(usuarioDto);
 	}
 	
-	@PostMapping("/esqueci-senha")
-	public ResponseEntity<ApiResponse> esqueciSenha(@RequestParam String email){
-		return usuarioService.esqueciSenha(email);
-	}
+
 	
 
-	@GetMapping("/trocar-senha/{token}")
-	public ResponseEntity<ApiResponse> validarTokenTrocarSenha(@PathVariable String token, @RequestBody SenhaDto senhaDto) {
-	    return usuarioService.validarToken(token, senhaDto);
-	}
+
 	
 
 		
