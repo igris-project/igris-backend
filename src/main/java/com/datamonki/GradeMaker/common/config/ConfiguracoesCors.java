@@ -15,7 +15,7 @@ public class ConfiguracoesCors {
             @Override
             public void addCorsMappings(@NonNull CorsRegistry registry) {
                 registry.addMapping("/api/**") // Configura todos os endpoints que começam com /api/
-                        .allowedOrigins("http://localhost:5173") // Permite a origem do React
+                        .allowedOrigins("http://localhost:3000") // Permite a origem do React 
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // Métodos permitidos
                         .allowedHeaders("*") // Permite todos os cabeçalhos
                         .exposedHeaders("Set-Cookie") // Expõe o cabeçalho "Set-Cookie" ao cliente

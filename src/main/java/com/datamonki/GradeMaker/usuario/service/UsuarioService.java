@@ -218,7 +218,7 @@ public class UsuarioService {
 		 
 		 
 		
-		 return ResponseEntity.ok(new ApiResponse("Link de troca de senha", linkRecuperacao));
+		 return ResponseEntity.ok(new ApiResponse("Link com a troca de email enviado para: "+ email, null));
 	}
 	
 	
