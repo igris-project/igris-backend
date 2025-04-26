@@ -21,11 +21,17 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+
+
 
 @RestController
 @RequestMapping("/auth")
@@ -39,6 +45,10 @@ public class AuthController {
     
     @Autowired
     private UsuarioPerfilRepository usuarioPerfilRepository;
+    
+    
+    private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
+
     
     public AuthController(AuthenticationManager authenticationManager, JwtUtil jwtUtil) {
         this.authenticationManager = authenticationManager;
@@ -100,6 +110,16 @@ public class AuthController {
             Optional<UsuarioPerfil> up = usuarioPerfilRepository
                     .findByUsuarioEmailAndPerfilNomeAndInstituicaoId(email, novoPerfil, idInstituicao);
 
+            
+
+            logger.info("Tentativa de troca de perfil:");
+            logger.info("Email extraído do token: {}", email);
+            logger.info("Novo perfil recebido: {}", novoPerfil);
+            logger.info("Id da Instituição recebido: {}", idInstituicao);
+          
+            
+            
+            
             if (up.isEmpty()) {
                 return ResponseEntity.status(403).body(new ApiResponse("Perfil ou instituição inválidos", null));
             }
@@ -114,7 +134,6 @@ public class AuthController {
                 usuarioPerfil.getInstituicao().getId()
             );
             
-                     
 
             Cookie cookie = new Cookie("token", novoToken);
             cookie.setHttpOnly(true);
@@ -165,10 +184,11 @@ public class AuthController {
         throw new RuntimeException("Usuário não autenticado");
     }
     
-    
-    @GetMapping("/auth/perfis-disponiveis")
-    public ResponseEntity<ApiResponse> listarPerfis(@RequestParam String email) {
-        List<UsuarioPerfil> perfis = usuarioPerfilRepository.findByUsuarioEmail(email);
+
+    @GetMapping("/perfis-disponiveis")
+    public ResponseEntity<ApiResponse> listarPerfis() {
+    	UsuarioSecurityDto usuarioLogado = getAuthenticatedUser();
+        List<UsuarioPerfil> perfis = usuarioPerfilRepository.findByUsuarioEmail(usuarioLogado.getEmail());
 
         List<Map<String, Object>> dados = perfis.stream().map(up -> {
             Map<String, Object> map = new HashMap<>();

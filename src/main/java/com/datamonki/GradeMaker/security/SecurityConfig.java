@@ -55,7 +55,7 @@ public class SecurityConfig {
     public CorsFilter corsFilter() {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         CorsConfiguration config = new CorsConfiguration();
-        config.addAllowedOrigin("http://localhost:5173"); // Permite o front-end local
+        config.addAllowedOrigin("http://localhost:3000"); // Permite o front-end local
         config.addAllowedHeader("*"); // Permite todos os cabeçalhos
         config.addAllowedMethod("*"); // Permite todos os métodos (GET, POST, etc.)
         config.setAllowCredentials(true); // Permite envio de cookies/credenciais
@@ -66,7 +66,7 @@ public class SecurityConfig {
     private UrlBasedCorsConfigurationSource corsConfigurationSource() {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         CorsConfiguration config = new CorsConfiguration();
-        config.addAllowedOrigin("http://localhost:5173"); // Permite o front-end local
+        config.addAllowedOrigin("http://localhost:3000"); // Permite o front-end local
         config.addAllowedHeader("*"); // Permite todos os cabeçalhos
         config.addAllowedMethod("*"); // Permite todos os métodos
         config.setAllowCredentials(true); // Permite o envio de cookies

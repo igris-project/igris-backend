@@ -26,7 +26,6 @@ public class EnviarEmailService {
         Context context = new Context();
         context.setVariable("nome", emailRecuperacao.getNome());
         context.setVariable("url", emailRecuperacao.getUrl());
-        context.setVariable("tempoExpiracao", emailRecuperacao.getTempoExpiracao());
         String conteudoHtml = templateEngine.process("template-recuperacao", context);
 
         MimeMessage mensagem = mailSender.createMimeMessage();
