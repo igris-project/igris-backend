@@ -14,6 +14,5 @@ public class EmailRecuperacao {
     private String emailPara;
     private String nome;
     private String url;
-    private String tempoExpiracao;
     
 }
