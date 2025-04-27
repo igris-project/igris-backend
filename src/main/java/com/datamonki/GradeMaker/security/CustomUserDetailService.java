@@ -7,6 +7,8 @@ import com.datamonki.GradeMaker.usuario.model.UsuarioPerfil;
 import com.datamonki.GradeMaker.usuario.repository.UsuarioRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -43,6 +45,14 @@ public class CustomUserDetailService implements UserDetailsService {
             
         );
     }
+
+	public static UsuarioSecurityDto getAuthenticatedUser() {
+	    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+	    if (authentication != null && authentication.getPrincipal() instanceof UsuarioSecurityDto) {
+	        return (UsuarioSecurityDto) authentication.getPrincipal();
+	    }
+	    throw new RuntimeException("Usuário não autenticado");
+	}
 }
 
 

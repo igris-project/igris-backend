@@ -1,5 +1,29 @@
 package com.datamonki.GradeMaker.usuario.dto;
 
+
+import com.datamonki.GradeMaker.usuario.model.Usuario;
+import lombok.Getter;
+import lombok.Setter;
+
+
+//Feito com o objetivo de exibir uma visão geral do usuário, mas sem expor informações sensíveis
+public record UsuarioOverViewDto(Integer id, String email, String nome) {
+
+    // Construtor personalizado para converter o modelo Usuario em UsuarioDTO
+    public UsuarioOverViewDto(Usuario usuario) {
+        this(usuario.getId(),
+             usuario.getEmail(),
+             usuario.getNome());
+             }
+}
+
+
+
+
+
+/*
+ * package com.datamonki.GradeMaker.usuario.dto;
+
 import java.util.stream.Collectors;
 
 import com.datamonki.GradeMaker.instituicao.model.Instituicao;
@@ -45,3 +69,8 @@ class PerfilInstituicaoDto {
         this.instituicaoNome = instituicaoNome;
     }
 }
+
+ * 
+ * 
+ * 
+ */

@@ -32,7 +32,7 @@ public class UsuarioSecurityDto implements UserDetails {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         if (this.perfilAtivo != null) {
-            return List.of(new SimpleGrantedAuthority("ROLE_" + this.perfilAtivo)); // Mapeia o perfil para ROLE_
+            return List.of(new SimpleGrantedAuthority(this.perfilAtivo)); // Mapeia o perfil para ROLE_
         }
         return List.of();
     }
