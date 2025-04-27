@@ -28,14 +28,12 @@ public class DisponibilidadeController {
 	
 	//Faz a requisicao para criar uma disponibilidade
 	@PostMapping
-	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
 	public ResponseEntity<ApiResponse> save(@RequestBody DisponibilidadeDto disponibilidadeDto) {
 		return disponibilidadeService.save(disponibilidadeDto);
 	}
 	
 	//Faz a requisicao para criar uma disponibilidade
 	@PostMapping("/lista")
-	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
 	public ResponseEntity<ApiResponse> saveAll(@RequestBody List<DisponibilidadeDto> disponibilidadesDto) {
 		return disponibilidadeService.saveAll(disponibilidadesDto);
 	}
@@ -52,13 +50,11 @@ public class DisponibilidadeController {
 	}
 	
 	@DeleteMapping("/professor/{idProfessor}")	
-	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
 	public ResponseEntity<ApiResponse> deleteByIdProfessor(@PathVariable Integer idProfessor) {
 		return disponibilidadeService.deleteByIdProfessor(idProfessor);
 	}
 	
 	@DeleteMapping("/professor")	
-	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
 	public ResponseEntity<ApiResponse> deleteByIdProfessorAnoSemestre(
 			@RequestParam("idProfessor") Integer idProfessor,
 			@RequestParam("ano") Integer ano, 
@@ -67,7 +63,6 @@ public class DisponibilidadeController {
 	}
 
 	@DeleteMapping
-	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
 	public ResponseEntity<ApiResponse> deleteAll() {
 		return disponibilidadeService.deleteAll();
 	}

@@ -17,7 +17,8 @@ public class DisciplinaCursoController {
     private DisciplinaCursoService disciplinaCursoService;
     
     @PostMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
+
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse> create(@RequestBody DisciplinaCursoDto disciplinaCursoDto) {
         return disciplinaCursoService.create(disciplinaCursoDto);
     }
