@@ -25,44 +25,49 @@ public class InstituicaoController {
 
     // Endpoint para criar uma nova instituição
     @PostMapping
-
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<ApiResponse> create(@RequestBody InstituicaoDto instituicaoDto) {
         return instituicaoService.create(instituicaoDto);
     }
 
     // Endpoint para obter uma instituição pelo ID
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<ApiResponse> getById(@PathVariable Integer id) {
         return instituicaoService.getById(id);
     }
 
     // Endpoint para obter todas as instituições
     @GetMapping
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<ApiResponse> getAll() {
         return instituicaoService.getAll();
     }
 
     // Endpoint para obter instituição pelo nome
     @GetMapping("/nome/{nome}")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<ApiResponse> getByNome(@PathVariable String nome) {
         return instituicaoService.getByNome(nome);
     }
 
     // Endpoint para atualizar uma instituição existente
     @PutMapping("/{id}")
-   
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<ApiResponse> update(@PathVariable Integer id, @RequestBody InstituicaoDto instituicaoDto) {
         return instituicaoService.update(id, instituicaoDto);
     }
 
     // Endpoint para deletar uma instituição pelo ID
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<ApiResponse> deleteById(@PathVariable Integer id) {
         return instituicaoService.deleteById(id);
     }
 
     // Endpoint para deletar todas as instituições
     @DeleteMapping
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")    
     public ResponseEntity<ApiResponse> deleteAll() {
         return instituicaoService.deleteAll();
     }

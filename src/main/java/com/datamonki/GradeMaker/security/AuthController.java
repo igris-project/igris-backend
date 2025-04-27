@@ -1,12 +1,15 @@
 package com.datamonki.GradeMaker.security;
 
 import com.datamonki.GradeMaker.common.response.ApiResponse;
+import com.datamonki.GradeMaker.security.dto.TrocaPerfilRequestDto;
 import com.datamonki.GradeMaker.usuario.dto.CurrentUserDto;
+import com.datamonki.GradeMaker.usuario.dto.SenhaDto;
 import com.datamonki.GradeMaker.usuario.dto.UsuarioOverViewDto;
 import com.datamonki.GradeMaker.usuario.dto.UsuarioSecurityDto;
 import com.datamonki.GradeMaker.usuario.model.UsuarioPerfil;
 import com.datamonki.GradeMaker.usuario.repository.UsuarioPerfilRepository;
 import com.datamonki.GradeMaker.usuario.repository.UsuarioRepository;
+import com.datamonki.GradeMaker.usuario.service.UsuarioService;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
@@ -37,53 +40,20 @@ import org.slf4j.LoggerFactory;
 @RequestMapping("/auth")
 public class AuthController {
 
-    private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
 
     @Autowired
-    private UsuarioRepository usuarioRepository;
-    
-    @Autowired
     private UsuarioPerfilRepository usuarioPerfilRepository;
-    
+      
     
     private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
 
     
-    public AuthController(AuthenticationManager authenticationManager, JwtUtil jwtUtil) {
-        this.authenticationManager = authenticationManager;
+    public AuthController(JwtUtil jwtUtil) {
         this.jwtUtil = jwtUtil;
     }
 
-    @PostMapping("/login")
-    public ResponseEntity<ApiResponse> login(@RequestBody AuthRequest authRequest, HttpServletResponse response) {
-        try {
-            Authentication authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(authRequest.getEmail(), authRequest.getSenha()));
-
-            UsuarioSecurityDto userDetails = (UsuarioSecurityDto) authentication.getPrincipal();
-
-            String token = jwtUtil.generateToken(
-                userDetails.getUsername(),            
-                userDetails.getNome(),               
-                userDetails.getPerfilAtivo(),         
-                userDetails.getInstituicaoAtiva(),  
-                userDetails.getIdInstituicao()        
-            );
-
-            Cookie cookie = new Cookie("token", token);
-            cookie.setHttpOnly(true);
-            cookie.setSecure(true); // colocar false em dev se necessário
-            cookie.setPath("/");
-            cookie.setMaxAge(10 * 60 * 60); // 10 horas
-
-            response.addCookie(cookie);
-
-            return ResponseEntity.ok(new ApiResponse("Logado com sucesso", null));
-        } catch (Exception e) {
-            return ResponseEntity.status(401).body(new ApiResponse("Falha ao logar", null));
-        }
-    }
+    
 
 
     @PostMapping("/logout")
@@ -100,25 +70,17 @@ public class AuthController {
     
     @PostMapping("/trocar-perfil")
     public ResponseEntity<ApiResponse> trocarPerfil(@CookieValue("token") String token,
-                                                    @RequestBody TrocaPerfilRequest request,
+                                                    @RequestBody TrocaPerfilRequestDto request,
                                                     HttpServletResponse response) {
         try {
             String email = jwtUtil.extractUsername(token);
-            String novoPerfil = request.getNovoPerfil();
-            Integer idInstituicao = request.getIdInstituicao();
+            String novoPerfil = request.novoPerfil();
+            Integer idInstituicao = request.idInstituicao();
 
             Optional<UsuarioPerfil> up = usuarioPerfilRepository
                     .findByUsuarioEmailAndPerfilNomeAndInstituicaoId(email, novoPerfil, idInstituicao);
 
-            
-
-            logger.info("Tentativa de troca de perfil:");
-            logger.info("Email extraído do token: {}", email);
-            logger.info("Novo perfil recebido: {}", novoPerfil);
-            logger.info("Id da Instituição recebido: {}", idInstituicao);
-          
-            
-            
+                      
             
             if (up.isEmpty()) {
                 return ResponseEntity.status(403).body(new ApiResponse("Perfil ou instituição inválidos", null));
@@ -201,21 +163,13 @@ public class AuthController {
         return ResponseEntity.ok(new ApiResponse("Perfis encontrados", dados));
     }
 
+
+    
+
     
 }
 
-@Getter
-@Setter
-class AuthRequest {
-    private String email;
-    private String senha;
-}
 
 
-@Getter 
-@Setter
-class TrocaPerfilRequest {
-    private String novoPerfil;      // ex: "ACESSO_COORDENADOR"
-    private Integer idInstituicao;  // ex: 37
-}
+
 

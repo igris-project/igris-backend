@@ -31,12 +31,13 @@ public class DisciplinaController {
     }
     
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse> getById(@PathVariable Integer id){
+	public ResponseEntity<ApiResponse> getById(@PathVariable Integer id){
         return disciplinaService.getById(id);
     }
     
     @GetMapping
-    public ResponseEntity<ApiResponse> getAll(){ 
+
+	public ResponseEntity<ApiResponse> getAll(){ 
         return disciplinaService.getAll();
     }
     
@@ -51,19 +52,19 @@ public class DisciplinaController {
     }
     
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<ApiResponse> delete(@PathVariable Integer id){
         return disciplinaService.deleteById(id);
     }
     
     @DeleteMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<ApiResponse> delete(){
         return disciplinaService.deleteAll();
     }
     
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<ApiResponse> update(@PathVariable Integer id, @RequestBody DisciplinaDto disciplinaDto){
         return disciplinaService.update(id, disciplinaDto);
     }

@@ -31,7 +31,7 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Adiciona suporte a CORS
             .csrf(csrf -> csrf.disable()) // Desativa CSRF para APIs REST
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/**", "/public/**").permitAll() // Endpoints públicos
+                .requestMatchers("/public/**").permitAll() // Endpoints públicos
                 .requestMatchers("/admin/**").hasRole("ADMIN") // Apenas para admins
                 .requestMatchers("/user/**").hasAnyRole("USER", "ADMIN") // Para usuários ou admins
                 .anyRequest().authenticated() // Qualquer outra rota requer autenticação

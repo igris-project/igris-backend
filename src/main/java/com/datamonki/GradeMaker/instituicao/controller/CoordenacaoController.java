@@ -46,21 +46,21 @@ public class CoordenacaoController {
 
     // Endpoint para atualizar uma coordenação
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<ApiResponse> update(@PathVariable Integer id, @RequestBody CoordenacaoDto coordenacaoDto, @RequestBody Integer idInstituicao) {
         return coordenacaoService.update(id, coordenacaoDto, idInstituicao);
     }
 
     // Endpoint para deletar uma coordenação pelo ID
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<ApiResponse> delete(@PathVariable Integer id) {
         return coordenacaoService.deleteById(id);
     }
 
     // Endpoint para deletar todas as coordenações (em caso de limpeza de dados, por exemplo)
     @DeleteMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<ApiResponse> deleteAll() {
         return coordenacaoService.deleteAll();
     }

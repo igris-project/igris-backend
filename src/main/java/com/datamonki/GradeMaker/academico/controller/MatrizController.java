@@ -18,27 +18,31 @@ public class MatrizController {
     private MatrizService matrizService;
     
     @PostMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse> create(@RequestBody MatrizDto matrizDto) {
         return matrizService.create(matrizDto);
     }
     
     @GetMapping("/{id}")
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse> getById(@PathVariable Integer id) {
         return matrizService.getById(id);
     }
 
     @GetMapping("/turma/{id}")
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse> getByIdTurma(@PathVariable Integer id) {
         return matrizService.getByIdTurma(id);
     }
 
     @GetMapping("/disciplina/{id}")
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse> getByIdDisciplina(@PathVariable Integer id) {
         return matrizService.getByIdDisciplina(id);
     }
 
     @GetMapping
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse> getAll() {
         return matrizService.getAll();
     }

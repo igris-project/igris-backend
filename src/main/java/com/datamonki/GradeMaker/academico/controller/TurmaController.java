@@ -51,7 +51,7 @@ public class TurmaController {
     }
     
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<ApiResponse> update(@PathVariable Integer id, @RequestBody TurmaDto turmaDto) {
         return turmaService.update(id, turmaDto);
     }
@@ -62,7 +62,7 @@ public class TurmaController {
     }
     
     @DeleteMapping("/curso/{id}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<ApiResponse> deleteByIdCurso(@PathVariable Integer id) {
         return turmaService.deleteByIdCurso(id);
     }

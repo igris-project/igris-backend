@@ -32,24 +32,28 @@ public class CursoController {
 	}
 	
 	@GetMapping("/{id}")
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
 	public ResponseEntity<ApiResponse> getById(@PathVariable Integer id){
 
 		return cursoService.getById(id);
 	}
 	
 	@GetMapping
-	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
 	public ResponseEntity<ApiResponse> getAll(){ 
 
 		return cursoService.getAll();
 	}
-	
+
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
 	@GetMapping("/nome/{nome}")
 	public ResponseEntity<ApiResponse> getByNome(@PathVariable String nome) {
 
 		return cursoService.getByNome(nome);
 	}
 
+
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
 	@GetMapping("/nome/order")
 	public ResponseEntity<ApiResponse> getByOrderNome() {
 
@@ -57,21 +61,21 @@ public class CursoController {
 	}
 	
 	@DeleteMapping("/{id}")
-	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
+	@PreAuthorize("hasAnyAuthority('ACESSO_COORDENADOR')")
 	public ResponseEntity<ApiResponse> delete(@PathVariable Integer id){
 
 		return cursoService.deleteById(id);
 	}
 	
 	@DeleteMapping
-	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
 	public ResponseEntity<ApiResponse> delete(){
 
 		return cursoService.deleteAll();
 	}
 	
 	@PutMapping("/{id}")
-	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
 	public ResponseEntity<ApiResponse> update(@PathVariable Integer id, @RequestBody CursoDto cursoDto){
 
 		return cursoService.update(id, cursoDto);
