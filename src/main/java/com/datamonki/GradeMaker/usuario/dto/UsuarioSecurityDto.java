@@ -21,6 +21,7 @@ import lombok.Setter;
 @NoArgsConstructor
 public class UsuarioSecurityDto implements UserDetails {
 
+	private Integer id;
     private String email;
     private String nome;
     private String senha;

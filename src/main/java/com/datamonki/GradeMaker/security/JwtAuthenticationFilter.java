@@ -52,8 +52,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String perfil = jwtUtil.extractClaim(token, "perfil", String.class);
                 String instituicao = jwtUtil.extractClaim(token, "instituicao", String.class);
                 Integer idInstituicao = jwtUtil.extractClaim(token, "idInstituicao", Integer.class);
+                Integer id = jwtUtil.extractClaim(token, "idInstituicao", Integer.class);
                 if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                    UsuarioSecurityDto user = new UsuarioSecurityDto(email, nome, "", perfil, instituicao, idInstituicao);
+                    UsuarioSecurityDto user = new UsuarioSecurityDto(id, email, nome, "", perfil, instituicao, idInstituicao);
 
                     if (jwtUtil.validateToken(token, email)) {
                         UsernamePasswordAuthenticationToken authenticationToken =
