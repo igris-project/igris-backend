@@ -24,7 +24,7 @@ import com.datamonki.GradeMaker.common.notification.service.GeradorDeLinkService
 import com.datamonki.GradeMaker.common.response.ApiResponse;
 import com.datamonki.GradeMaker.instituicao.model.Instituicao;
 import com.datamonki.GradeMaker.instituicao.repository.InstituicaoRepository;
-import com.datamonki.GradeMaker.security.AuthController;
+import com.datamonki.GradeMaker.security.CustomUserDetailService;
 import com.datamonki.GradeMaker.usuario.dto.SenhaDto;
 import com.datamonki.GradeMaker.usuario.dto.UsuarioDto;
 import com.datamonki.GradeMaker.usuario.dto.UsuarioOverViewDto;
@@ -32,6 +32,7 @@ import com.datamonki.GradeMaker.usuario.dto.UsuarioPerfilDto;
 import com.datamonki.GradeMaker.usuario.dto.UsuarioSecurityDto;
 import com.datamonki.GradeMaker.usuario.dto.UsuarioTrocaSenhaDto;
 import com.datamonki.GradeMaker.usuario.model.Perfil;
+import com.datamonki.GradeMaker.usuario.model.PerfilEnum;
 import com.datamonki.GradeMaker.usuario.model.Usuario;
 import com.datamonki.GradeMaker.usuario.model.UsuarioPerfil;
 import com.datamonki.GradeMaker.usuario.repository.PerfilRepository;
@@ -97,7 +98,7 @@ public class UsuarioService {
 	}
 	
 	
-	public ResponseEntity<ApiResponse> saveComPerfil (UsuarioDto usuarioDto, String nomePerfl, Integer idInstituicao){
+	public ResponseEntity<ApiResponse> saveComPerfil (UsuarioDto usuarioDto, PerfilEnum nomePerfl, Integer idInstituicao){
 		verificarUsuario(usuarioDto);
 		String senhaCodificada = passwordEncoder.encode(usuarioDto.password());
 		Usuario usuario = new Usuario();
@@ -107,7 +108,7 @@ public class UsuarioService {
 		usuarioRepository.save(usuario);
 		
 		
-		Perfil perfil = perfilRepository.findByNome(nomePerfl)//IMPORTANTE definirá o que serpá 
+		Perfil perfil = perfilRepository.findByNome(nomePerfl.name())//IMPORTANTE definirá o que serpá 
 		        .orElseThrow(() -> new RuntimeException("Perfil não encontrado"));
 
 		Instituicao instituicao = instituicaoRepository.findById(idInstituicao)
@@ -141,16 +142,7 @@ public class UsuarioService {
 	}
 	
 	
-	public ResponseEntity<ApiResponse> getAllUsuariosProfessor(Integer idInstituicao){
-		//Usuario usuarioLogado = AuthController.getAuthenticatedUser();	
-		List <UsuarioOverViewDto> usuarios = usuarioRepository.findByPerfilNomeAndInstituicaoId("ACESSO_PROFESSOR", idInstituicao).stream()
-				.map(usuario->new UsuarioOverViewDto(usuario)).
-				collect(Collectors.toList());
-		
-		
-		
-		return ResponseEntity.ok(new ApiResponse("Sucesso! Todos os itens retornados", usuarios));
-	}
+
 	
 	
 	public ResponseEntity<ApiResponse> getAllUsuariosCoordenador(Integer idInstituicao){
@@ -169,8 +161,7 @@ public class UsuarioService {
 	public ResponseEntity<ApiResponse> updateSenha(UsuarioTrocaSenhaDto dto) {
 
 		
-		UsuarioSecurityDto usuarioLogado = AuthController.getAuthenticatedUser();
-		
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
 		
 		
 	    if (!dto.senhaNova().equals(dto.senhaConfirmada())) {
@@ -190,6 +181,8 @@ public class UsuarioService {
 
 	    return ResponseEntity.ok(new ApiResponse("Senha alterada com sucesso", null));
 	}
+	
+	
 	
 	public ResponseEntity<ApiResponse> esqueciSenha(String email){
 		if(!usuarioRepository.existsByEmail(email)) {

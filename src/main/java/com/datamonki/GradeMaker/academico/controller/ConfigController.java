@@ -18,12 +18,6 @@ public class ConfigController {
     @Autowired
     private ConfigService configService;
 
-    // Criar nova configuração
-    @PostMapping
-    @PreAuthorize("hasAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse> create(@RequestBody ConfigDto configDto) {
-        return configService.create(configDto);
-    }
 
     // Buscar configuração por ID
     @GetMapping("/{id}")
@@ -37,18 +31,5 @@ public class ConfigController {
         return configService.getAll();
     }
 
-    // Atualizar uma configuração
-    @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse> update(@PathVariable Integer id, @RequestBody ConfigDto configDto) {
-        return configService.update(id, configDto);
-    }
-
-    // Deletar uma configuração específica
-    @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse> deleteById(@PathVariable Integer id) {
-        return configService.deleteById(id);
-    }
-
+    
 }

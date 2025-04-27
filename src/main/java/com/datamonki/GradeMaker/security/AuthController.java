@@ -139,18 +139,9 @@ public class AuthController {
         }
     }
 
-    public static UsuarioSecurityDto getAuthenticatedUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.getPrincipal() instanceof UsuarioSecurityDto) {
-            return (UsuarioSecurityDto) authentication.getPrincipal();
-        }
-        throw new RuntimeException("Usuário não autenticado");
-    }
-    
-
     @GetMapping("/perfis-disponiveis")
     public ResponseEntity<ApiResponse> listarPerfis() {
-    	UsuarioSecurityDto usuarioLogado = getAuthenticatedUser();
+    	UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
         List<UsuarioPerfil> perfis = usuarioPerfilRepository.findByUsuarioEmail(usuarioLogado.getEmail());
 
         List<Map<String, Object>> dados = perfis.stream().map(up -> {
