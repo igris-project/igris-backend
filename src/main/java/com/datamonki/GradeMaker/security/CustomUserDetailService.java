@@ -1,5 +1,6 @@
 package com.datamonki.GradeMaker.security;
 
+import com.datamonki.GradeMaker.usuario.dto.UsuarioPerfilDto;
 import com.datamonki.GradeMaker.usuario.dto.UsuarioSecurityDto;
 import com.datamonki.GradeMaker.usuario.model.Usuario;
 import com.datamonki.GradeMaker.usuario.model.UsuarioPerfil;
@@ -30,8 +31,9 @@ public class CustomUserDetailService implements UserDetailsService {
         String nomePerfil = usuarioPerfil.getPerfil().getNome();
         String nomeInstituicao = usuarioPerfil.getInstituicao().getNome();
         Integer idInstituicao = usuarioPerfil.getInstituicao().getId();
-        
+        Integer id = usuarioPerfil.getUsuario().getId();
         return new UsuarioSecurityDto(
+        	id,
             usuario.getEmail(),
             nome,
             usuario.getSenha(),

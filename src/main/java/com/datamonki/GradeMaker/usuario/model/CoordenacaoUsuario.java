@@ -29,7 +29,7 @@ public class CoordenacaoUsuario {
 
     // Relacionamento com o usuário
     @ManyToOne
-    @JoinColumn(name = "usuario_email", referencedColumnName = "email")
+    @JoinColumn(name = "id_usuario", referencedColumnName = "id")
     private Usuario usuario;
 
     // Relacionamento com a coordenação

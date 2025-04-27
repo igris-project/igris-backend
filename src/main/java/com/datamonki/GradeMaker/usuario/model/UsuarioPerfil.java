@@ -29,7 +29,7 @@ public class UsuarioPerfil {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "usuario_email", referencedColumnName = "email")
+    @JoinColumn(name = "id_usuario", referencedColumnName = "id")
     private Usuario usuario;
 
     @ManyToOne

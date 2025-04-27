@@ -48,7 +48,7 @@ public class Disponibilidade {
     private Turno turno;
 
     @ManyToOne
-    @JoinColumn(name = "usuario_email", referencedColumnName = "email")
+    @JoinColumn(name = "id_usuario", referencedColumnName = "id", nullable = false)
     private Usuario usuarioProfessor;
 
     @ManyToOne

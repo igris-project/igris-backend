@@ -93,7 +93,8 @@ public class AuthController {
                 usuarioPerfil.getUsuario().getNome(),
                 usuarioPerfil.getPerfil().getNome(),
                 usuarioPerfil.getInstituicao().getNome(),
-                usuarioPerfil.getInstituicao().getId()
+                usuarioPerfil.getInstituicao().getId(),
+                usuarioPerfil.getUsuario().getId()
             );
             
 
@@ -124,8 +125,8 @@ public class AuthController {
             String perfil = jwtUtil.extractClaim(token, "perfil", String.class);
             String instituicao = jwtUtil.extractClaim(token, "instituicao", String.class);
             Integer idInstituicao = jwtUtil.extractClaim(token, "idInstituicao", Integer.class);
-
-            UsuarioSecurityDto user = new UsuarioSecurityDto(email, nome, "", perfil, instituicao, idInstituicao);
+            Integer id = jwtUtil.extractClaim(token, "id", Integer.class);
+            UsuarioSecurityDto user = new UsuarioSecurityDto(id, email, nome, "", perfil, instituicao, idInstituicao);
 
             Authentication authentication = new UsernamePasswordAuthenticationToken(
                     user, null, user.getAuthorities());
