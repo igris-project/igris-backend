@@ -80,4 +80,15 @@ public class CursoController {
 
 		return cursoService.update(id, cursoDto);
 	}
+	
+	@GetMapping("/instituicao/{idInstituicao}")
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
+	public ResponseEntity<ApiResponse> getByIdInstituicao(@PathVariable Integer idInstituicao){
+
+		return cursoService.getByIdInstituicao(idInstituicao);
+	}
+	
+	
+	
+	
 }

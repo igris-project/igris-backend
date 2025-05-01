@@ -110,4 +110,6 @@ public class CoordenacaoService {
         coordenacaoRepository.deleteAll();
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Todas as coordenações foram deletadas com sucesso", coordenacoes));
     }
+    
+    
 }

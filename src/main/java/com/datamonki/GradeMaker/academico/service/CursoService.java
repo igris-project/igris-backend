@@ -25,7 +25,10 @@ public class CursoService {
 
     private void verificar(CursoDto cursoDto){
 		List<String> messages = new ArrayList<>();
-		if (cursoDto.nome().isBlank()) {
+		
+		if (cursoDto.nome() != null && !cursoDto.nome().isBlank()) {
+			messages.add("A coluna nome está vazia");
+		}else if (cursoDto.nome().isBlank()) {
 			messages.add("A coluna nome está vazia");
 		} else if (cursoDto.nome().length() < 3 || cursoDto.nome().length() > 255) {
 			messages.add("A coluna nome deve estar entre 3 a 255 caracteres");
@@ -110,6 +113,12 @@ public class CursoService {
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Todos os cursos foram deletados com sucesso", cursos));
     }
     
+    
+    
+    public ResponseEntity<ApiResponse> getByIdInstituicao(Integer idInstituicao){
+    	List<Curso> cursos = cursoRepository.findCursosByInstituicaoId(idInstituicao);
+        return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Lista de cursos cadastrados", cursos));
+    }
 
     
 }
