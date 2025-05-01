@@ -28,9 +28,4 @@ public class Coordenacao {
     @Column(name = "ativo")
     private Boolean ativo;
 
-    @ManyToOne
-    @JoinColumn(name = "id_instituicao", referencedColumnName = "id")
-    private Instituicao instituicao;
-
-
 }

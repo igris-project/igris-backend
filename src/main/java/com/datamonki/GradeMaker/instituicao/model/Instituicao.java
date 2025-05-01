@@ -27,9 +27,5 @@ public class Instituicao {
 
     @Column(name = "ativo")
     private Boolean ativo;
-
-    // Relacionamento com as coordenações
-    @OneToMany(mappedBy = "instituicao")
-    private List<Coordenacao> coordenacoes;
-
+ 
 }
