@@ -57,8 +57,6 @@ public class CoordenacaoService {
         Coordenacao coordenacao = new Coordenacao();
         coordenacao.setNome(coordenacaoDto.nome());
         coordenacao.setAtivo(coordenacaoDto.ativo());
-        coordenacao.setInstituicao(instituicao);
-
         coordenacaoRepository.save(coordenacao);
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Coordenação cadastrada com sucesso", coordenacaoDto));
     }
@@ -90,7 +88,6 @@ public class CoordenacaoService {
 
         coordenacao.setNome(coordenacaoDto.nome());
         coordenacao.setAtivo(coordenacaoDto.ativo());
-        coordenacao.setInstituicao(instituicao);
 
         coordenacaoRepository.save(coordenacao);
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Coordenação com o id '" + idCoordenacao + "' atualizada com sucesso", coordenacaoDto));
@@ -110,4 +107,6 @@ public class CoordenacaoService {
         coordenacaoRepository.deleteAll();
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Todas as coordenações foram deletadas com sucesso", coordenacoes));
     }
+    
+    
 }

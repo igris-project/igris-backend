@@ -2,25 +2,12 @@ package com.datamonki.GradeMaker.instituicao.model;
 
 import java.util.List;
 
-import com.datamonki.GradeMaker.usuario.model.CoordenacaoUsuario;
+import jakarta.persistence.*;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-
-
 
 @Entity
 @Getter
@@ -41,11 +28,4 @@ public class Coordenacao {
     @Column(name = "ativo")
     private Boolean ativo;
 
-    @ManyToOne
-    @JoinColumn(name = "id_instituicao", referencedColumnName = "id")
-    private Instituicao instituicao;
-
-    // Relacionamento com os usuários coordenadores
-    @OneToMany(mappedBy = "coordenacao")
-    private List<CoordenacaoUsuario> coordenacoesUsuarios;
 }
