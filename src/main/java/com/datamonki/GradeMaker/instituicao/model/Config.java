@@ -1,4 +1,4 @@
-package com.datamonki.GradeMaker.academico.model;
+package com.datamonki.GradeMaker.instituicao.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
