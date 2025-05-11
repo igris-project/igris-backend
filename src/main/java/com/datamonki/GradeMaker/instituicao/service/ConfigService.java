@@ -1,4 +1,4 @@
-package com.datamonki.GradeMaker.academico.service;
+package com.datamonki.GradeMaker.instituicao.service;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -8,11 +8,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import com.datamonki.GradeMaker.academico.model.Config;
-import com.datamonki.GradeMaker.academico.repository.ConfigRepository;
 import com.datamonki.GradeMaker.common.exception.IdNotFoundException;
 import com.datamonki.GradeMaker.common.exception.ValidationException;
 import com.datamonki.GradeMaker.common.response.ApiResponse;
+import com.datamonki.GradeMaker.instituicao.model.Config;
+import com.datamonki.GradeMaker.instituicao.repository.ConfigRepository;
 import com.datamonki.GradeMaker.usuario.dto.ConfigDto;
 
 import jakarta.transaction.Transactional;
