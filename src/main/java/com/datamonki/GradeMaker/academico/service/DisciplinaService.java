@@ -89,7 +89,7 @@ public class DisciplinaService {
         verificarId(id_disciplina);
 
         Disciplina disciplina = new Disciplina();
-        disciplina.setId(id_disciplina);
+        disciplina.setIdDisciplina(id_disciplina);
         disciplina.setNome(disciplinaDto.nome());
         disciplinaRepository.save(disciplina);
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Disciplina com o id '" + id_disciplina + "' atualizada com sucesso", disciplina));

@@ -1,5 +1,6 @@
 package com.datamonki.GradeMaker.academico.model;
 
+import com.datamonki.GradeMaker.instituicao.model.Instituicao;
 import com.datamonki.GradeMaker.usuario.dto.UsuarioProfessorDto;
 import com.datamonki.GradeMaker.usuario.model.Usuario;
 
@@ -29,14 +30,15 @@ public class Disponibilidade {
 	
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+   @Column(name="id_disponibilidade")
+    private Integer idDisponibilidade;
     
-    @Column
+    @Column(name="semestre")
     @Min(1)
     @Max(2)
     private Integer semestre;
     
-    @Column
+    @Column(name="ano")
     private Integer ano;
 
     @ManyToOne
@@ -48,11 +50,11 @@ public class Disponibilidade {
     private Turno turno;
 
     @ManyToOne
-    @JoinColumn(name = "id_usuario", referencedColumnName = "id", nullable = false)
+    @JoinColumn(name = "id_usuario", referencedColumnName = "id_usuario", nullable = false)
     private Usuario usuarioProfessor;
 
     @ManyToOne
-    @JoinColumn(name = "id_disciplina")
-    private Disciplina disciplina;
+    @JoinColumn(name = "id_instituicao")
+    private Instituicao instituicao;
 
 }

@@ -7,12 +7,12 @@ import lombok.Setter;
 
 
 //Feito com o objetivo de exibir uma visão geral do usuário, mas sem expor informações sensíveis
-public record UsuarioOverViewDto(Integer id, String email, String nome) {
+public record UsuarioOverViewDto(Integer id, String login, String nome) {
 
     // Construtor personalizado para converter o modelo Usuario em UsuarioDTO
     public UsuarioOverViewDto(Usuario usuario) {
-        this(usuario.getId(),
-             usuario.getEmail(),
+        this(usuario.getIdUsuario(),
+             usuario.getLogin(),
              usuario.getNome());
              }
 }

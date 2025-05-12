@@ -68,11 +68,11 @@ public class UsuarioService {
 	
 	private void verificarUsuario(UsuarioDto usuarioDto) {
 		List<String> messages = new ArrayList<>();
-		if (usuarioDto.email().isBlank()) {
+		if (usuarioDto.login().isBlank()) {
 			messages.add("O campo  email está vazio");
 		}else if (usuarioDto.password().isBlank()) {
 			messages.add("O campo  password está vazio");
-		}else if(usuarioRepository.findByEmail(usuarioDto.email()).isPresent()) {
+		}else if(usuarioRepository.findByLogin(usuarioDto.login()).isPresent()) {
 			messages.add("Email já cadastrado");
 		}else if(usuarioDto.password().length() < 5) {
 			messages.add("A senha precisa ter mais de 5 caracateres");
@@ -89,11 +89,11 @@ public class UsuarioService {
 		verificarUsuario(usuarioDto);
 		String senhaCodificada = passwordEncoder.encode(usuarioDto.password());
 		Usuario usuario = new Usuario();
-		usuario.setEmail(usuarioDto.email());
+		usuario.setLogin(usuarioDto.login());
 		usuario.setNome(usuarioDto.nome());
 		usuario.setSenha(senhaCodificada);
 		usuarioRepository.save(usuario);
-		return ResponseEntity.ok(new ApiResponse("Usuário cadastrado com sucesso", usuario.getEmail()));
+		return ResponseEntity.ok(new ApiResponse("Usuário cadastrado com sucesso", usuario.getLogin()));
 		
 	}
 	
@@ -102,7 +102,7 @@ public class UsuarioService {
 		verificarUsuario(usuarioDto);
 		String senhaCodificada = passwordEncoder.encode(usuarioDto.password());
 		Usuario usuario = new Usuario();
-		usuario.setEmail(usuarioDto.email());
+		usuario.setLogin(usuarioDto.login());
 		usuario.setNome(usuarioDto.nome());
 		usuario.setSenha(senhaCodificada);
 		usuarioRepository.save(usuario);
@@ -120,7 +120,7 @@ public class UsuarioService {
 		    usuarioPerfil.setInstituicao(instituicao);
 		    usuarioPerfilRepository.save(usuarioPerfil);
 
-		return ResponseEntity.ok(new ApiResponse("Usuário cadastrado com sucesso", usuario.getEmail()));
+		return ResponseEntity.ok(new ApiResponse("Usuário cadastrado com sucesso", usuario.getLogin()));
 		
 	}
 
@@ -177,43 +177,43 @@ public class UsuarioService {
 
 	    String senhaCodificada = passwordEncoder.encode(dto.senhaNova());
 
-	    usuarioRepository.updateSenha(usuarioLogado.getEmail(), senhaCodificada);
+	    usuarioRepository.updateSenha(usuarioLogado.getLogin(), senhaCodificada);
 
 	    return ResponseEntity.ok(new ApiResponse("Senha alterada com sucesso", null));
 	}
 	
 	
 	
-	public ResponseEntity<ApiResponse> esqueciSenha(String email){
-		if(!usuarioRepository.existsByEmail(email)) {
-			throw new Error("Email não cadastrado na base");
-		}
-		
-		Usuario usuario = usuarioRepository.findByEmail(email).get();
-		
-		
-		 UUID uuid = UUID.randomUUID();
-		 String endPoint = "/public/auth/trocar-senha/";
-		
-		 String emailCodificado = Base64.getUrlEncoder().encodeToString(email.getBytes());
-		 
-		 String token = uuid.toString() + "-"+ emailCodificado;
-		 
-		 String linkRecuperacao = geradorDeLinkService.gerarLinkTrocaSenha( endPoint, token);
-		
-		 EmailRecuperacao emailRecuperacao = new EmailRecuperacao(email, usuario.getNome(), linkRecuperacao);
-		 try {
-			 emailService.enviarEmailRecuperacao(emailRecuperacao);
-		 }catch(Exception ex) {
-			 ResponseEntity.status(HttpStatus.BAD_REQUEST)
-	            .body(new ApiResponse(ex.getMessage(), null));
-		 }
-		 
-		 
-		
-		 return ResponseEntity.ok(new ApiResponse("Link com a troca de email enviado para: "+ email, null));
-	}
-	
+//	public ResponseEntity<ApiResponse> esqueciSenha(String email){
+//		if(!usuarioRepository.existsByEmail(email)) {
+//			throw new Error("Email não cadastrado na base");
+//		}
+//		
+//		Usuario usuario = usuarioRepository.findByLogin(email).get();
+//		
+//		
+//		 UUID uuid = UUID.randomUUID();
+//		 String endPoint = "/public/auth/trocar-senha/";
+//		
+//		 String emailCodificado = Base64.getUrlEncoder().encodeToString(email.getBytes());
+//		 
+//		 String token = uuid.toString() + "-"+ emailCodificado;
+//		 
+//		 String linkRecuperacao = geradorDeLinkService.gerarLinkTrocaSenha( endPoint, token);
+//		
+//		 EmailRecuperacao emailRecuperacao = new EmailRecuperacao(email, usuario.getNome(), linkRecuperacao);
+//		 try {
+//			 emailService.enviarEmailRecuperacao(emailRecuperacao);
+//		 }catch(Exception ex) {
+//			 ResponseEntity.status(HttpStatus.BAD_REQUEST)
+//	            .body(new ApiResponse(ex.getMessage(), null));
+//		 }
+//		 
+//		 
+//		
+//		 return ResponseEntity.ok(new ApiResponse("Link com a troca de email enviado para: "+ email, null));
+//	}
+//	
 	
 	public ResponseEntity<ApiResponse> validarToken (String token, SenhaDto senhaDto){
 

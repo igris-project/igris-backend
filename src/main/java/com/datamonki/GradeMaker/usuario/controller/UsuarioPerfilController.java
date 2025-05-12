@@ -29,8 +29,9 @@ public class UsuarioPerfilController {
 	public ResponseEntity<ApiResponse> delete(
 			@RequestParam("usuarioEmail") String usuarioEmail,
 			@RequestParam("idRole") Integer idRole,
-			@RequestParam("idInstituicao") Integer idInstituicao ){
-		UsuarioPerfilDto dto = new UsuarioPerfilDto(usuarioEmail, idRole, idInstituicao);
+			@RequestParam("idInstituicao") Integer idInstituicao,
+			@RequestParam("emailUsuario") String emailUsuario){
+		UsuarioPerfilDto dto = new UsuarioPerfilDto(usuarioEmail, idRole, idInstituicao, emailUsuario);
 		return usuarioPerfilService.removerRoleDoUsuario(dto);
 	}
 }

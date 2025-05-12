@@ -56,7 +56,7 @@ public class PublicAuthController {
     public ResponseEntity<ApiResponse> login(@RequestBody AuthRequestDto authRequestDto, HttpServletResponse response) {
         try {
             Authentication authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(authRequestDto.email(), authRequestDto.senha()));
+                    new UsernamePasswordAuthenticationToken(authRequestDto.login(), authRequestDto.senha()));
 
             UsuarioSecurityDto userDetails = (UsuarioSecurityDto) authentication.getPrincipal();
 
@@ -85,10 +85,10 @@ public class PublicAuthController {
 
 	
 	
-	@PostMapping("/esqueci-senha")
-	public ResponseEntity<ApiResponse> esqueciSenha(@RequestParam String email){
-		return usuarioService.esqueciSenha(email);
-	}
+//	@PostMapping("/esqueci-senha")
+//	public ResponseEntity<ApiResponse> esqueciSenha(@RequestParam String email){
+//		return usuarioService.esqueciSenha(email);
+//	}
     
 	@GetMapping("/trocar-senha/{token}")
 	public ResponseEntity<ApiResponse> validarTokenTrocarSenha(@PathVariable String token, @RequestBody SenhaDto senhaDto) {

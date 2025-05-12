@@ -73,12 +73,12 @@ public class AuthController {
                                                     @RequestBody TrocaPerfilRequestDto request,
                                                     HttpServletResponse response) {
         try {
-            String email = jwtUtil.extractUsername(token);
+            String login = jwtUtil.extractUsername(token);
             String novoPerfil = request.novoPerfil();
             Integer idInstituicao = request.idInstituicao();
 
             Optional<UsuarioPerfil> up = usuarioPerfilRepository
-                    .findByUsuarioEmailAndPerfilNomeAndInstituicaoId(email, novoPerfil, idInstituicao);
+                    .findByUsuarioLoginAndPerfilNomeAndInstituicaoIdInstituicao(login, novoPerfil, idInstituicao);
 
                       
             
@@ -89,12 +89,12 @@ public class AuthController {
             UsuarioPerfil usuarioPerfil = up.get();
 
             String novoToken = jwtUtil.generateToken(
-                email,
+            	login,
                 usuarioPerfil.getUsuario().getNome(),
                 usuarioPerfil.getPerfil().getNome(),
                 usuarioPerfil.getInstituicao().getNome(),
-                usuarioPerfil.getInstituicao().getId(),
-                usuarioPerfil.getUsuario().getId()
+                usuarioPerfil.getInstituicao().getIdInstituicao(),
+                usuarioPerfil.getUsuario().getIdUsuario()
             );
             
 
@@ -142,13 +142,13 @@ public class AuthController {
     @GetMapping("/perfis-disponiveis")
     public ResponseEntity<ApiResponse> listarPerfis() {
     	UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
-        List<UsuarioPerfil> perfis = usuarioPerfilRepository.findByUsuarioEmail(usuarioLogado.getEmail());
+        List<UsuarioPerfil> perfis = usuarioPerfilRepository.findByUsuarioLogin(usuarioLogado.getLogin());
 
         List<Map<String, Object>> dados = perfis.stream().map(up -> {
             Map<String, Object> map = new HashMap<>();
             map.put("perfil", up.getPerfil().getNome());
             map.put("instituicao", up.getInstituicao().getNome());
-            map.put("idInstituicao", up.getInstituicao().getId());
+            map.put("idInstituicao", up.getInstituicao().getIdInstituicao());
             return map;
         }).toList();
 

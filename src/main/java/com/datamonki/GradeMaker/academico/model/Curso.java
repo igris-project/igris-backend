@@ -20,9 +20,10 @@ public class Curso {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    @Column(name= "id_curso")
+    private Integer idCurso;
 
-    @Column
+    @Column(name = "nome")
     private String nome;
     
     @ManyToMany 

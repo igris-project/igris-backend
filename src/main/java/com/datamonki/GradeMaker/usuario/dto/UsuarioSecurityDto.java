@@ -22,7 +22,7 @@ import lombok.Setter;
 public class UsuarioSecurityDto implements UserDetails {
 
 	private Integer id;
-    private String email;
+    private String login;
     private String nome;
     private String senha;
     private String perfilAtivo;  // Alterei para String, pois o perfil é representado por um nome.
@@ -39,7 +39,7 @@ public class UsuarioSecurityDto implements UserDetails {
 
     @Override
     public String getUsername() {
-        return this.email;
+        return this.login;
     }
 
     @Override

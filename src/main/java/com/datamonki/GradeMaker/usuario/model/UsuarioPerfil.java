@@ -26,18 +26,25 @@ public class UsuarioPerfil {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Column(name="id_usuario_perfil")
+    private Long idUsuarioPerfil;
 
+    @Column(name="email_usuario")
+    private String emailUsuario;
+    
+    @Column(name="ativo")
+    private Boolean ativo;
+    
     @ManyToOne
-    @JoinColumn(name = "id_usuario", referencedColumnName = "id")
+    @JoinColumn(name = "id_usuario", referencedColumnName = "id_usuario")
     private Usuario usuario;
 
     @ManyToOne
-    @JoinColumn(name = "perfil_id", referencedColumnName = "id")
+    @JoinColumn(name = "id_perfil", referencedColumnName = "id_perfil")
     private Perfil perfil;
 
     @ManyToOne
-    @JoinColumn(name = "instituicao_id", referencedColumnName = "id")
-    private Instituicao instituicao;
-
+    @JoinColumn(name = "id_instituicao", referencedColumnName = "id_instituicao")
+    private Instituicao instituicao; 
+    
 }

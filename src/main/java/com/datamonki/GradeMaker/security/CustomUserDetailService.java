@@ -21,8 +21,8 @@ public class CustomUserDetailService implements UserDetailsService {
     private UsuarioRepository usuarioRepository;
 
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Usuario usuario = usuarioRepository.findByEmail(email)
+    public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
+        Usuario usuario = usuarioRepository.findByLogin(login)
             .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
 
         UsuarioPerfil usuarioPerfil = usuario.getPerfis().stream()
@@ -32,11 +32,11 @@ public class CustomUserDetailService implements UserDetailsService {
         String nome = usuarioPerfil.getUsuario().getNome();
         String nomePerfil = usuarioPerfil.getPerfil().getNome();
         String nomeInstituicao = usuarioPerfil.getInstituicao().getNome();
-        Integer idInstituicao = usuarioPerfil.getInstituicao().getId();
-        Integer id = usuarioPerfil.getUsuario().getId();
+        Integer idInstituicao = usuarioPerfil.getInstituicao().getIdInstituicao();
+        Integer id = usuarioPerfil.getUsuario().getIdUsuario();
         return new UsuarioSecurityDto(
         	id,
-            usuario.getEmail(),
+            usuario.getLogin(),
             nome,
             usuario.getSenha(),
             nomePerfil,

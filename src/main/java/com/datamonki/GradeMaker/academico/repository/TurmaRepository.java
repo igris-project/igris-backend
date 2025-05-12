@@ -14,7 +14,7 @@ import com.datamonki.GradeMaker.academico.model.Turma;
 public interface TurmaRepository extends JpaRepository<Turma, Integer> {
        
     // buscar pelo curso
-    List<Turma> findByCursoId(Integer id_curso);
+    List<Turma> findByCursoIdCurso(Integer idCurso);
        
     // buscar pelo nome
     List<Turma> findByNome(String nome);
@@ -24,5 +24,4 @@ public interface TurmaRepository extends JpaRepository<Turma, Integer> {
     @Transactional
     @Query(value = "DELETE FROM turma WHERE id_curso = :id_curso", nativeQuery = true)
     void deleteByCursoId(Integer id_curso);
-    
 }

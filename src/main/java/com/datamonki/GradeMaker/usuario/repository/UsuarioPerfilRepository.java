@@ -11,14 +11,15 @@ import com.datamonki.GradeMaker.usuario.model.Usuario;
 import com.datamonki.GradeMaker.usuario.model.UsuarioPerfil;
 
 @Repository
-public interface UsuarioPerfilRepository extends JpaRepository<UsuarioPerfil, Integer>{
-	
-	@Query("SELECT up.usuario FROM UsuarioPerfil up WHERE up.perfil.nome = :perfilNome")
-	List<Usuario> findUsuarioByPerfilNome (String perfilNome);
-	
-	
-	 List<UsuarioPerfil> findByUsuarioEmail(String email);
-	 
-	 Optional<UsuarioPerfil> findByUsuarioEmailAndPerfilNomeAndInstituicaoId(String email, String perfilNome, Integer instituicaoId);
+public interface UsuarioPerfilRepository extends JpaRepository<UsuarioPerfil, Integer> {
 
+    // Buscar usuários por nome de perfil
+    @Query("SELECT up.usuario FROM UsuarioPerfil up WHERE up.perfil.nome = :perfilNome")
+    List<Usuario> findUsuarioByPerfilNome(String perfilNome);
+
+    // Buscar perfis por login de usuário
+    List<UsuarioPerfil> findByUsuarioLogin(String login);
+
+    // Buscar perfil único por login do usuário, nome do perfil e ID da instituição
+    Optional<UsuarioPerfil> findByUsuarioLoginAndPerfilNomeAndInstituicaoIdInstituicao(String login, String perfilNome, Integer idInstituicao);
 }

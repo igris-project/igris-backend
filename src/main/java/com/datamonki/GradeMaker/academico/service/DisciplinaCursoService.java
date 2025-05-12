@@ -77,7 +77,7 @@ public class DisciplinaCursoService {
     public ResponseEntity<ApiResponse> findByIdDisciplina(Integer id_disciplina) {
         verificarIdDisciplina(id_disciplina);
 
-        List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findByDisciplinaId(id_disciplina);
+        List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findByDisciplinaIdDisciplina(id_disciplina);
         return ResponseEntity.status(HttpStatus.OK)
             .body(new ApiResponse("Conexão entre Disciplina e Curso com o id '"+ id_disciplina +"' encontrado com sucesso", disciplinaCursos));
     }
@@ -85,7 +85,7 @@ public class DisciplinaCursoService {
     public ResponseEntity<ApiResponse> findByIdCurso(Integer id_curso) {
         verificarIdCurso(id_curso);
 
-        List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findByCursoId(id_curso);
+        List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findByCursoIdCurso(id_curso);
         return ResponseEntity.status(HttpStatus.OK)
             .body(new ApiResponse("Conexão entre Disciplina e Curso com o id '"+ id_curso +"' encontrado com sucesso", disciplinaCursos));
     }
@@ -97,7 +97,7 @@ public class DisciplinaCursoService {
         verificarIdCurso(DisciplinaCursoDto.id_curso());
 
         DisciplinaCurso disciplinaCurso = new DisciplinaCurso();
-        disciplinaCurso.setId(id_disciplinaCurso);
+        disciplinaCurso.setIdDisciplinaCurso(id_disciplinaCurso);
         disciplinaCurso.setDisciplina(disciplinaRepository.findById(DisciplinaCursoDto.id_disciplina()).get());
         disciplinaCurso.setCurso(cursoRepository.findById(DisciplinaCursoDto.id_curso()).get());
 
@@ -124,8 +124,8 @@ public class DisciplinaCursoService {
     public ResponseEntity<ApiResponse> deleteByCursoId(Integer id_curso) {
         verificarIdCurso(id_curso);
         
-        List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findByCursoId(id_curso);
-        disciplinaCursoRepository.deleteByCursoId(id_curso);
+        List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findByCursoIdCurso(id_curso);
+        disciplinaCursoRepository.deleteByCursoIdCurso(id_curso);
         
         return ResponseEntity.status(HttpStatus.OK)
             .body(new ApiResponse("Todas as conexões do curso com id '" + id_curso + "' foram deletadas com sucesso", disciplinaCursos));
@@ -135,10 +135,10 @@ public class DisciplinaCursoService {
     public ResponseEntity<ApiResponse> deleteByDisciplinaId(Integer id_disciplina) {
         verificarIdDisciplina(id_disciplina);
         
-        List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findByDisciplinaId(id_disciplina);
-        disciplinaCursoRepository.deleteByDisciplinaId(id_disciplina);
+        List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findByDisciplinaIdDisciplina(id_disciplina);
+        disciplinaCursoRepository.deleteByDisciplinaIdDisciplina(id_disciplina);
         
         return ResponseEntity.status(HttpStatus.OK)
             .body(new ApiResponse("Todas as conexões da disciplina com id '" + id_disciplina + "' foram deletadas com sucesso", disciplinaCursos));
-    }    
+    }  
 }
