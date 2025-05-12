@@ -55,9 +55,6 @@ public class MatrizService {
         Matriz matriz = new Matriz();
         matriz.setDisciplina(disciplinaRepository.findById(matrizDto.id_disciplina()).get());
         matriz.setTurma(turmaRepository.findById(matrizDto.id_turma()).get());
-        matriz.setSemestre(matrizDto.semestre());
-        matriz.setAno(matrizDto.ano());
-
         matrizRepository.save(matriz);
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Conexão entre Disciplina e Turma feita com sucesso", matriz));
     }
@@ -75,13 +72,13 @@ public class MatrizService {
 
     public ResponseEntity<ApiResponse> getByIdTurma(Integer id_turma) {
         verificarIdTurma(id_turma);
-        List<Matriz> matrizes = matrizRepository.findByTurmaId(id_turma);
+        List<Matriz> matrizes = matrizRepository.findByTurmaIdTurma(id_turma);
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Lista de conexões entre Disciplina e Turma com o id '"+ id_turma +"'", matrizes));
     }
 
     public ResponseEntity<ApiResponse> getByIdDisciplina(Integer id_disciplina) {
         verificarIdDisciplina(id_disciplina);
-        List<Matriz> matrizes = matrizRepository.findByDisciplinaId(id_disciplina);
+        List<Matriz> matrizes = matrizRepository.findByDisciplinaIdDisciplina(id_disciplina);
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Lista de conexões entre Disciplina e Turma com o id '"+ id_disciplina +"'", matrizes));
     }
     
@@ -92,11 +89,9 @@ public class MatrizService {
         verificarIdTurma(matrizDto.id_turma());
 
         Matriz matriz = new Matriz();
-        matriz.setId(id_matriz);
+        matriz.setIdMatriz(id_matriz);
         matriz.setDisciplina(disciplinaRepository.findById(matrizDto.id_disciplina()).get());
         matriz.setTurma(turmaRepository.findById(matrizDto.id_turma()).get());
-        matriz.setSemestre(matrizDto.semestre());
-        matriz.setAno(matrizDto.ano());
         matrizRepository.save(matriz);
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Conexão entre Disciplina e Turma com o id '"+ id_matriz +"' atualizada com sucesso", matriz));
     }
@@ -116,14 +111,14 @@ public class MatrizService {
 
     public ResponseEntity<ApiResponse> deleteByIdTurma(Integer id_turma) {
         verificarIdTurma(id_turma);
-        List<Matriz> matrizes = matrizRepository.findByTurmaId(id_turma);
+        List<Matriz> matrizes = matrizRepository.findByTurmaIdTurma(id_turma);
         matrizRepository.deleteByTurmaId(id_turma);
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Todas as conexões entre Disciplina e Turma com o id '"+ id_turma +"' foram deletadas com sucesso", matrizes));
     }
 
     public ResponseEntity<ApiResponse> deleteByIdDisciplina(Integer id_disciplina) {
         verificarIdDisciplina(id_disciplina);
-        List<Matriz> matrizes = matrizRepository.findByDisciplinaId(id_disciplina);
+        List<Matriz> matrizes = matrizRepository.findByDisciplinaIdDisciplina(id_disciplina);
         matrizRepository.deleteByDisciplinaId(id_disciplina);
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Todas as conexões entre Disciplina e Turma com o id '"+ id_disciplina +"' foram deletadas com sucesso", matrizes));
     }   

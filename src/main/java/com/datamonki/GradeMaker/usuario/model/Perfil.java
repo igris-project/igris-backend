@@ -22,8 +22,8 @@ import lombok.Setter;
 public class Perfil {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "id")
-	private Integer id;
+	@Column(name = "id_perfil")
+	private Integer idPerfil;
 	@Column(name = "nome")
 	private String nome;
 	@Column(name = "descricao")

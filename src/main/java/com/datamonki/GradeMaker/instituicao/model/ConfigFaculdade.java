@@ -16,12 +16,13 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "config")
-public class Config {
+@Table(name = "config_faculdade")
+public class ConfigFaculdade {
 	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Integer id;
+	@Column(name = "id_config_faculdade")
+	private Integer idConfigFaculdade;
 	
 	@Column(name = "campo")
 	private String campo;

@@ -21,9 +21,10 @@ public class Disciplina {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    @Column(name= "id_disciplina")
+    private Integer idDisciplina;
 
-    @Column
+    @Column(name= "nome")
     private String nome;
     
 }

@@ -16,6 +16,7 @@ import com.datamonki.GradeMaker.academico.repository.TurnoRepository;
 import com.datamonki.GradeMaker.common.exception.IdNotFoundException;
 import com.datamonki.GradeMaker.common.exception.ValidationException;
 import com.datamonki.GradeMaker.common.response.ApiResponse;
+import com.datamonki.GradeMaker.instituicao.repository.InstituicaoRepository;
 import com.datamonki.GradeMaker.usuario.repository.UsuarioRepository;
 
 import jakarta.transaction.Transactional;
@@ -30,7 +31,7 @@ public class DisponibilidadeService {
 	private UsuarioRepository usuarioRepository;
 
 	@Autowired
-	private DisciplinaRepository disciplinaRepository;
+	private InstituicaoRepository instituicaoRepository;
 
 	@Autowired
 	private TurnoRepository turnoRepository;
@@ -48,11 +49,11 @@ public class DisponibilidadeService {
 	private void verificar(DisponibilidadeDto disponibilidadeDto) {
 		List<String> messages = new ArrayList<String>();
 
-		if(!usuarioRepository.existsByEmail(disponibilidadeDto.usuarioEmail())){
+		if(!usuarioRepository.existsByLogin(disponibilidadeDto.usuarioEmail())){
 			messages.add("Não há professor registrado com o email:"+ disponibilidadeDto.usuarioEmail() + " verifique e tente novamente");
 		}
-		else if(!disciplinaRepository.existsById(disponibilidadeDto.idDisciplina())) {
-			messages.add("Não há disciplina registrada com o id:"+ disponibilidadeDto.idDisciplina() + " verifique e tente novamente");
+		else if(!instituicaoRepository.existsById(disponibilidadeDto.idInstituicao())) {
+			messages.add("Não há disciplina registrada com o id:"+ disponibilidadeDto.idInstituicao() + " verifique e tente novamente");
 		}
 		else if(!turnoRepository.existsById(disponibilidadeDto.idTurno())) {
 			messages.add("Não há turno registrado com o id:"+ disponibilidadeDto.idTurno() + " verifique e tente novamente");
@@ -61,7 +62,7 @@ public class DisponibilidadeService {
 			messages.add("Não há dia da semana registrado com o id:"+ disponibilidadeDto.idDiaSemana() + " verifique e tente novamente");
 		}
 		else if(disponibilidadeRepository.verifyRepeticao(disponibilidadeDto.usuarioEmail(), disponibilidadeDto.idDiaSemana(), 
-				disponibilidadeDto.idTurno(), disponibilidadeDto.semestre(), disponibilidadeDto.ano(), disponibilidadeDto.idDisciplina())) {
+				disponibilidadeDto.idTurno(), disponibilidadeDto.semestre(), disponibilidadeDto.ano(), disponibilidadeDto.idInstituicao())) {
 			messages.add("Disponibilidade já registrada");
 		}
 		else if(disponibilidadeDto.semestre() < 1 || disponibilidadeDto.semestre() > 2) {
@@ -82,11 +83,11 @@ public class DisponibilidadeService {
 		
 		
 		Disponibilidade disponibilidade = new Disponibilidade();
-		disponibilidade.setUsuarioProfessor(usuarioRepository.findByEmail(disponibilidadeDto.usuarioEmail()).get()); 
+		disponibilidade.setUsuarioProfessor(usuarioRepository.findByLogin(disponibilidadeDto.usuarioEmail()).get()); 
 		disponibilidade.setTurno(turnoRepository.findById(disponibilidadeDto.idTurno()).get());
 		disponibilidade.setSemestre(disponibilidadeDto.semestre());
 		disponibilidade.setAno(disponibilidadeDto.ano());
-		disponibilidade.setDisciplina(disciplinaRepository.findById(disponibilidadeDto.idDisciplina()).get());
+		disponibilidade.setInstituicao(instituicaoRepository.findById(disponibilidadeDto.idInstituicao()).get());
 		disponibilidadeRepository.save(disponibilidade);
 	
 		return ResponseEntity.ok(new ApiResponse("Disponibilidade cadastrada com sucesso", disponibilidade));
@@ -99,12 +100,12 @@ public class DisponibilidadeService {
 		for (DisponibilidadeDto dto: disponibilidadesDto) {
 			verificar(dto);
 			Disponibilidade disponibilidade = new Disponibilidade();
-			disponibilidade.setUsuarioProfessor(usuarioRepository.findByEmail(dto.usuarioEmail()).get());
+			disponibilidade.setUsuarioProfessor(usuarioRepository.findByLogin(dto.usuarioEmail()).get());
 			disponibilidade.setDiaSemana(diaSemanaRepository.findById(dto.idDiaSemana()).get());
 			disponibilidade.setTurno(turnoRepository.findById(dto.idTurno()).get());
 			disponibilidade.setSemestre(dto.semestre());
 			disponibilidade.setAno(dto.ano());
-			disponibilidade.setDisciplina(disciplinaRepository.findById(dto.idDisciplina()).get());
+			disponibilidade.setInstituicao(instituicaoRepository.findById(dto.idInstituicao()).get());
 			disponibilidades.add(disponibilidade);
 		}
 		disponibilidadeRepository.saveAll(disponibilidades);

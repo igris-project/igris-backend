@@ -20,6 +20,7 @@ public class CoordenadorCursoInstituicao {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column (name="id_coordenador_curso_instituicao")
     private Integer id;
 
     @ManyToOne
@@ -27,15 +28,15 @@ public class CoordenadorCursoInstituicao {
     private Coordenacao coordenacao;
 
     @ManyToOne
-    @JoinColumn(name = "id_curso", referencedColumnName = "id")
+    @JoinColumn(name = "id_curso", referencedColumnName = "id_curso")
     private Curso curso;
 
     @ManyToOne
-    @JoinColumn(name = "id_instituicao", referencedColumnName = "id")
+    @JoinColumn(name = "id_instituicao", referencedColumnName = "id_instituicao")
     private Instituicao instituicao;
 
     @ManyToOne
-    @JoinColumn(name = "id_usuario", referencedColumnName = "id", nullable = false)
+    @JoinColumn(name = "id_usuario", referencedColumnName = "id_usuario", nullable = false)
     private Usuario usuarioCoordenador;
     
     

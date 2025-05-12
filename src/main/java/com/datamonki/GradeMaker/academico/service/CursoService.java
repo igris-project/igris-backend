@@ -92,7 +92,7 @@ public class CursoService {
         verificarId(id_curso);
 
         Curso curso = new Curso();
-        curso.setId(id_curso);
+        curso.setIdCurso(id_curso);
         curso.setNome(cursoDto.nome());
         cursoRepository.save(curso);
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Curso com o id '" + id_curso + "' atualizado com sucesso", cursoDto));

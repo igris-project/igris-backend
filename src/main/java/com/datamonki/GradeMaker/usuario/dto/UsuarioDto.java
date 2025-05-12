@@ -1,5 +1,5 @@
 package com.datamonki.GradeMaker.usuario.dto;
 
-public record UsuarioDto (String email, String nome, String password) {
+public record UsuarioDto (String login, String nome, String password) {
 
 }

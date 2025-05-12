@@ -14,7 +14,7 @@ public class CurrentUserDto {
     private final String instituicaoAtiva;
 
     public CurrentUserDto(UsuarioSecurityDto usuario) {
-        this.email = usuario.getEmail();
+        this.email = usuario.getLogin();
         this.nome = usuario.getNome();
         this.perfilAtivo = usuario.getPerfilAtivo();
         this.instituicaoAtiva = usuario.getInstituicaoAtiva();

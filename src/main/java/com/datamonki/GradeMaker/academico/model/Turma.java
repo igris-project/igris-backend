@@ -1,5 +1,6 @@
 package com.datamonki.GradeMaker.academico.model;
 
+import com.datamonki.GradeMaker.instituicao.model.Instituicao;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.Column;
@@ -25,15 +26,16 @@ public class Turma {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    @Column(name="id_turma")
+    private Integer idTurma;
 
-    @Column
+    @Column(name="nome")
     private String nome;
 
-    @Column
+    @Column(name="semestre")
     private Integer semestre;
 
-    @Column
+    @Column(name="ano")
     private Integer ano;
 
     @ManyToOne
@@ -45,4 +47,8 @@ public class Turma {
     @JoinColumn(name = "id_turno", nullable = false)
     private Turno turno;
 
+    @ManyToOne
+    @JoinColumn(name = "id_instituicao")
+    private Instituicao instituicao;
+    
 }

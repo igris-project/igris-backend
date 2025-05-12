@@ -1,6 +1,7 @@
 package com.datamonki.GradeMaker.instituicao.model;
 
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -19,10 +20,11 @@ public class InstituicaoConfig {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Integer id;
+	@Column(name="id_instituicao_config")
+	private Integer idInstituicaoConfig;
 	
 	@ManyToOne
-	private Config config;
+	private ConfigFaculdade configFaculdade;
 	
 	@ManyToOne
 	private Instituicao instituicao;

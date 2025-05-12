@@ -144,7 +144,7 @@ public class TurmaService {
     public ResponseEntity<ApiResponse> findByIdCurso(Integer id_curso) {
         verificarIdCurso(id_curso);
         
-        List<Turma> turmas = turmaRepository.findByCursoId(id_curso);
+        List<Turma> turmas = turmaRepository.findByCursoIdCurso(id_curso);
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Lista de turmas do curso com id '" + id_curso + "' encontradas com sucesso", turmas));
     }
 
@@ -152,7 +152,7 @@ public class TurmaService {
     public ResponseEntity<ApiResponse> deleteByIdCurso(Integer id_curso) {
         verificarIdCurso(id_curso);
         
-        List<Turma> turmas = turmaRepository.findByCursoId(id_curso);
+        List<Turma> turmas = turmaRepository.findByCursoIdCurso(id_curso);
         turmaRepository.deleteByCursoId(id_curso);
         return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse("Todas as turmas do curso com id '" + id_curso + "' foram deletadas com sucesso", turmas));
     }

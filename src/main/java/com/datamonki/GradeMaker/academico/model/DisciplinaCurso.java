@@ -1,4 +1,5 @@
 package com.datamonki.GradeMaker.academico.model;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -21,7 +22,8 @@ public class DisciplinaCurso {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    @Column(name="id_disciplina_curso")
+    private Integer idDisciplinaCurso;
 
     @ManyToOne
     @JoinColumn(name = "id_curso", nullable = false)

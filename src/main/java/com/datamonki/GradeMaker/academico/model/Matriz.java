@@ -23,14 +23,9 @@ public class Matriz {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
-
-    @Column(name = "semestre")
-    private Integer semestre;
-    
-    @Column(name = "ano")
-    private Integer ano;
-    
+    @Column(name = "id_matriz")
+    private Integer idMatriz;
+   
     @ManyToOne
     @JoinColumn(name = "id_turma", nullable = false)
     private Turma turma;

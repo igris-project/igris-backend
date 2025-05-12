@@ -11,14 +11,14 @@ import com.datamonki.GradeMaker.academico.model.DisciplinaCurso;
 public interface DisciplinaCursoRepository extends JpaRepository<DisciplinaCurso, Integer> {
 
     // Buscar disciplinaCurso pela disciplina
-    List<DisciplinaCurso> findByDisciplinaId(Integer idDisciplina);
+    List<DisciplinaCurso> findByDisciplinaIdDisciplina(Integer idDisciplina);
 
-    // Buscar disciplinaCurso pelo cursoadi
-    List<DisciplinaCurso> findByCursoId(Integer idCurso);
+    // Buscar disciplinaCurso pelo curso
+    List<DisciplinaCurso> findByCursoIdCurso(Integer idCurso);
 
-    // Deletar disciplinaCurso pelo cursoId
-    void deleteByCursoId(Integer idCurso);
+    // Deletar disciplinaCurso pelo curso
+    void deleteByCursoIdCurso(Integer idCurso);
 
-    // Deletar disciplinaCurso pelo disciplinaId
-    void deleteByDisciplinaId(Integer idDisciplina);
+    // Deletar disciplinaCurso pela disciplina
+    void deleteByDisciplinaIdDisciplina(Integer idDisciplina);
 }

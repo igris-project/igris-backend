@@ -21,12 +21,13 @@ public class DiaSemana {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    @Column(name="id_dia_semana")
+    private Integer idDiaSemana;
 
-    @Column
+    @Column(name="descricao")
     private String descricao;
 
-    @Column
+    @Column(name="ativo")
     private Boolean ativo;
     
 }

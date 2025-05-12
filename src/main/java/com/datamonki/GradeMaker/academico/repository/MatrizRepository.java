@@ -13,22 +13,18 @@ import com.datamonki.GradeMaker.academico.model.Matriz;
 @Repository
 public interface MatrizRepository extends JpaRepository<Matriz, Integer> {
 
-    // Buscar matriz pelo idTurma
-    List<Matriz> findByTurmaId(Integer id_turma);
+    List<Matriz> findByTurmaIdTurma(Integer id_turma);
 
-    // Buscar matriz pelo idDisciplina
-    List<Matriz> findByDisciplinaId(Integer id_disciplina);
+    List<Matriz> findByDisciplinaIdDisciplina(Integer id_disciplina);
 
-    // deletar matriz pelo idTurma
     @Modifying
     @Transactional
     @Query(value = "DELETE FROM matriz WHERE id_turma = :id_turma", nativeQuery = true)
     void deleteByTurmaId(Integer id_turma);
 
-    // deletar matriz pelo idDisciplina
     @Modifying
     @Transactional
     @Query(value = "DELETE FROM matriz WHERE id_disciplina = :id_disciplina", nativeQuery = true)
     void deleteByDisciplinaId(Integer id_disciplina);
-
 }
+
