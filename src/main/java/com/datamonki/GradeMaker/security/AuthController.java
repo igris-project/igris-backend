@@ -94,7 +94,8 @@ public class AuthController {
                 usuarioPerfil.getPerfil().getNome(),
                 usuarioPerfil.getInstituicao().getNome(),
                 usuarioPerfil.getInstituicao().getIdInstituicao(),
-                usuarioPerfil.getUsuario().getIdUsuario()
+                usuarioPerfil.getUsuario().getIdUsuario(),
+                usuarioPerfil.getEmailUsuario()
             );
             
 
@@ -120,14 +121,16 @@ public class AuthController {
         }
 
         try {
-            String email = jwtUtil.extractUsername(token);
+            String login = jwtUtil.extractUsername(token);
             String nome = jwtUtil.extractClaim(token, "nome", String.class);
             String perfil = jwtUtil.extractClaim(token, "perfil", String.class);
             String instituicao = jwtUtil.extractClaim(token, "instituicao", String.class);
             Integer idInstituicao = jwtUtil.extractClaim(token, "idInstituicao", Integer.class);
             Integer id = jwtUtil.extractClaim(token, "id", Integer.class);
-            UsuarioSecurityDto user = new UsuarioSecurityDto(id, email, nome, "", perfil, instituicao, idInstituicao);
-
+            String email = jwtUtil.extractClaim(token, "email", String.class);
+            
+            UsuarioSecurityDto user = new UsuarioSecurityDto(id, login, nome, "", perfil, instituicao, idInstituicao, email);
+            
             Authentication authentication = new UsernamePasswordAuthenticationToken(
                     user, null, user.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);
@@ -149,6 +152,7 @@ public class AuthController {
             map.put("perfil", up.getPerfil().getNome());
             map.put("instituicao", up.getInstituicao().getNome());
             map.put("idInstituicao", up.getInstituicao().getIdInstituicao());
+            map.put("email", up.getEmailUsuario());
             return map;
         }).toList();
 
