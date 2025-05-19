@@ -66,7 +66,8 @@ public class PublicAuthController {
                 userDetails.getPerfilAtivo(),         
                 userDetails.getInstituicaoAtiva(),  
                 userDetails.getIdInstituicao(),
-                userDetails.getId()
+                userDetails.getId(),
+                userDetails.getEmail()
             );
 
             Cookie cookie = new Cookie("token", token);

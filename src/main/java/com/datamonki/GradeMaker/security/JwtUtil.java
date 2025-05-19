@@ -29,14 +29,15 @@ public class JwtUtil {
         this.secretKey = Keys.hmacShaKeyFor(decodedKey);
     }
 
-    public String generateToken(String email, String nome, String perfil, String nomeInstituicao, Integer idInstituicao, Integer id) {
+    public String generateToken(String login, String nome, String perfil, String nomeInstituicao, Integer idInstituicao, Integer id, String email) {
         return Jwts.builder()
-                .setSubject(email)
+                .setSubject(login)
                 .claim("nome", nome)
                 .claim("perfil", perfil)
                 .claim("instituicao", nomeInstituicao)
                 .claim("idInstituicao", idInstituicao) 
                 .claim("id", id)
+                .claim("email", email)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expirationTime))
                 .signWith(secretKey, SignatureAlgorithm.HS256)
