@@ -23,16 +23,17 @@ public interface DisponibilidadeRepository extends JpaRepository<Disponibilidade
     Boolean verifyDisponibilidadeProfessor(@Param("idProfessor") Integer idProfessor);
 
     
-    @Query (
-            value = "SELECT CASE WHEN COUNT (*) > 0 THEN  true ELSE false END " +
-                    " FROM disponibilidade"  +
-                    " WHERE usuario_email=:usuarioEmail AND id_dia_semana=:idDiaSemana AND id_turno=:idTurno " +
-                    " AND semestre=:semestre AND ano=:ano AND id_disciplina =:idDisciplina", nativeQuery = true)
-    Boolean verifyRepeticao(@Param("usuarioEmail")
-                            String usuarioEmail, @Param("idDiaSemana") Integer idDiaSemana,
-                            @Param("idTurno") Integer idTurno,
-                            @Param("semestre") Integer semestre, @Param("ano") Integer ano, @Param("idDisciplina") Integer idDisciplina
-                            );
+    @Query(value = "SELECT CASE WHEN COUNT(*) > 0 THEN true ELSE false END " +
+            "FROM disponibilidade " +
+            "WHERE id_usuario = :idUsuario AND id_dia_semana = :idDiaSemana AND id_turno = :idTurno " +
+            "AND semestre = :semestre AND ano = :ano AND id_instituicao = :idInstituicao", nativeQuery = true)
+    Boolean verifyRepeticao(@Param("idUsuario") Integer idUsuario,
+                     @Param("idDiaSemana") Integer idDiaSemana,
+                     @Param("idTurno") Integer idTurno,
+                     @Param("semestre") Integer semestre,
+                     @Param("ano") Integer ano,
+                     @Param("idInstituicao") Integer idInstituicao);
+
 
     @Query (value = "SELECT * FROM  disponibilidade WHERE id_professor=:idProfessor", nativeQuery = true)
     List<Disponibilidade> findByIdProfessor(@Param("idProfessor") Integer idProfessor);
@@ -56,5 +57,16 @@ public interface DisponibilidadeRepository extends JpaRepository<Disponibilidade
         "FROM disponibilidade d " +
         "WHERE d.id_professor =:idProfessor", nativeQuery = true)
     List<Object[]> findDisponibilidadeByProfessorId(@Param("idProfessor") Integer idProfessor);
+    
+    
+    @Query(value = "SELECT d.id_professor, d.id_dia_semana, d.id_turno, d.semestre, d.ano " +
+            "FROM disponibilidade d " +
+            "WHERE d.id_professor =:idProfessor AND d.ano=:ano AND d.semestre=:semestre", nativeQuery = true)
+    List<Disponibilidade> findDisponibilidadeByProfessorIdAnoSemestre(@Param("idProfessor") Integer idProfessor,
+    		@Param("ano") Integer ano, @Param("semestre") Integer semestre);
 
+    @Query("SELECT d FROM Disponibilidade d JOIN FETCH d.diaSemana")
+    List<Disponibilidade> findAllWithDiaSemana();
+
+    
 }

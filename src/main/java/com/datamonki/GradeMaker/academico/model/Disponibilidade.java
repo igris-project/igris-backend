@@ -6,6 +6,7 @@ import com.datamonki.GradeMaker.usuario.model.Usuario;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -41,7 +42,7 @@ public class Disponibilidade {
     @Column(name="ano")
     private Integer ano;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_dia_semana")
     private DiaSemana diaSemana;
 

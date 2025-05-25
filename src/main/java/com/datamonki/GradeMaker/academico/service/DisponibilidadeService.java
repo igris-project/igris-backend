@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.datamonki.GradeMaker.academico.dto.DisponibilidadeDto;
+import com.datamonki.GradeMaker.academico.dto.DisponibilidadeLimitadaDto;
 import com.datamonki.GradeMaker.academico.model.Disponibilidade;
 import com.datamonki.GradeMaker.academico.repository.DiaSemanaRepository;
 import com.datamonki.GradeMaker.academico.repository.DisciplinaRepository;
@@ -17,6 +18,8 @@ import com.datamonki.GradeMaker.common.exception.IdNotFoundException;
 import com.datamonki.GradeMaker.common.exception.ValidationException;
 import com.datamonki.GradeMaker.common.response.ApiResponse;
 import com.datamonki.GradeMaker.instituicao.repository.InstituicaoRepository;
+import com.datamonki.GradeMaker.security.CustomUserDetailService;
+import com.datamonki.GradeMaker.usuario.dto.UsuarioSecurityDto;
 import com.datamonki.GradeMaker.usuario.repository.UsuarioRepository;
 
 import jakarta.transaction.Transactional;
@@ -39,6 +42,8 @@ public class DisponibilidadeService {
 	@Autowired
 	private DiaSemanaRepository diaSemanaRepository;
 	
+
+	
 	private void verificarProfessorId(Integer id) {
 		if(!usuarioRepository.existsById(id)) {
 			throw new IdNotFoundException("Não há professor registrado com o id: "+ id + " verifique e tente novamente");
@@ -46,66 +51,120 @@ public class DisponibilidadeService {
 	}
 	
 	//Verificar se os atributos passados estão corretos e se os ids de fato existem no banco
-	private void verificar(DisponibilidadeDto disponibilidadeDto) {
-		List<String> messages = new ArrayList<String>();
+	private void verificar(DisponibilidadeDto disponibilidadeDto, Integer idInstituicao) {
+	    List<String> messages = new ArrayList<>();
 
-		if(!usuarioRepository.existsByLogin(disponibilidadeDto.usuarioEmail())){
-			messages.add("Não há professor registrado com o email:"+ disponibilidadeDto.usuarioEmail() + " verifique e tente novamente");
-		}
-		else if(!instituicaoRepository.existsById(disponibilidadeDto.idInstituicao())) {
-			messages.add("Não há disciplina registrada com o id:"+ disponibilidadeDto.idInstituicao() + " verifique e tente novamente");
-		}
-		else if(!turnoRepository.existsById(disponibilidadeDto.idTurno())) {
-			messages.add("Não há turno registrado com o id:"+ disponibilidadeDto.idTurno() + " verifique e tente novamente");
-		}
-		else if(!diaSemanaRepository.existsById(disponibilidadeDto.idDiaSemana())) {
-			messages.add("Não há dia da semana registrado com o id:"+ disponibilidadeDto.idDiaSemana() + " verifique e tente novamente");
-		}
-		else if(disponibilidadeRepository.verifyRepeticao(disponibilidadeDto.usuarioEmail(), disponibilidadeDto.idDiaSemana(), 
-				disponibilidadeDto.idTurno(), disponibilidadeDto.semestre(), disponibilidadeDto.ano(), disponibilidadeDto.idInstituicao())) {
-			messages.add("Disponibilidade já registrada");
-		}
-		else if(disponibilidadeDto.semestre() < 1 || disponibilidadeDto.semestre() > 2) {
-			messages.add("Só são permitidos primeiro e segundo semestre.");
-		}
-		
-		if(!messages.isEmpty()) {
-			throw new ValidationException(messages);
-		}
+	    // Verificar se o professor existe
+	    if (!usuarioRepository.existsById(disponibilidadeDto.usuarioId())) {
+	        messages.add("Não há professor registrado com o id: " + disponibilidadeDto.usuarioId() + ". Verifique e tente novamente.");
+	    }
+
+	    // Verificar se o turno existe
+	    if (!turnoRepository.existsById(disponibilidadeDto.idTurno())) {
+	        messages.add("Não há turno registrado com o id: " + disponibilidadeDto.idTurno() + ". Verifique e tente novamente.");
+	    }
+
+	    // Verificar se o dia da semana existe
+	    if (!diaSemanaRepository.existsById(disponibilidadeDto.idDiaSemana())) {
+	        messages.add("Não há dia da semana registrado com o id: " + disponibilidadeDto.idDiaSemana() + ". Verifique e tente novamente.");
+	    }
+
+	    // Verificar se a disponibilidade já está registrada
+	    if (disponibilidadeRepository.verifyRepeticao(disponibilidadeDto.usuarioId(), 
+	            disponibilidadeDto.idDiaSemana(), disponibilidadeDto.idTurno(), 
+	            disponibilidadeDto.semestre(), disponibilidadeDto.ano(), 
+	            idInstituicao)) {
+	        messages.add("Disponibilidade já registrada.");
+	    }
+
+	    // Verificar se o semestre é válido
+	    if (disponibilidadeDto.semestre() < 1 || disponibilidadeDto.semestre() > 2) {
+	        messages.add("Só são permitidos primeiro e segundo semestre.");
+	    }
+
+	    // Se houver mensagens, lançar exceção
+	    if (!messages.isEmpty()) {
+	        throw new ValidationException(messages);
+	    }
 	}
+	
+	
+	//Verificar se os atributos passados estão corretos e se os ids de fato existem no banco
+	private void verificarProf(DisponibilidadeLimitadaDto disponibilidadeDto, Integer idInstituicao, Integer usuarioId) {
+	    List<String> messages = new ArrayList<>();
 
+	    // Verificar se o turno existe
+	    if (!turnoRepository.existsById(disponibilidadeDto.idTurno())) {
+	        messages.add("Não há turno registrado com o id: " + disponibilidadeDto.idTurno() + ". Verifique e tente novamente.");
+	    }
 
+	    // Verificar se o dia da semana existe
+	    if (!diaSemanaRepository.existsById(disponibilidadeDto.idDiaSemana())) {
+	        messages.add("Não há dia da semana registrado com o id: " + disponibilidadeDto.idDiaSemana() + ". Verifique e tente novamente.");
+	    }
+
+	    // Verificar se a disponibilidade já está registrada
+	    if (disponibilidadeRepository.verifyRepeticao(usuarioId, 
+	            disponibilidadeDto.idDiaSemana(), disponibilidadeDto.idTurno(), 
+	            disponibilidadeDto.semestre(), disponibilidadeDto.ano(), 
+	            idInstituicao)) {
+	        messages.add("Disponibilidade já registrada.");
+	    }
+
+	    // Verificar se o semestre é válido
+	    if (disponibilidadeDto.semestre() < 1 || disponibilidadeDto.semestre() > 2) {
+	        messages.add("Só são permitidos primeiro e segundo semestre.");
+	    }
+
+	    // Se houver mensagens, lançar exceção
+	    if (!messages.isEmpty()) {
+	        throw new ValidationException(messages);
+	    }
+	}
+	
+	
 	@Transactional
-	public ResponseEntity<ApiResponse> save(DisponibilidadeDto disponibilidadeDto){
-		verificar(disponibilidadeDto);
+	public ResponseEntity<ApiResponse> saveByProfessor(DisponibilidadeLimitadaDto disponibilidadeDto){
 		
-		
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+		Integer idInstituicao = usuarioLogado.getIdInstituicao();
+		verificarProf(disponibilidadeDto, idInstituicao, usuarioLogado.getId());		
 		
 		
 		Disponibilidade disponibilidade = new Disponibilidade();
-		disponibilidade.setUsuarioProfessor(usuarioRepository.findByLogin(disponibilidadeDto.usuarioEmail()).get()); 
+
+		disponibilidade.setUsuarioProfessor(usuarioRepository.findByLogin(usuarioLogado.getLogin()).get()); 
+		disponibilidade.setDiaSemana(diaSemanaRepository.findById(disponibilidadeDto.idDiaSemana()).get());
 		disponibilidade.setTurno(turnoRepository.findById(disponibilidadeDto.idTurno()).get());
 		disponibilidade.setSemestre(disponibilidadeDto.semestre());
 		disponibilidade.setAno(disponibilidadeDto.ano());
-		disponibilidade.setInstituicao(instituicaoRepository.findById(disponibilidadeDto.idInstituicao()).get());
+		disponibilidade.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
 		disponibilidadeRepository.save(disponibilidade);
 	
 		return ResponseEntity.ok(new ApiResponse("Disponibilidade cadastrada com sucesso", disponibilidade));
 	}
 
+	
 	@Transactional
-	public ResponseEntity<ApiResponse> saveAll(List<DisponibilidadeDto> disponibilidadesDto){
+	public ResponseEntity<ApiResponse> saveAllByProfessor(List<DisponibilidadeLimitadaDto> disponibilidadesDto){
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+		
+		
 		List<Disponibilidade> disponibilidades = new ArrayList<Disponibilidade>();
 		
-		for (DisponibilidadeDto dto: disponibilidadesDto) {
-			verificar(dto);
+		Integer idInstituicao = usuarioLogado.getIdInstituicao();
+		
+		for (DisponibilidadeLimitadaDto dto: disponibilidadesDto) {
+			
+			verificarProf(dto, idInstituicao, usuarioLogado.getId());
+			
 			Disponibilidade disponibilidade = new Disponibilidade();
-			disponibilidade.setUsuarioProfessor(usuarioRepository.findByLogin(dto.usuarioEmail()).get());
+			disponibilidade.setUsuarioProfessor(usuarioRepository.findByLogin(usuarioLogado.getLogin()).get());
 			disponibilidade.setDiaSemana(diaSemanaRepository.findById(dto.idDiaSemana()).get());
 			disponibilidade.setTurno(turnoRepository.findById(dto.idTurno()).get());
 			disponibilidade.setSemestre(dto.semestre());
 			disponibilidade.setAno(dto.ano());
-			disponibilidade.setInstituicao(instituicaoRepository.findById(dto.idInstituicao()).get());
+			disponibilidade.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
 			disponibilidades.add(disponibilidade);
 		}
 		disponibilidadeRepository.saveAll(disponibilidades);
@@ -114,8 +173,81 @@ public class DisponibilidadeService {
 	}
 	
 	
+	
+	@Transactional
+	public ResponseEntity<ApiResponse> saveByCoordenador(DisponibilidadeDto disponibilidadeDto){
+		
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+		Integer idInstituicao = usuarioLogado.getIdInstituicao();
+		verificar(disponibilidadeDto, idInstituicao);		
+		
+		
+		Disponibilidade disponibilidade = new Disponibilidade();
+		disponibilidade.setUsuarioProfessor(usuarioRepository.findById(disponibilidadeDto.usuarioId()).get()); 
+		disponibilidade.setDiaSemana(diaSemanaRepository.findById(disponibilidadeDto.idDiaSemana()).get());
+		disponibilidade.setTurno(turnoRepository.findById(disponibilidadeDto.idTurno()).get());
+		disponibilidade.setTurno(turnoRepository.findById(disponibilidadeDto.idTurno()).get());
+		disponibilidade.setSemestre(disponibilidadeDto.semestre());
+		disponibilidade.setAno(disponibilidadeDto.ano());
+		disponibilidade.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
+		disponibilidadeRepository.save(disponibilidade);
+	
+		return ResponseEntity.ok(new ApiResponse("Disponibilidade cadastrada com sucesso", disponibilidade));
+	}
+
+	
+	@Transactional
+	public ResponseEntity<ApiResponse> saveAllByCoordenador(List<DisponibilidadeDto> disponibilidadesDto){
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+		
+		
+		List<Disponibilidade> disponibilidades = new ArrayList<Disponibilidade>();
+		
+		Integer idInstituicao = usuarioLogado.getIdInstituicao();
+		
+		for (DisponibilidadeDto dto: disponibilidadesDto) {
+			
+			verificar(dto, idInstituicao);
+			
+			Disponibilidade disponibilidade = new Disponibilidade();
+			disponibilidade.setUsuarioProfessor(usuarioRepository.findById(dto.usuarioId()).get());
+			disponibilidade.setDiaSemana(diaSemanaRepository.findById(dto.idDiaSemana()).get());
+			disponibilidade.setTurno(turnoRepository.findById(dto.idTurno()).get());
+			disponibilidade.setSemestre(dto.semestre());
+			disponibilidade.setAno(dto.ano());
+			disponibilidade.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
+			disponibilidades.add(disponibilidade);
+		}
+		disponibilidadeRepository.saveAll(disponibilidades);
+		
+		return ResponseEntity.ok(new ApiResponse("Disponibilidade cadastrada com sucesso", disponibilidades));
+	}
+		
+	 
+	public ResponseEntity<ApiResponse> getAllByIdProfessorAnoSemestre(Integer idProfessor, Integer semestre, Integer ano){
+		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findDisponibilidadeByProfessorIdAnoSemestre(idProfessor,ano, semestre);
+		return ResponseEntity.ok(new ApiResponse("Sucesso! Todas as disponibilidades retornadas.", disponibilidades));
+	}
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
 	public ResponseEntity<ApiResponse> getAll(){
-		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findAll();
+		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findAllWithDiaSemana();
 		return ResponseEntity.ok(new ApiResponse("Sucesso! Todas as disponibilidades retornadas.", disponibilidades));
 	}
 	
