@@ -224,8 +224,15 @@ public class DisponibilidadeService {
 	}
 		
 	 
-	public ResponseEntity<ApiResponse> getAllByIdProfessorAnoSemestre(Integer idProfessor, Integer semestre, Integer ano){
-		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findDisponibilidadeByProfessorIdAnoSemestre(idProfessor,ano, semestre);
+	public ResponseEntity<ApiResponse> getAllByIdProfessorAnoSemestreInstituicao(Integer idProfessor, Integer semestre, Integer ano, Integer idInstituicao){
+		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findDisponibilidadeByProfessorIdAnoSemestreInstituicao(
+				idProfessor,ano, semestre, idInstituicao);
+		return ResponseEntity.ok(new ApiResponse("Sucesso! Todas as disponibilidades retornadas.", disponibilidades));
+	}
+	
+	public ResponseEntity<ApiResponse> getAllByAnoSemestreInstituicao(Integer semestre, Integer ano, Integer idInstituicao){
+		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findDisponibilidadeByAnoSemestreInstituicao(
+				ano, semestre, idInstituicao);
 		return ResponseEntity.ok(new ApiResponse("Sucesso! Todas as disponibilidades retornadas.", disponibilidades));
 	}
 	
@@ -247,7 +254,7 @@ public class DisponibilidadeService {
 	
 	
 	public ResponseEntity<ApiResponse> getAll(){
-		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findAllWithDiaSemana();
+		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findAll();
 		return ResponseEntity.ok(new ApiResponse("Sucesso! Todas as disponibilidades retornadas.", disponibilidades));
 	}
 	

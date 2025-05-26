@@ -17,6 +17,8 @@ import com.datamonki.GradeMaker.academico.dto.DisponibilidadeDto;
 import com.datamonki.GradeMaker.academico.dto.DisponibilidadeLimitadaDto;
 import com.datamonki.GradeMaker.academico.service.DisponibilidadeService;
 import com.datamonki.GradeMaker.common.response.ApiResponse;
+import com.datamonki.GradeMaker.security.CustomUserDetailService;
+import com.datamonki.GradeMaker.usuario.dto.UsuarioSecurityDto;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 
@@ -53,6 +55,31 @@ public class DisponibilidadeController {
 		return disponibilidadeService.saveAllByProfessor(disponibilidadesDto);
 	}
 	
+	
+	//Get de todas as disponbilidades cadastradas 	
+	@GetMapping ("professor/{semestre}/{ano}")
+	public ResponseEntity<ApiResponse> getAllByIdProfessorLogadoAnoSemestre(
+			 @PathVariable Integer semestre, @PathVariable Integer ano) {
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+		return disponibilidadeService.getAllByIdProfessorAnoSemestreInstituicao(usuarioLogado.getId() ,semestre, ano, usuarioLogado.getIdInstituicao());
+	}
+		
+	
+	//Get de todas as disponbilidades cadastradas 	
+	@GetMapping ("coordenador/{idProfessor}/{semestre}/{ano}")
+	public ResponseEntity<ApiResponse> getByIdProfessorAnoSemestre(
+			 @PathVariable Integer idProfessor,@PathVariable Integer semestre, @PathVariable Integer ano) {
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+		return disponibilidadeService.getAllByIdProfessorAnoSemestreInstituicao(idProfessor,semestre, ano,usuarioLogado.getIdInstituicao());
+	}
+	
+	//Get de todas as disponbilidades cadastradas 	
+	@GetMapping ("coordenador/{semestre}/{ano}")
+	public ResponseEntity<ApiResponse> getAllByAnoSemestreInstituicao(
+			 @PathVariable Integer semestre, @PathVariable Integer ano) {
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+		return disponibilidadeService.getAllByAnoSemestreInstituicao(semestre, ano,usuarioLogado.getIdInstituicao());
+	}
 	
 	
 	
