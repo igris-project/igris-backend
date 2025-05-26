@@ -34,6 +34,8 @@ public class CustomUserDetailService implements UserDetailsService {
         String nomeInstituicao = usuarioPerfil.getInstituicao().getNome();
         Integer idInstituicao = usuarioPerfil.getInstituicao().getIdInstituicao();
         Integer id = usuarioPerfil.getUsuario().getIdUsuario();
+        String email = usuarioPerfil.getEmailUsuario();
+        
         return new UsuarioSecurityDto(
         	id,
             usuario.getLogin(),
@@ -41,7 +43,8 @@ public class CustomUserDetailService implements UserDetailsService {
             usuario.getSenha(),
             nomePerfil,
             nomeInstituicao,
-            idInstituicao
+            idInstituicao,
+            email
             
         );
     }
