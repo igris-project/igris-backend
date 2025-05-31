@@ -184,36 +184,36 @@ public class UsuarioService {
 	
 	
 	
-//	public ResponseEntity<ApiResponse> esqueciSenha(String email){
-//		if(!usuarioRepository.existsByEmail(email)) {
-//			throw new Error("Email não cadastrado na base");
-//		}
-//		
-//		Usuario usuario = usuarioRepository.findByLogin(email).get();
-//		
-//		
-//		 UUID uuid = UUID.randomUUID();
-//		 String endPoint = "/public/auth/trocar-senha/";
-//		
-//		 String emailCodificado = Base64.getUrlEncoder().encodeToString(email.getBytes());
-//		 
-//		 String token = uuid.toString() + "-"+ emailCodificado;
-//		 
-//		 String linkRecuperacao = geradorDeLinkService.gerarLinkTrocaSenha( endPoint, token);
-//		
-//		 EmailRecuperacao emailRecuperacao = new EmailRecuperacao(email, usuario.getNome(), linkRecuperacao);
-//		 try {
-//			 emailService.enviarEmailRecuperacao(emailRecuperacao);
-//		 }catch(Exception ex) {
-//			 ResponseEntity.status(HttpStatus.BAD_REQUEST)
-//	            .body(new ApiResponse(ex.getMessage(), null));
-//		 }
-//		 
-//		 
-//		
-//		 return ResponseEntity.ok(new ApiResponse("Link com a troca de email enviado para: "+ email, null));
-//	}
-//	
+	public ResponseEntity<ApiResponse> esqueciSenha(String email){
+		if(!usuarioPerfilRepository.existsByEmailUsuario(email)) {
+			throw new Error("Email não cadastrado na base");
+		}
+		
+		Usuario usuario = usuarioRepository.findByLogin(email).get();
+		
+		
+		 UUID uuid = UUID.randomUUID();
+		 String endPoint = "/public/auth/trocar-senha/";
+		
+		 String emailCodificado = Base64.getUrlEncoder().encodeToString(email.getBytes());
+		 
+		 String token = uuid.toString() + "-"+ emailCodificado;
+		 
+		 String linkRecuperacao = geradorDeLinkService.gerarLinkTrocaSenha( endPoint, token);
+		
+		 EmailRecuperacao emailRecuperacao = new EmailRecuperacao(email, usuario.getNome(), linkRecuperacao);
+		 try {
+			 emailService.enviarEmailRecuperacao(emailRecuperacao);
+		 }catch(Exception ex) {
+			 ResponseEntity.status(HttpStatus.BAD_REQUEST)
+	            .body(new ApiResponse(ex.getMessage(), null));
+		 }
+		 
+		 
+		
+		 return ResponseEntity.ok(new ApiResponse("Link com a troca de email enviado para: "+ email, null));
+	}
+	
 	
 	public ResponseEntity<ApiResponse> validarToken (String token, SenhaDto senhaDto){
 

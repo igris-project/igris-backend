@@ -27,4 +27,5 @@ public class Disciplina {
     @Column(name= "nome")
     private String nome;
     
+  
 }
