@@ -100,8 +100,6 @@ CREATE TABLE usuario_disciplina (
     id_usuario_disciplina SERIAL PRIMARY KEY,
     id_usuario BIGINT NOT NULL,
     id_disciplina INTEGER NOT NULL,
-    ano INTEGER,
-    semestre INTEGER,
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
     FOREIGN KEY (id_disciplina) REFERENCES disciplina(id_disciplina) ON DELETE CASCADE
 );

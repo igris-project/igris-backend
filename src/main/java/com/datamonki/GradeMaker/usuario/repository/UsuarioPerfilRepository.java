@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.datamonki.GradeMaker.usuario.model.Usuario;
@@ -22,4 +23,6 @@ public interface UsuarioPerfilRepository extends JpaRepository<UsuarioPerfil, In
 
     // Buscar perfil único por login do usuário, nome do perfil e ID da instituição
     Optional<UsuarioPerfil> findByUsuarioLoginAndPerfilNomeAndInstituicaoIdInstituicao(String login, String perfilNome, Integer idInstituicao);
+
+    Boolean existsByEmailUsuario(String emailUsuario);
 }
