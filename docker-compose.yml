@@ -8,7 +8,7 @@ services:
     ports:
       - "5433:5432"
     environment:
-      POSTGRES_DB: grade_maker
+      POSTGRES_DB: igris
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 123456
     volumes:
@@ -23,7 +23,7 @@ services:
     depends_on:
       - db
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/grade_maker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/igris
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: 123456
       SPRING_JPA_HIBERNATE_DDL_AUTO: update

@@ -1,10 +1,10 @@
-package com.datamonki.GradeMaker;
+package com.datamonki.igris;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class GradeMakerApplicationTests {
+class IgrisApplicationTests {
 
 	@Test
 	void contextLoads() {
