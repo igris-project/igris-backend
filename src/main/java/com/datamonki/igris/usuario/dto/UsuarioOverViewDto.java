@@ -7,12 +7,10 @@ import com.datamonki.igris.usuario.model.Usuario;
 //Feito com o objetivo de exibir uma visão geral do usuário, mas sem expor informações sensíveis
 public record UsuarioOverViewDto(Integer id, String login, String nome) {
 
-    // Construtor personalizado para converter o modelo Usuario em UsuarioDTO
+	 // Construtor personalizado para converter o modelo Usuario em UsuarioOverViewDto
     public UsuarioOverViewDto(Usuario usuario) {
-        this(usuario.getIdUsuario(),
-             usuario.getLogin(),
-             usuario.getNome());
-             }
+        this(usuario.getIdUsuario(), usuario.getLogin(), usuario.getNome());
+    }
 }
 
 
