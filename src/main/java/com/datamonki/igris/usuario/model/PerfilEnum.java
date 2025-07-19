@@ -4,9 +4,9 @@ import lombok.Getter;
 
 @Getter
 public enum PerfilEnum {
-	ACESSO_ADMIN ("acessoAdmin"),
-	ACESSO_COORDENADOR("acessoCoordenador"),
-	ACESSO_PROFESSOR("acessoProfessor");
+	ACESSO_ADMIN ("ACESSO_ADMIN"),
+	ACESSO_COORDENADOR("ACESSO_COORDENADOR"),
+	ACESSO_PROFESSOR("ACESSO_PROFESSOR");
 	
 	private final String nome;
 	

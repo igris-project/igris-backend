@@ -16,10 +16,14 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
 
     Optional<Usuario> findByLogin(String login);
 
-    @Query("SELECT u FROM Usuario u JOIN u.perfis up JOIN up.perfil p JOIN up.instituicao i " +
-           "WHERE p.nome = :perfilNome AND i.id = :instituicaoId")
+    @Query(value = "SELECT u.* FROM usuario u " +
+            "JOIN usuario_perfil up ON u.id_usuario = up.id_usuario " +
+            "JOIN perfil p ON up.id_perfil = p.id_perfil " +
+            "JOIN instituicao i ON up.id_instituicao = i.id_instituicao " +
+            "WHERE p.nome = :perfilNome AND i.id_instituicao = :instituicaoId", nativeQuery = true)
     List<Usuario> findByPerfilNomeAndInstituicaoId(@Param("perfilNome") String perfilNome,
-                                                   @Param("instituicaoId") Integer instituicaoId);
+                                            @Param("instituicaoId") Integer instituicaoId);
+
 
     Boolean existsByLogin(String login);
 
