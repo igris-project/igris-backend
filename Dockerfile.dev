@@ -1,0 +1,16 @@
+# Usamos a mesma imagem base JDK para consistência.
+# Ela já contém o Java para executar o Maven Wrapper.
+FROM eclipse-temurin:17-jdk-alpine
+
+# Define o diretório de trabalho dentro do container.
+WORKDIR /app
+
+# Expõe a porta da aplicação.
+EXPOSE 8080
+
+# Define o comando padrão para iniciar a aplicação.
+# Em vez de 'java -jar', usamos o Maven Wrapper para executar o 'spring-boot:run'.
+# Isso inicia a aplicação de forma "descompactada" (exploded), permitindo que o
+# DevTools monitore as alterações nos arquivos .class individuais.
+# O código-fonte será fornecido através de um volume do Docker Compose.
+CMD ["./mvnw", "spring-boot:run"]

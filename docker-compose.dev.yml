@@ -1,0 +1,52 @@
+version: "3.8"
+
+services:
+  # O serviço do banco de dados permanece exatamente o mesmo.
+  db:
+    image: postgres:15
+    container_name: postgres_db_dev # Nome diferente para não conflitar com o de produção
+    restart: always
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: igris
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d
+
+  # Serviço da aplicação modificado para desenvolvimento
+  app:
+    # IMPORTANTE: Aponta para o nosso novo Dockerfile.dev
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: igris_app_dev # Nome diferente para não conflitar
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/igris
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: 123456
+      # 'none' é melhor para desenvolvimento para evitar que o Hibernate
+      # tente gerenciar o schema que já foi criado pelo script em ./init
+      SPRING_JPA_HIBERNATE_DDL_AUTO: none 
+      # Ativa o trigger do DevTools para o reinício
+      SPRING_DEVTOOLS_RESTART_ENABLED: "true"
+    
+    # --- ESTA É A MÁGICA DO HOT-RELOAD ---
+    volumes:
+      # 1. Mapeia todo o seu código-fonte local para o diretório /app no container.
+      #    Qualquer alteração que você fizer na sua IDE será refletida aqui.
+      - .:/app
+      
+      # 2. Mapeia o cache local do Maven para o container. Isso acelera MUITO
+      #    o build inicial, pois as dependências não precisam ser baixadas novamente.
+      - ~/.m2:/root/.m2
+
+volumes:
+  # Volume de dados do banco de dados de desenvolvimento
+  postgres_data_dev:
