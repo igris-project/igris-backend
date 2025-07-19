@@ -3,6 +3,7 @@ package com.datamonki.igris.usuario.service;
 import java.util.List;
 
 import com.datamonki.igris.usuario.dto.SenhaDto;
+import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
 import com.datamonki.igris.usuario.dto.UsuarioDto;
 import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
 import com.datamonki.igris.usuario.dto.UsuarioTrocaSenhaDto;
@@ -15,7 +16,7 @@ public interface UsuarioService {
 	Usuario save(UsuarioDto usuarioDto);
 	
 	//Criar usuário com perfil
-	Usuario saveComPerfil(UsuarioDto usuarioDto, PerfilEnum nomePerfl, Integer idInstituicao);
+	Usuario saveComPerfil(UsuarioComEmailDto usuarioDto, PerfilEnum nomePerfl, Integer idInstituicao);
 	
 	//Listar todos os usuários
 	List<Usuario> getAll();
