@@ -275,3 +275,28 @@ INSERT INTO config_sistema (campo, descricao, valor) VALUES
 ('idioma', 'Idioma do sistema', 'pt-BR'),
 ('modo_manutencao', 'Indica se o sistema está em manutenção', 'false');
 
+
+-- Sincroniza as sequências das tabelas com SERIAL
+SELECT setval(pg_get_serial_sequence('turno', 'id_turno'), COALESCE((SELECT MAX(id_turno) FROM turno), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('dia_semana', 'id_dia_semana'), COALESCE((SELECT MAX(id_dia_semana) FROM dia_semana), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('instituicao', 'id_instituicao'), COALESCE((SELECT MAX(id_instituicao) FROM instituicao), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('config_faculdade', 'id_config_faculdade'), COALESCE((SELECT MAX(id_config_faculdade) FROM config_faculdade), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('instituicao_config', 'id_instituicao_config'), COALESCE((SELECT MAX(id_instituicao_config) FROM instituicao_config), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('usuario', 'id_usuario'), COALESCE((SELECT MAX(id_usuario) FROM usuario), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('perfil', 'id_perfil'), COALESCE((SELECT MAX(id_perfil) FROM perfil), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('usuario_perfil', 'id_usuario_perfil'), COALESCE((SELECT MAX(id_usuario_perfil) FROM usuario_perfil), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('coordenacao', 'id_coordenacao'), COALESCE((SELECT MAX(id_coordenacao) FROM coordenacao), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('curso', 'id_curso'), COALESCE((SELECT MAX(id_curso) FROM curso), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('coordenador_curso_instituicao', 'id_coordenador_curso_instituicao'), COALESCE((SELECT MAX(id_coordenador_curso_instituicao) FROM coordenador_curso_instituicao), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('disciplina', 'id_disciplina'), COALESCE((SELECT MAX(id_disciplina) FROM disciplina), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('disciplina_curso', 'id_disciplina_curso'), COALESCE((SELECT MAX(id_disciplina_curso) FROM disciplina_curso), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('usuario_disciplina', 'id_usuario_disciplina'), COALESCE((SELECT MAX(id_usuario_disciplina) FROM usuario_disciplina), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('turma', 'id_turma'), COALESCE((SELECT MAX(id_turma) FROM turma), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('matriz', 'id_matriz'), COALESCE((SELECT MAX(id_matriz) FROM matriz), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('disponibilidade', 'id_disponibilidade'), COALESCE((SELECT MAX(id_disponibilidade) FROM disponibilidade), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('grade', 'id_grade'), COALESCE((SELECT MAX(id_grade) FROM grade), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('erros', 'id_erros'), COALESCE((SELECT MAX(id_erros) FROM erros), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('config_sistema', 'id_config_sistema'), COALESCE((SELECT MAX(id_config_sistema) FROM config_sistema), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('tipo_link', 'id_tipo_link'), COALESCE((SELECT MAX(id_tipo_link) FROM tipo_link), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('link', 'id_link'), COALESCE((SELECT MAX(id_link) FROM link), 0) + 1, false);
+
