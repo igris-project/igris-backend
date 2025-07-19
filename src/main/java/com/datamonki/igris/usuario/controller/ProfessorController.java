@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.datamonki.igris.common.response.ApiResponse;
 import com.datamonki.igris.security.CustomUserDetailService;
+import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
 import com.datamonki.igris.usuario.dto.UsuarioDto;
 import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
@@ -64,7 +65,7 @@ public class ProfessorController {
 
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
 	@PostMapping
-	public ResponseEntity<ApiResponse<Usuario>> saveProfessorForOwnInstitution(@RequestBody UsuarioDto usuarioDto){
+	public ResponseEntity<ApiResponse<Usuario>> saveProfessorForOwnInstitution(@RequestBody UsuarioComEmailDto usuarioDto){
 		UsuarioSecurityDto usuarioLogado = usuarioLogado();
 		
 		Usuario usuario = usuarioService.saveComPerfil(usuarioDto, PerfilEnum.ACESSO_PROFESSOR, usuarioLogado.getIdInstituicao());

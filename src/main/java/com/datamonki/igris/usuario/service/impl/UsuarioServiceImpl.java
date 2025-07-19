@@ -21,6 +21,7 @@ import com.datamonki.igris.instituicao.model.Instituicao;
 import com.datamonki.igris.instituicao.repository.InstituicaoRepository;
 import com.datamonki.igris.security.CustomUserDetailService;
 import com.datamonki.igris.usuario.dto.SenhaDto;
+import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
 import com.datamonki.igris.usuario.dto.UsuarioDto;
 import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
@@ -61,24 +62,41 @@ public class UsuarioServiceImpl implements UsuarioService {
 	private InstituicaoRepository instituicaoRepository;
 	
 	
-	private void verificarUsuario(UsuarioDto usuarioDto) {
-		List<String> messages = new ArrayList<>();
-		if (usuarioDto.login().isBlank()) {
-			messages.add("O campo  email está vazio");
-		}else if (usuarioDto.password().isBlank()) {
-			messages.add("O campo  password está vazio");
-		}else if(usuarioRepository.findByLogin(usuarioDto.login()).isPresent()) {
-			messages.add("Email já cadastrado");
-		}else if(usuarioDto.password().length() < 5) {
-			messages.add("A senha precisa ter mais de 5 caracateres");
-		}	
-		
-		if (!messages.isEmpty()) {
-			throw new ValidationException(messages);
-		}
-	
+	private void verificarUsuario(Object usuarioDto) {
+	    List<String> messages = new ArrayList<>();
+	    
+	    if (usuarioDto instanceof UsuarioDto) {
+	        UsuarioDto dto = (UsuarioDto) usuarioDto;
+
+	        if (dto.login().isBlank()) {
+	            messages.add("O campo email está vazio");
+	        } else if (dto.password().isBlank()) {
+	            messages.add("O campo password está vazio");
+	        } else if (usuarioRepository.findByLogin(dto.login()).isPresent()) {
+	            messages.add("Email já cadastrado");
+	        } else if (dto.password().length() < 5) {
+	            messages.add("A senha precisa ter mais de 5 caracteres");
+	        }
+	        
+	    } else if (usuarioDto instanceof UsuarioComEmailDto) {
+	        UsuarioComEmailDto dto = (UsuarioComEmailDto) usuarioDto;
+
+	        if (dto.login().isBlank()) {
+	            messages.add("O campo email está vazio");
+	        } else if (dto.password().isBlank()) {
+	            messages.add("O campo password está vazio");
+	        } else if (usuarioRepository.findByLogin(dto.login()).isPresent()) {
+	            messages.add("Email já cadastrado");
+	        } else if (dto.password().length() < 5) {
+	            messages.add("A senha precisa ter mais de 5 caracteres");
+	        }
+	    }
+
+	    if (!messages.isEmpty()) {
+	        throw new ValidationException(messages);
+	    }
 	}
-	
+
 	@Override
 	public Usuario save (UsuarioDto usuarioDto){
 		verificarUsuario(usuarioDto);
@@ -93,7 +111,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 	}
 	
 	@Override
-	public Usuario saveComPerfil (UsuarioDto usuarioDto, PerfilEnum nomePerfl, Integer idInstituicao){
+	public Usuario saveComPerfil (UsuarioComEmailDto usuarioDto, PerfilEnum nomePerfl, Integer idInstituicao){
 		verificarUsuario(usuarioDto);
 		String senhaCodificada = passwordEncoder.encode(usuarioDto.password());
 		Usuario usuario = new Usuario();
@@ -113,6 +131,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 		    usuarioPerfil.setUsuario(usuario);
 		    usuarioPerfil.setPerfil(perfil);
 		    usuarioPerfil.setInstituicao(instituicao);
+		    usuarioPerfil.setEmailUsuario(usuarioDto.email());
 		    usuarioPerfilRepository.save(usuarioPerfil);
 
 		return usuario;

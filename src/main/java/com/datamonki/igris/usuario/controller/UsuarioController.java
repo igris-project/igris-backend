@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.datamonki.igris.common.response.ApiResponse;
+import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
 import com.datamonki.igris.usuario.dto.UsuarioDto;
 import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
 import com.datamonki.igris.usuario.dto.UsuarioTrocaSenhaDto;
@@ -37,7 +38,7 @@ public class UsuarioController {
 
 	@PostMapping("/cadastrar-admin")
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-	public ResponseEntity<ApiResponse<Usuario>> saveAdmin(@RequestBody UsuarioDto usuarioDto) {
+	public ResponseEntity<ApiResponse<Usuario>> saveAdmin(@RequestBody UsuarioComEmailDto usuarioDto) {
 		Usuario usuario = usuarioService.saveComPerfil(usuarioDto, PerfilEnum.ACESSO_ADMIN, 1);
 		ApiResponse<Usuario> response = new ApiResponse.Builder<Usuario>(HttpStatus.CREATED.value(), "Usuário criado com sucesso").data(usuario).build();
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
