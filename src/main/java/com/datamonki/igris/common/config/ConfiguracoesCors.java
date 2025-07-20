@@ -21,6 +21,23 @@ public class ConfiguracoesCors {
                         .exposedHeaders("Set-Cookie") // Expõe o cabeçalho "Set-Cookie" ao cliente
                         .allowCredentials(true); // Permite o envio de cookies
             }
+
+        };
+    }
+
+    @Bean
+    public WebMvcConfigurer corsConfigurer2() {
+        return new WebMvcConfigurer() {
+            @Override
+            public void addCorsMappings(@NonNull CorsRegistry registry) {
+                registry.addMapping("/api/**") // Configura todos os endpoints que começam com /api/
+                        .allowedOrigins("http://localhost:5173") // Permite a origem do React 
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // Métodos permitidos
+                        .allowedHeaders("*") // Permite todos os cabeçalhos
+                        .exposedHeaders("Set-Cookie") // Expõe o cabeçalho "Set-Cookie" ao cliente
+                        .allowCredentials(true); // Permite o envio de cookies
+            }
+
         };
     }
 }

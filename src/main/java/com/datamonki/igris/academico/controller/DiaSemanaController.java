@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.datamonki.igris.academico.model.DiaSemana;
-import com.datamonki.igris.academico.model.Disciplina;
 import com.datamonki.igris.academico.service.DiaSemanaService;
 import com.datamonki.igris.common.response.ApiResponse;
 

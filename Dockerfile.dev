@@ -1,11 +1,6 @@
-# Usamos a mesma imagem base JDK para consistência.
-# Ela já contém o Java para executar o Maven Wrapper.
 FROM eclipse-temurin:17-jdk-alpine
-
-# Define o diretório de trabalho dentro do container.
 WORKDIR /app
 
-# Expõe a porta da aplicação.
 EXPOSE 8080
 
 # Define o comando padrão para iniciar a aplicação.
