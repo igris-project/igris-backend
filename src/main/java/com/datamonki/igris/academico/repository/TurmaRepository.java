@@ -15,9 +15,6 @@ public interface TurmaRepository extends JpaRepository<Turma, Integer> {
        
     // buscar pelo curso
     List<Turma> findByCursoIdCurso(Integer idCurso);
-       
-    // buscar pelo nome
-    List<Turma> findByNome(String nome);
 
     // deletar turma pelo idCurso
     @Modifying

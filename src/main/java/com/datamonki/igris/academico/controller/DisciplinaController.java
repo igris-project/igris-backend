@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,8 +20,6 @@ import com.datamonki.igris.academico.model.Disciplina;
 import com.datamonki.igris.academico.service.DisciplinaService;
 import com.datamonki.igris.common.response.ApiResponse;
 
-import org.springframework.security.access.prepost.PreAuthorize;
-
 @RestController
 @RequestMapping("/disciplina")
 public class DisciplinaController {
@@ -30,92 +29,60 @@ public class DisciplinaController {
     
     @PostMapping
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<Disciplina>> create(@RequestBody DisciplinaDto disciplinaDto){
+    public ResponseEntity<Object> create(@RequestBody DisciplinaDto disciplinaDto){
         Disciplina disciplina = disciplinaService.create(disciplinaDto);
 
-        ApiResponse<Disciplina> response = new ApiResponse.Builder<Disciplina>(HttpStatus.CREATED.value(), "Disciplina criada com sucesso")
-            .data(disciplina)
-            .build();
+        ApiResponse<Disciplina> response = ApiResponse.success("Disciplina criada com sucesso", disciplina);
             
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
     
     @GetMapping("/{id}")
-	public ResponseEntity<ApiResponse<Disciplina>> getById(@PathVariable Integer id){
+	public ResponseEntity<Object> getById(@PathVariable Integer id){
         Disciplina disciplina = disciplinaService.getById(id);
 
-        ApiResponse<Disciplina> response = new ApiResponse.Builder<Disciplina>(HttpStatus.OK.value(), "Disciplina encontrada com sucesso")
-            .data(disciplina)
-            .build();
+        ApiResponse<Disciplina> response = ApiResponse.success("Disciplina encontrada com sucesso", disciplina);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
     
     @GetMapping
-	public ResponseEntity<ApiResponse<List<Disciplina>>> getAll(){ 
+	public ResponseEntity<Object> getAll(){ 
         List<Disciplina> disciplinas = disciplinaService.getAll();
 
-        ApiResponse<List<Disciplina>> response = new ApiResponse.Builder<List<Disciplina>>(HttpStatus.OK.value(), "Disciplinas encontradas com sucesso")
-            .data(disciplinas)
-            .build();
+        ApiResponse<List<Disciplina>> response = ApiResponse.success("Disciplinas encontradas com sucesso", disciplinas);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
     
-    @GetMapping("/nome/{nome}")
-    public ResponseEntity<ApiResponse<List<Disciplina>>> getByNome(@PathVariable String nome) {
-        List<Disciplina> disciplinas = disciplinaService.getByNome(nome);
 
-        ApiResponse<List<Disciplina>> response = new ApiResponse.Builder<List<Disciplina>>(HttpStatus.OK.value(), "Disciplinas encontradas com sucesso")
-            .data(disciplinas)
-            .build();
-            
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-    }
-
-    @GetMapping("/nome/order")
-    public ResponseEntity<ApiResponse<List<Disciplina>>> getByOrderNome() {
-        List<Disciplina> disciplinas = disciplinaService.getByOrderNome();
-
-        ApiResponse<List<Disciplina>> response = new ApiResponse.Builder<List<Disciplina>>(HttpStatus.OK.value(), "Disciplinas encontradas com sucesso")
-            .data(disciplinas)
-            .build();
-            
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-    }
     
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<Disciplina>> delete(@PathVariable Integer id){
+    public ResponseEntity<Object> delete(@PathVariable Integer id){
         Disciplina disciplina = disciplinaService.deleteById(id);
 
-        ApiResponse<Disciplina> response = new ApiResponse.Builder<Disciplina>(HttpStatus.OK.value(), "Disciplina deletada com sucesso")
-            .data(disciplina)
-            .build();
+        ApiResponse<Disciplina> response = ApiResponse.success("Disciplina deletada com sucesso", disciplina);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
     
     @DeleteMapping
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<List<Disciplina>>> delete(){
+    public ResponseEntity<Object> delete(){
         List<Disciplina> disciplinas = disciplinaService.deleteAll();
 
-        ApiResponse<List<Disciplina>> response = new ApiResponse.Builder<List<Disciplina>>(HttpStatus.OK.value(), "Disciplinas deletadas com sucesso")
-            .data(disciplinas)
-            .build();
+        ApiResponse<List<Disciplina>> response = ApiResponse.success("Disciplinas deletadas com sucesso", disciplinas);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
     
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<Disciplina>> update(@PathVariable Integer id, @RequestBody DisciplinaDto disciplinaDto){
+    public ResponseEntity<Object> update(@PathVariable Integer id, @RequestBody DisciplinaDto disciplinaDto){
         Disciplina disciplina = disciplinaService.update(id, disciplinaDto);
 
-        ApiResponse<Disciplina> response = new ApiResponse.Builder<Disciplina>(HttpStatus.OK.value(), "Disciplina atualizada com sucesso")
-            .data(disciplina)
-            .build();
+        ApiResponse<Disciplina> response = ApiResponse.success("Disciplina atualizada com sucesso", disciplina);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

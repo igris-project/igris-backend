@@ -39,11 +39,7 @@ public class DisciplinaServiceImpl implements DisciplinaService {
         }
     }
 
-    private void verificarNome(String nome) {
-        if (disciplinaRepository.findByNomeContainingIgnoreCase(nome).isEmpty()) {
-            throw new IdNotFoundException("Não foi possivel encontrar a disciplina com o nome de '" + nome + "', verifique e tente novamente"); 
-        }
-    }
+
 
     
     @Override
@@ -75,21 +71,7 @@ public class DisciplinaServiceImpl implements DisciplinaService {
         return disciplina;
     }
 
-    @Override
-    public List<Disciplina> getByNome(String nome){
-        verificarNome(nome);
 
-        List<Disciplina> disciplina = disciplinaRepository.findByNomeContainingIgnoreCase(nome);
-
-        return disciplina;
-    }
-
-    @Override
-    public List<Disciplina> getByOrderNome(){
-        List<Disciplina> disciplinas = disciplinaRepository.findByOrderByNomeAsc();
-
-        return disciplinas;
-    }
 
     @Override
     @Transactional

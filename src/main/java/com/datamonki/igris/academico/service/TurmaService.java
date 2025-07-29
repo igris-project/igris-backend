@@ -16,9 +16,6 @@ public interface TurmaService {
     //Listar turma por id
     Turma getById(Integer idTurma);
 
-    //Listar turmas por nome
-    List<Turma> getByNome(String nome);
-
     //Atualizar turma
     Turma update(Integer idTurma, TurmaDto turmaDto);
 

@@ -16,12 +16,6 @@ public interface CursoService {
     //Listar curso por id
     Curso getById(Integer idCurso);
 
-    //Listar cursos por nome
-    List<Curso> getByNome(String nome);
-
-    //Listar cursos por ordem alfabética
-    List<Curso> getByOrderNome();
-
     //Atualizar curso
     Curso update(Integer idCurso, CursoDto cursoDto);
 

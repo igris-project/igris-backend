@@ -22,12 +22,10 @@ public class DiaSemanaController {
 	
 	
     @GetMapping
-	public ResponseEntity<ApiResponse<List<DiaSemana>>> getAll(){ 
+	public ResponseEntity<Object> getAll(){ 
         List<DiaSemana> listaDias = service.getAll();
 
-        ApiResponse<List<DiaSemana>> response = new ApiResponse.Builder<List<DiaSemana>>(HttpStatus.OK.value(), "Dias da semana encontradas com sucesso")
-            .data(listaDias)
-            .build();
+        ApiResponse<List<DiaSemana>> response = ApiResponse.success("Dias da semana encontradas com sucesso", listaDias);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

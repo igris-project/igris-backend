@@ -24,9 +24,7 @@ public class CursoServiceImpl implements CursoService {
     private void verificar(CursoDto cursoDto){
 		List<String> messages = new ArrayList<>();
 		
-		if (cursoDto.nome() != null && !cursoDto.nome().isBlank()) {
-			messages.add("A coluna nome está vazia");
-		}else if (cursoDto.nome().isBlank()) {
+		if (cursoDto.nome().isBlank()) {
 			messages.add("A coluna nome está vazia");
 		} else if (cursoDto.nome().length() < 3 || cursoDto.nome().length() > 255) {
 			messages.add("A coluna nome deve estar entre 3 a 255 caracteres");
@@ -42,11 +40,7 @@ public class CursoServiceImpl implements CursoService {
 		}
 	}
 
-	private void verificarNome(String nome) {
-		if (cursoRepository.findByNomeContainingIgnoreCase(nome).isEmpty()) {
-			throw new IdNotFoundException("Não foi possivel encontrar o curso com o nome de '" + nome + "', verifique e tente novamente"); 
-		}
-	}
+
 
     
     @Override
@@ -78,21 +72,7 @@ public class CursoServiceImpl implements CursoService {
         return curso;
     }
 
-    @Override
-    public List<Curso> getByNome(String nome){
-        verificarNome(nome);
 
-        List<Curso> cursos = cursoRepository.findByNomeContainingIgnoreCase(nome);
-
-        return cursos;
-    }
-
-    @Override
-    public List<Curso> getByOrderNome(){
-        List<Curso> cursos = cursoRepository.findByOrderByNomeAsc();
-
-        return cursos;
-    }
 
     @Override
     @Transactional

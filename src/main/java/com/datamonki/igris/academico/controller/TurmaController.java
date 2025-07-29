@@ -5,14 +5,20 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.datamonki.igris.academico.dto.TurmaDto;
 import com.datamonki.igris.academico.model.Turma;
 import com.datamonki.igris.academico.service.TurmaService;
 import com.datamonki.igris.common.response.ApiResponse;
-
-import org.springframework.security.access.prepost.PreAuthorize;
 
 @RestController
 @RequestMapping("/turma")
@@ -53,16 +59,7 @@ public class TurmaController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @GetMapping("/nome/{nome}")
-    public ResponseEntity<ApiResponse<List<Turma>>> getByNome(@PathVariable String nome) {
-        List<Turma> turmas = turmaService.getByNome(nome);
 
-        ApiResponse<List<Turma>> response = new ApiResponse.Builder<List<Turma>>(HttpStatus.OK.value(), "Turmas encontradas com sucesso")
-            .data(turmas)
-            .build();
-            
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-    }
     
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
