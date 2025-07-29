@@ -34,6 +34,4 @@ build/
 /bin/
 
 docker-compose.dev.yml
-docker-compose.yml
 Dockerfile.dev
-.env
