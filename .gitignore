@@ -32,3 +32,8 @@ build/
 ### VS Code ###
 .vscode/
 /bin/
+
+docker-compose.dev.yml
+docker-compose.yml
+Dockerfile.dev
+.env
