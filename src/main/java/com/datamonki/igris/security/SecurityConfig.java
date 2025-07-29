@@ -28,15 +28,17 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Adiciona suporte a CORS
-            .csrf(csrf -> csrf.disable()) // Desativa CSRF para APIs REST
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/public/**").permitAll() // Endpoints públicos
-                .requestMatchers("/admin/**").hasRole("ADMIN") // Apenas para admins
-                .requestMatchers("/user/**").hasAnyRole("USER", "ADMIN") // Para usuários ou admins
-                .anyRequest().authenticated() // Qualquer outra rota requer autenticação
-            )
-            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class); // Adiciona o filtro JWT
+                .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Adiciona suporte a CORS
+                .csrf(csrf -> csrf.disable()) // Desativa CSRF para APIs REST
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/public/**").permitAll() // Endpoints públicos
+                        .requestMatchers("/api/auth/**").permitAll() // Permitir acesso aos endpoints de autenticação
+                        .requestMatchers("/auth/**").permitAll() // Permitir acesso aos endpoints de autenticação
+                        .requestMatchers("/admin/**").hasAuthority("ACESSO_ADMIN") // Apenas para admins
+                        .requestMatchers("/user/**").hasAnyAuthority("ACESSO_ADMIN", "ACESSO_COORDENADOR", "ACESSO_PROFESSOR") // Para usuários
+                        .anyRequest().authenticated() // Qualquer outra rota requer autenticação
+                )
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class); // Adiciona o filtro JWT
         return http.build();
     }
 
@@ -73,7 +75,7 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**", config);
         return source;
     }
-    
+
     // Registrar o PermissionEvaluator customizado
     @Bean
     public PermissionEvaluator permissionEvaluator() {

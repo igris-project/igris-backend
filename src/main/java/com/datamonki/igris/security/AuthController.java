@@ -8,6 +8,7 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -19,50 +20,57 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.datamonki.igris.common.response.ApiErrorResponse;
 import com.datamonki.igris.common.response.ApiResponse;
 import com.datamonki.igris.security.dto.TrocaPerfilRequestDto;
 import com.datamonki.igris.usuario.dto.CurrentUserDto;
-import com.datamonki.igris.usuario.dto.UsuarioSecurityDto; 
+import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
 import com.datamonki.igris.usuario.model.UsuarioPerfil;
 import com.datamonki.igris.usuario.repository.UsuarioPerfilRepository;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.http.HttpStatus;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping({"/auth"})
 public class AuthController {
 
     private final JwtUtil jwtUtil;
 
     @Autowired
     private UsuarioPerfilRepository usuarioPerfilRepository;
-      
-    
+
     private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
 
-    
     public AuthController(JwtUtil jwtUtil) {
         this.jwtUtil = jwtUtil;
     }
 
     @PostMapping("/logout")
-    public void logout(HttpServletResponse response) {
+    public ResponseEntity<Object> logout(HttpServletResponse response) {
         Cookie cookie = new Cookie("token", null);
         cookie.setHttpOnly(true);
-        cookie.setSecure(false); // deixar true em produção
+        cookie.setSecure(true);
         cookie.setPath("/");
         cookie.setMaxAge(0);
 
         response.addCookie(cookie);
+        
+        ApiResponse<Void> apiResponse = ApiResponse.success("Logout realizado com sucesso");
+        return ResponseEntity.ok(apiResponse);
     }
-    
+
     @PostMapping("/trocar-perfil")
-    public ResponseEntity<ApiResponse<Void>> trocarPerfil(@CookieValue("token") String token,
-                                                    @RequestBody TrocaPerfilRequestDto request,
-                                                    HttpServletResponse response) {
+    public ResponseEntity<Object> trocarPerfil(@CookieValue(value = "token", required = false) String token,
+            @RequestBody TrocaPerfilRequestDto request,
+            HttpServletResponse response) {
         try {
+            if (token == null) {
+                ApiErrorResponse responseApi = new ApiErrorResponse.Builder(HttpStatus.UNAUTHORIZED.value(),
+                        "Usuário não autenticado").build();
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(responseApi);
+            }
+            
             String login = jwtUtil.extractUsername(token);
             String novoPerfil = request.novoPerfil();
             Integer idInstituicao = request.idInstituicao();
@@ -71,44 +79,45 @@ public class AuthController {
                     .findByUsuarioLoginAndPerfilNomeAndInstituicaoIdInstituicao(login, novoPerfil, idInstituicao);
 
             if (up.isEmpty()) {
-                ApiResponse<Void> responseApi = new ApiResponse.Builder<Void>(HttpStatus.FORBIDDEN.value(), "Perfil ou instituição inválidos").build();
+                ApiErrorResponse responseApi = new ApiErrorResponse.Builder(HttpStatus.FORBIDDEN.value(),
+                        "Perfil ou instituição inválidos").build();
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).body(responseApi);
             }
 
             UsuarioPerfil usuarioPerfil = up.get();
 
             String novoToken = jwtUtil.generateToken(
-            	login,
-                usuarioPerfil.getUsuario().getNome(),
-                usuarioPerfil.getPerfil().getNome(),
-                usuarioPerfil.getInstituicao().getNome(),
-                usuarioPerfil.getInstituicao().getIdInstituicao(),
-                usuarioPerfil.getUsuario().getIdUsuario(),
-                usuarioPerfil.getEmailUsuario()
-            );
-            
+                    login,
+                    usuarioPerfil.getUsuario().getNome(),
+                    usuarioPerfil.getPerfil().getNome(),
+                    usuarioPerfil.getInstituicao().getNome(),
+                    usuarioPerfil.getInstituicao().getIdInstituicao(),
+                    usuarioPerfil.getUsuario().getIdUsuario(),
+                    usuarioPerfil.getEmailUsuario());
+
             Cookie cookie = new Cookie("token", novoToken);
             cookie.setHttpOnly(true);
-            cookie.setSecure(true); // false em dev se necessário
+            cookie.setSecure(true);
             cookie.setPath("/");
             cookie.setMaxAge(10 * 60 * 60);
 
             response.addCookie(cookie);
 
-            ApiResponse<Void> responseApi = new ApiResponse.Builder<Void>(HttpStatus.OK.value(), "Perfil alterado com sucesso").build();
+            ApiResponse<Void> responseApi = ApiResponse.success("Perfil alterado com sucesso");
             return ResponseEntity.status(HttpStatus.OK).body(responseApi);
         } catch (Exception e) {
-            ApiResponse<Void> responseApi = new ApiResponse.Builder<Void>(HttpStatus.UNAUTHORIZED.value(), e.getMessage()).build();
+            logger.error("Error switching profile: {}", e.getMessage());
+            ApiErrorResponse responseApi = new ApiErrorResponse.Builder(HttpStatus.UNAUTHORIZED.value(), "Erro ao trocar perfil: " + e.getMessage()).build();
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(responseApi);
         }
     }
-    
 
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse<CurrentUserDto>> getCurrentUser(@CookieValue(value = "token", required = false) String token) {
+    public ResponseEntity<Object> getCurrentUser(
+            @CookieValue(value = "token", required = false) String token) { 
         if (token == null) {
-            ApiResponse<CurrentUserDto> response = new ApiResponse.Builder<CurrentUserDto>(HttpStatus.UNAUTHORIZED.value(), "Usuário não autenticado").build();
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);   
+            ApiErrorResponse response = new ApiErrorResponse.Builder(HttpStatus.UNAUTHORIZED.value(), "Usuário não autenticado").build();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
 
         try {
@@ -119,47 +128,53 @@ public class AuthController {
             Integer idInstituicao = jwtUtil.extractClaim(token, "idInstituicao", Integer.class);
             Integer id = jwtUtil.extractClaim(token, "id", Integer.class);
             String email = jwtUtil.extractClaim(token, "email", String.class);
+
+            logger.debug("Token data - login: {}, nome: {}, perfil: {}, id: {}", login, nome, perfil, id);
             
-            UsuarioSecurityDto user = new UsuarioSecurityDto(id, login, nome, "", perfil, instituicao, idInstituicao, email);
-            
+            UsuarioSecurityDto user = new UsuarioSecurityDto(id, login, nome, "", perfil, instituicao, idInstituicao,
+                    email);
+
             Authentication authentication = new UsernamePasswordAuthenticationToken(
                     user, null, user.getAuthorities());
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
             CurrentUserDto currentUserDto = new CurrentUserDto(user);
-            ApiResponse<CurrentUserDto> response = new ApiResponse.Builder<CurrentUserDto>(HttpStatus.OK.value(), "Usuário autenticado").data(currentUserDto).build();
+            ApiResponse<CurrentUserDto> response = ApiResponse.success("Usuário autenticado", currentUserDto);
             return ResponseEntity.status(HttpStatus.OK).body(response);
         } catch (Exception e) {
-            ApiResponse<CurrentUserDto> response = new ApiResponse.Builder<CurrentUserDto>(HttpStatus.UNAUTHORIZED.value(), "Token inválido ou expirado").build();
+            logger.error("Error getting current user: {}", e.getMessage());
+            ApiErrorResponse response = new ApiErrorResponse.Builder(HttpStatus.UNAUTHORIZED.value(), "Token inválido ou expirado: " + e.getMessage()).build();
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
     }
 
     @GetMapping("/perfis-disponiveis")
-    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> listarPerfis() {
-    	UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
-        List<UsuarioPerfil> perfis = usuarioPerfilRepository.findByUsuarioLogin(usuarioLogado.getLogin());
-
-        List<Map<String, Object>> dados = perfis.stream().map(up -> {
-            Map<String, Object> map = new HashMap<>();
-            map.put("perfil", up.getPerfil().getNome());
-            map.put("instituicao", up.getInstituicao().getNome());
-            map.put("idInstituicao", up.getInstituicao().getIdInstituicao());
-            map.put("email", up.getEmailUsuario());
-            return map;
-        }).toList();
-
-        ApiResponse<List<Map<String, Object>>> response = new ApiResponse.Builder<List<Map<String, Object>>>(HttpStatus.OK.value(), "Perfis encontrados").data(dados).build(); 
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+    public ResponseEntity<Object> listarPerfis(
+            @CookieValue(value = "token", required = false) String token) {
+        if (token == null) {
+            ApiErrorResponse response = new ApiErrorResponse.Builder(HttpStatus.UNAUTHORIZED.value(), "Usuário não autenticado").build();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        }
+        
+        try {
+            String login = jwtUtil.extractUsername(token);
+            List<UsuarioPerfil> perfis = usuarioPerfilRepository.findByUsuarioLogin(login);
+    
+            List<Map<String, Object>> dados = perfis.stream().map(up -> {
+                Map<String, Object> map = new HashMap<>();
+                map.put("perfil", up.getPerfil().getNome());
+                map.put("instituicao", up.getInstituicao().getNome());
+                map.put("idInstituicao", up.getInstituicao().getIdInstituicao());
+                map.put("email", up.getEmailUsuario());
+                return map;
+            }).toList();
+    
+            ApiResponse<List<Map<String, Object>>> response = ApiResponse.successForList("Perfis encontrados", dados);
+            return ResponseEntity.status(HttpStatus.OK).body(response);
+        } catch (Exception e) {
+            logger.error("Error listing available profiles: {}", e.getMessage());
+            ApiErrorResponse response = new ApiErrorResponse.Builder(HttpStatus.UNAUTHORIZED.value(), "Token inválido ou expirado: " + e.getMessage()).build();
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        }
     }
-
-
-    
-
-    
 }
-
-
-
-
-
