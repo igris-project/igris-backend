@@ -9,8 +9,8 @@ import org.springframework.stereotype.Service;
 import com.datamonki.igris.academico.dto.TurmaDto;
 import com.datamonki.igris.academico.model.Turma;
 import com.datamonki.igris.academico.repository.CursoRepository;
-import com.datamonki.igris.academico.repository.TurnoRepository;
 import com.datamonki.igris.academico.repository.TurmaRepository;
+import com.datamonki.igris.academico.repository.TurnoRepository;
 import com.datamonki.igris.academico.service.TurmaService;
 import com.datamonki.igris.common.exception.IdNotFoundException;
 import com.datamonki.igris.common.exception.ValidationException;
@@ -100,15 +100,7 @@ public class TurmaServiceImpl implements TurmaService {
         return turma;
     }   
 
-    @Override
-    public List<Turma> getByNome(String nome){
-        if (turmaRepository.findByNome(nome).isEmpty()) {
-            throw new IdNotFoundException("Não foi possivel encontrar turma com o nome '" + nome + "', verifique e tente novamente"); 
-        }
 
-        List<Turma> turmas = turmaRepository.findByNome(nome);
-        return turmas;
-    }
 
     @Override
     @Transactional

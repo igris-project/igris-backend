@@ -16,12 +16,6 @@ public interface DisciplinaService {
     //Listar disciplina por id
     Disciplina getById(Integer idDisciplina);
 
-    //Listar disciplinas por nome
-    List<Disciplina> getByNome(String nome);
-
-    //Listar disciplinas por ordem alfabética
-    List<Disciplina> getByOrderNome();
-
     //Atualizar disciplina
     Disciplina update(Integer idDisciplina, DisciplinaDto disciplinaDto);
 

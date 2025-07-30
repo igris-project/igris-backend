@@ -145,7 +145,7 @@ public class ApiResponse<T> {
      */
     public static <E> ApiResponse<List<E>> successForList(String message, List<E> dataList) {
         return new ApiResponse.Builder<List<E>>(200, message)
-                .data(dataList) // O builder já adiciona 'count' ao metadata
+                .data(dataList) // O builder já adiciona 'count' ao metadata 
                 .build();
     }
 
