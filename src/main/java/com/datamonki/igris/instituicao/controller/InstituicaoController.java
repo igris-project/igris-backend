@@ -30,12 +30,10 @@ public class InstituicaoController {
     // Endpoint para criar uma nova instituição
     @PostMapping
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<Instituicao>> create(@RequestBody InstituicaoDto instituicaoDto) {
+    public ResponseEntity<Object> create(@RequestBody InstituicaoDto instituicaoDto) {
         Instituicao instituicao = instituicaoService.create(instituicaoDto);
 
-        ApiResponse<Instituicao> response = new ApiResponse.Builder<Instituicao>(HttpStatus.CREATED.value(), "Instituição criada com sucesso")
-                .data(instituicao)
-                .build();
+        ApiResponse<Instituicao> response = ApiResponse.success("Instituição criada com sucesso", instituicao);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -43,12 +41,10 @@ public class InstituicaoController {
     // Endpoint para obter uma instituição pelo ID
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<Instituicao>> getById(@PathVariable Integer id) {
+    public ResponseEntity<Object> getById(@PathVariable Integer id) {
         Instituicao instituicao = instituicaoService.getById(id);
 
-        ApiResponse<Instituicao> response = new ApiResponse.Builder<Instituicao>(HttpStatus.OK.value(), "Instituição encontrada com sucesso")
-                .data(instituicao)
-                .build();
+        ApiResponse<Instituicao> response = ApiResponse.success("Instituição encontrada com sucesso", instituicao);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
@@ -56,12 +52,10 @@ public class InstituicaoController {
     // Endpoint para obter todas as instituições
     @GetMapping
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<List<Instituicao>>> getAll() {
+    public ResponseEntity<Object> getAll() {
         List<Instituicao> instituicaos = instituicaoService.getAll();
 
-        ApiResponse<List<Instituicao>> response = new ApiResponse.Builder<List<Instituicao>>(HttpStatus.OK.value(), "Instituições encontradas com sucesso")
-                .data(instituicaos)
-                .build();
+        ApiResponse<List<Instituicao>> response = ApiResponse.successForList("Instituições encontradas com sucesso", instituicaos);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
@@ -69,12 +63,10 @@ public class InstituicaoController {
     // Endpoint para obter instituição pelo nome
     @GetMapping("/nome/{nome}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-        public ResponseEntity<ApiResponse<List<Instituicao>>> getByNome(@PathVariable String nome) { 
+        public ResponseEntity<Object> getByNome(@PathVariable String nome) { 
         List<Instituicao> instituicoes = instituicaoService.getByNome(nome);
 
-        ApiResponse<List<Instituicao>> response = new ApiResponse.Builder<List<Instituicao>>(HttpStatus.OK.value(), "Instituições encontradas com sucesso")
-                .data(instituicoes)
-                .build();
+        ApiResponse<List<Instituicao>> response = ApiResponse.successForList("Instituições encontradas com sucesso", instituicoes);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
@@ -82,12 +74,10 @@ public class InstituicaoController {
     // Endpoint para atualizar uma instituição existente
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<Instituicao>> update(@PathVariable Integer id, @RequestBody InstituicaoDto instituicaoDto) {
+    public ResponseEntity<Object> update(@PathVariable Integer id, @RequestBody InstituicaoDto instituicaoDto) {
         Instituicao instituicao = instituicaoService.update(id, instituicaoDto);
 
-        ApiResponse<Instituicao> response = new ApiResponse.Builder<Instituicao>(HttpStatus.OK.value(), "Instituição atualizada com sucesso")
-                .data(instituicao)
-                .build();
+        ApiResponse<Instituicao> response = ApiResponse.success("Instituição atualizada com sucesso", instituicao);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
@@ -95,12 +85,10 @@ public class InstituicaoController {
     // Endpoint para deletar uma instituição pelo ID
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<Instituicao>> deleteById(@PathVariable Integer id) {
+    public ResponseEntity<Object> deleteById(@PathVariable Integer id) {
         Instituicao instituicao = instituicaoService.deleteById(id);
 
-        ApiResponse<Instituicao> response = new ApiResponse.Builder<Instituicao>(HttpStatus.OK.value(), "Instituição deletada com sucesso")
-                .data(instituicao)
-                .build();
+        ApiResponse<Instituicao> response = ApiResponse.success("Instituição deletada com sucesso", instituicao);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
@@ -108,12 +96,10 @@ public class InstituicaoController {
     // Endpoint para deletar todas as instituições
     @DeleteMapping
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")    
-    public ResponseEntity<ApiResponse<List<Instituicao>>> deleteAll() {
+    public ResponseEntity<Object> deleteAll() {
         List<Instituicao> instituicaos = instituicaoService.deleteAll();
 
-        ApiResponse<List<Instituicao>> response = new ApiResponse.Builder<List<Instituicao>>(HttpStatus.OK.value(), "Instituições deletadas com sucesso")
-                .data(instituicaos)
-                .build();
+        ApiResponse<List<Instituicao>> response = ApiResponse.successForList("Instituições deletadas com sucesso", instituicaos);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

@@ -21,7 +21,10 @@ public interface UsuarioPerfilRepository extends JpaRepository<UsuarioPerfil, In
     List<UsuarioPerfil> findByUsuarioLogin(String login);
 
     // Buscar perfil único por login do usuário, nome do perfil e ID da instituição
-    Optional<UsuarioPerfil> findByUsuarioLoginAndPerfilNomeAndInstituicaoIdInstituicao(String login, String perfilNome, Integer idInstituicao);
+    Optional<UsuarioPerfil> findByUsuarioLoginAndPerfilNomeAndInstituicaoIdInstituicao(String login, String perfilNome, Integer idInstituicao); 
 
     Boolean existsByEmailUsuario(String emailUsuario);
+
+    @Query("SELECT u.email FROM Usuario u WHERE u.idUsuario = :idUsuario")
+    String findEmailUsuarioByIdUsuario(Integer idUsuario);
 }

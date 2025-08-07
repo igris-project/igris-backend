@@ -26,97 +26,79 @@ public class TurmaController {
 
     @Autowired
     private TurmaService turmaService;
-    
+
     @PostMapping
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<Turma>> create(@RequestBody TurmaDto turmaDto) {
+    public ResponseEntity<Object> create(@RequestBody TurmaDto turmaDto) {
         Turma turma = turmaService.create(turmaDto);
-        ApiResponse<Turma> response = new ApiResponse.Builder<Turma>(HttpStatus.CREATED.value(), "Turma criada com sucesso")
-            .data(turma)
-            .build();
-            
+        ApiResponse<Turma> response = ApiResponse.success("Turma criada com sucesso", turma);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
-    
+
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<Turma>> getById(@PathVariable Integer id) {
-        Turma turma = turmaService.getById(id); 
-        ApiResponse<Turma> response = new ApiResponse.Builder<Turma>(HttpStatus.OK.value(), "Turma encontrada com sucesso")
-            .data(turma)
-            .build();
-            
+    public ResponseEntity<Object> getById(@PathVariable Integer id) {
+        Turma turma = turmaService.getById(id);
+        ApiResponse<Turma> response = ApiResponse.success("Turma encontrada com sucesso", turma);
+
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
-    
+
     @GetMapping
-    public ResponseEntity<ApiResponse<List<Turma>>> getAll() {
+    public ResponseEntity<Object> getAll() {
         List<Turma> turmas = turmaService.getAll();
 
-        ApiResponse<List<Turma>> response = new ApiResponse.Builder<List<Turma>>(HttpStatus.OK.value(), "Turmas encontradas com sucesso")
-            .data(turmas)
-            .build();
-            
+        ApiResponse<List<Turma>> response = ApiResponse.successForList("Turmas encontradas com sucesso", turmas);
+
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-
-    
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
-    public ResponseEntity<ApiResponse<Turma>> delete(@PathVariable Integer id) {
+    public ResponseEntity<Object> delete(@PathVariable Integer id) {
         Turma turma = turmaService.deleteById(id);
 
-        ApiResponse<Turma> response = new ApiResponse.Builder<Turma>(HttpStatus.OK.value(), "Turma deletada com sucesso")
-            .data(turma)
-            .build();
-            
+        ApiResponse<Turma> response = ApiResponse.success("Turma deletada com sucesso", turma);
+
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
-    
+
     @DeleteMapping
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
-    public ResponseEntity<ApiResponse<List<Turma>>> delete() {
+    public ResponseEntity<Object> delete() {
         List<Turma> turmas = turmaService.deleteAll();
 
-        ApiResponse<List<Turma>> response = new ApiResponse.Builder<List<Turma>>(HttpStatus.OK.value(), "Turmas deletadas com sucesso")
-            .data(turmas)
-            .build();
-            
+        ApiResponse<List<Turma>> response = ApiResponse.successForList("Turmas deletadas com sucesso", turmas);
+
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
-    
+
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<Turma>> update(@PathVariable Integer id, @RequestBody TurmaDto turmaDto) {
+    public ResponseEntity<Object> update(@PathVariable Integer id, @RequestBody TurmaDto turmaDto) {
         Turma turma = turmaService.update(id, turmaDto);
 
-        ApiResponse<Turma> response = new ApiResponse.Builder<Turma>(HttpStatus.OK.value(), "Turma atualizada com sucesso")
-            .data(turma)
-            .build();
-            
+        ApiResponse<Turma> response = ApiResponse.success("Turma atualizada com sucesso", turma);
+
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
-    
+
     @GetMapping("/curso/{id}")
-    public ResponseEntity<ApiResponse<List<Turma>>> getByIdCurso(@PathVariable Integer id) {
+    public ResponseEntity<Object> getByIdCurso(@PathVariable Integer id) {
         List<Turma> turmas = turmaService.getByIdCurso(id);
 
-        ApiResponse<List<Turma>> response = new ApiResponse.Builder<List<Turma>>(HttpStatus.OK.value(), "Turmas encontradas com sucesso")
-            .data(turmas)
-            .build();
-            
+        ApiResponse<List<Turma>> response = ApiResponse.successForList("Turmas encontradas com sucesso", turmas);
+
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
-    
+
     @DeleteMapping("/curso/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<List<Turma>>> deleteByIdCurso(@PathVariable Integer id) {
+    public ResponseEntity<Object> deleteByIdCurso(@PathVariable Integer id) {
         List<Turma> turmas = turmaService.deleteByIdCurso(id);
 
-        ApiResponse<List<Turma>> response = new ApiResponse.Builder<List<Turma>>(HttpStatus.OK.value(), "Turmas deletadas com sucesso")
-            .data(turmas)
-            .build();
-            
+        ApiResponse<List<Turma>> response = ApiResponse.successForList("Turmas deletadas com sucesso", turmas);
+
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

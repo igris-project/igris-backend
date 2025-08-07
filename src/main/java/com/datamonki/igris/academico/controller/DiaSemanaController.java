@@ -17,18 +17,17 @@ import com.datamonki.igris.common.response.ApiResponse;
 @RequestMapping("/dia-semana")
 public class DiaSemanaController {
 
-	@Autowired
-	private DiaSemanaService service;
-	
-	
-    @GetMapping
-	public ResponseEntity<Object> getAll(){ 
-        List<DiaSemana> listaDias = service.getAll();
+    @Autowired
+    private DiaSemanaService service;
 
-        ApiResponse<List<DiaSemana>> response = ApiResponse.success("Dias da semana encontradas com sucesso", listaDias);
-            
+    @GetMapping
+    public ResponseEntity<Object> getAll() {
+        List<DiaSemana> dias = service.getAll();
+
+        ApiResponse<List<DiaSemana>> response = ApiResponse.successForList("Dias da semana encontrados com sucesso",
+                dias);
+
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
-	
-	
+
 }

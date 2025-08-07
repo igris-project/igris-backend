@@ -22,12 +22,10 @@ public class TurnoController {
 	
 	
     @GetMapping
-	public ResponseEntity<ApiResponse<List<Turno>>> getAll(){ 
-        List<Turno> listaDias = turnoService.getAll();
+	public ResponseEntity<Object> getAll(){ 
+        List<Turno> turnos = turnoService.getAll();
 
-        ApiResponse<List<Turno>> response = new ApiResponse.Builder<List<Turno>>(HttpStatus.OK.value(), "turnos encontradas com sucesso")
-            .data(listaDias)
-            .build();
+        ApiResponse<List<Turno>> response = ApiResponse.successForList("Turnos encontrados com sucesso", turnos);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

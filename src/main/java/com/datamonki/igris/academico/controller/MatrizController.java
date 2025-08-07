@@ -23,120 +23,100 @@ public class MatrizController {
     
     @PostMapping
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
-    public ResponseEntity<ApiResponse<Matriz>> create(@RequestBody MatrizDto matrizDto) {
+    public ResponseEntity<Object> create(@RequestBody MatrizDto matrizDto) {
         Matriz matriz = matrizService.create(matrizDto);
 
-        ApiResponse<Matriz> response = new ApiResponse.Builder<Matriz>(HttpStatus.CREATED.value(), "Matriz criada com sucesso")
-            .data(matriz)
-            .build();
+        ApiResponse<Matriz> response = ApiResponse.success("Matriz criada com sucesso", matriz);
             
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
     
     @GetMapping("/{id}")
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
-    public ResponseEntity<ApiResponse<Matriz>> getById(@PathVariable Integer id) {
+    public ResponseEntity<Object> getById(@PathVariable Integer id) {
         Matriz matriz = matrizService.getById(id);
 
-        ApiResponse<Matriz> response = new ApiResponse.Builder<Matriz>(HttpStatus.OK.value(), "Matriz encontrada com sucesso")
-            .data(matriz)
-            .build();
+        ApiResponse<Matriz> response = ApiResponse.success("Matriz encontrada com sucesso", matriz);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @GetMapping("/turma/{id}")
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
-    public ResponseEntity<ApiResponse<List<Matriz>>> getByIdTurma(@PathVariable Integer id) {
+    public ResponseEntity<Object> getByIdTurma(@PathVariable Integer id) {
         List<Matriz> matrizes = matrizService.getByIdTurma(id);
 
-        ApiResponse<List<Matriz>> response = new ApiResponse.Builder<List<Matriz>>(HttpStatus.OK.value(), "Matrizes encontradas com sucesso")
-            .data(matrizes)
-            .build();
+        ApiResponse<List<Matriz>> response = ApiResponse.successForList("Matrizes encontradas com sucesso", matrizes);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @GetMapping("/disciplina/{id}")
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
-    public ResponseEntity<ApiResponse<List<Matriz>>> getByIdDisciplina(@PathVariable Integer id) {
+    public ResponseEntity<Object> getByIdDisciplina(@PathVariable Integer id) {
         List<Matriz> matrizes = matrizService.getByIdDisciplina(id);
 
-        ApiResponse<List<Matriz>> response = new ApiResponse.Builder<List<Matriz>>(HttpStatus.OK.value(), "Matrizes encontradas com sucesso")
-            .data(matrizes)
-            .build();
+        ApiResponse<List<Matriz>> response = ApiResponse.successForList("Matrizes encontradas com sucesso", matrizes);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @GetMapping
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
-    public ResponseEntity<ApiResponse<List<Matriz>>> getAll() {
+    public ResponseEntity<Object> getAll() {
         List<Matriz> matrizes = matrizService.getAll();
 
-        ApiResponse<List<Matriz>> response = new ApiResponse.Builder<List<Matriz>>(HttpStatus.OK.value(), "Matrizes encontradas com sucesso")
-            .data(matrizes)
-            .build();
+        ApiResponse<List<Matriz>> response = ApiResponse.successForList("Matrizes encontradas com sucesso", matrizes);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
     
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
-    public ResponseEntity<ApiResponse<Matriz>> delete(@PathVariable Integer id) {
+    public ResponseEntity<Object> delete(@PathVariable Integer id) {
         Matriz matriz = matrizService.deleteById(id);
 
-        ApiResponse<Matriz> response = new ApiResponse.Builder<Matriz>(HttpStatus.OK.value(), "Matriz deletada com sucesso")
-            .data(matriz)
-            .build();
+        ApiResponse<Matriz> response = ApiResponse.success("Matriz deletada com sucesso", matriz);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
     
     @DeleteMapping
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
-    public ResponseEntity<ApiResponse<List<Matriz>>> delete() {
+    public ResponseEntity<Object> delete() {
         List<Matriz> matrizes = matrizService.deleteAll();
 
-        ApiResponse<List<Matriz>> response = new ApiResponse.Builder<List<Matriz>>(HttpStatus.OK.value(), "Matrizes deletadas com sucesso")
-            .data(matrizes)
-            .build();
+        ApiResponse<List<Matriz>> response = ApiResponse.successForList("Matrizes deletadas com sucesso", matrizes);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @DeleteMapping("/turma/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
-    public ResponseEntity<ApiResponse<List<Matriz>>> deleteByIdTurma(@PathVariable Integer id) {
+    public ResponseEntity<Object> deleteByIdTurma(@PathVariable Integer id) {
         List<Matriz> matrizes = matrizService.deleteByIdTurma(id);
 
-        ApiResponse<List<Matriz>> response = new ApiResponse.Builder<List<Matriz>>(HttpStatus.OK.value(), "Matrizes deletadas com sucesso")
-            .data(matrizes)
-            .build();
+        ApiResponse<List<Matriz>> response = ApiResponse.successForList("Matrizes deletadas com sucesso", matrizes);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @DeleteMapping("/disciplina/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
-    public ResponseEntity<ApiResponse<List<Matriz>>> deleteByIdDisciplina(@PathVariable Integer id) {
+    public ResponseEntity<Object> deleteByIdDisciplina(@PathVariable Integer id) {
         List<Matriz> matrizes = matrizService.deleteByIdDisciplina(id);
 
-        ApiResponse<List<Matriz>> response = new ApiResponse.Builder<List<Matriz>>(HttpStatus.OK.value(), "Matrizes deletadas com sucesso")
-            .data(matrizes)
-            .build();
+        ApiResponse<List<Matriz>> response = ApiResponse.successForList("Matrizes deletadas com sucesso", matrizes);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
     
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
-    public ResponseEntity<ApiResponse<Matriz>> update(@PathVariable Integer id, @RequestBody MatrizDto matrizDto) {
+    public ResponseEntity<Object> update(@PathVariable Integer id, @RequestBody MatrizDto matrizDto) {
         Matriz matriz = matrizService.update(id, matrizDto);
 
-        ApiResponse<Matriz> response = new ApiResponse.Builder<Matriz>(HttpStatus.OK.value(), "Matriz atualizada com sucesso")
-            .data(matriz)
-            .build();
+        ApiResponse<Matriz> response = ApiResponse.success("Matriz atualizada com sucesso", matriz);
             
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

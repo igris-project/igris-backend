@@ -5,7 +5,10 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.datamonki.igris.common.response.ApiResponse;
 import com.datamonki.igris.instituicao.model.ConfigFaculdade;
@@ -21,13 +24,11 @@ public class ConfigFaculdadeController {
 
     // Buscar configuração por ID
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<ConfigFaculdade>> getById(@PathVariable Integer id) {
+    public ResponseEntity<Object> getById(@PathVariable Integer id) {
 
         ConfigFaculdade configFaculdade = configFaculdadeService.getById(id);
 
-        ApiResponse<ConfigFaculdade> response = new ApiResponse.Builder<ConfigFaculdade>(HttpStatus.OK.value(), "Configuração encontrada com sucesso")
-                .data(configFaculdade)
-                .build();
+        ApiResponse<ConfigFaculdade> response = ApiResponse.success("Configuração encontrada com sucesso", configFaculdade);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
 
@@ -35,12 +36,10 @@ public class ConfigFaculdadeController {
 
     // Listar todas as configurações
     @GetMapping
-    public ResponseEntity<ApiResponse<List<ConfigFaculdade>>> getAll() {
+    public ResponseEntity<Object> getAll() {
         List<ConfigFaculdade> configFaculdades = configFaculdadeService.getAll();
 
-        ApiResponse<List<ConfigFaculdade>> response = new ApiResponse.Builder<List<ConfigFaculdade>>(HttpStatus.OK.value(), "Configurações encontradas com sucesso")
-                .data(configFaculdades)
-                .build();
+        ApiResponse<List<ConfigFaculdade>> response = ApiResponse.successForList("Configurações encontradas com sucesso", configFaculdades);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

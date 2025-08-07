@@ -9,9 +9,9 @@ import org.springframework.stereotype.Service;
 import com.datamonki.igris.academico.dto.DisponibilidadeDto;
 import com.datamonki.igris.academico.dto.DisponibilidadeLimitadaDto;
 import com.datamonki.igris.academico.model.Disponibilidade;
+import com.datamonki.igris.academico.repository.DiaSemanaRepository;
 import com.datamonki.igris.academico.repository.DisponibilidadeRepository;
 import com.datamonki.igris.academico.repository.TurnoRepository;
-import com.datamonki.igris.academico.repository.DiaSemanaRepository;
 import com.datamonki.igris.academico.service.DisponibilidadeService;
 import com.datamonki.igris.common.exception.IdNotFoundException;
 import com.datamonki.igris.common.exception.ValidationException;
@@ -52,8 +52,8 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
 	    List<String> messages = new ArrayList<>();
 
 	    // Verificar se o professor existe
-	    if (!usuarioRepository.existsById(disponibilidadeDto.usuarioId())) {
-	        messages.add("Não há professor registrado com o id: " + disponibilidadeDto.usuarioId() + ". Verifique e tente novamente.");
+	    if (!usuarioRepository.existsById(disponibilidadeDto.idUsuario())) {
+	        messages.add("Não há professor registrado com o id: " + disponibilidadeDto.idUsuario() + ". Verifique e tente novamente.");
 	    }
 
 	    // Verificar se o turno existe
@@ -67,7 +67,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
 	    }
 
 	    // Verificar se a disponibilidade já está registrada
-	    if (disponibilidadeRepository.verifyRepeticao(disponibilidadeDto.usuarioId(), 
+	    if (disponibilidadeRepository.verifyRepeticao(disponibilidadeDto.idUsuario(), 
 	            disponibilidadeDto.idDiaSemana(), disponibilidadeDto.idTurno(), 
 	            disponibilidadeDto.semestre(), disponibilidadeDto.ano(), 
 	            idInstituicao)) {
@@ -179,7 +179,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
 		
 		
 		Disponibilidade disponibilidade = new Disponibilidade();
-		disponibilidade.setUsuarioProfessor(usuarioRepository.findById(disponibilidadeDto.usuarioId()).get()); 
+		disponibilidade.setUsuarioProfessor(usuarioRepository.findById(disponibilidadeDto.idUsuario()).get()); 
 		disponibilidade.setDiaSemana(diaSemanaRepository.findById(disponibilidadeDto.idDiaSemana()).get());
 		disponibilidade.setTurno(turnoRepository.findById(disponibilidadeDto.idTurno()).get());
 		disponibilidade.setSemestre(disponibilidadeDto.semestre());
@@ -205,7 +205,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
 			verificar(dto, idInstituicao);
 			
 			Disponibilidade disponibilidade = new Disponibilidade();
-			disponibilidade.setUsuarioProfessor(usuarioRepository.findById(dto.usuarioId()).get());
+			disponibilidade.setUsuarioProfessor(usuarioRepository.findById(dto.idUsuario()).get());
 			disponibilidade.setDiaSemana(diaSemanaRepository.findById(dto.idDiaSemana()).get());
 			disponibilidade.setTurno(turnoRepository.findById(dto.idTurno()).get());
 			disponibilidade.setSemestre(dto.semestre());
