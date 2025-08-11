@@ -1,5 +1,7 @@
 package com.datamonki.igris.common.feedback;
 
-public record FeedbackDto() { 
+import java.util.List;
+
+public record FeedbackDto(String mensagem, List<String> tipo) { 
 
 }

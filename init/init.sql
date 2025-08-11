@@ -71,6 +71,12 @@ CREATE TABLE perfil (
     descricao TEXT
 );
 
+CREATE TABLE categorias_feedback (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    nome VARCHAR(100) NOT NULL UNIQUE,
+    descricao TEXT
+);
+
 CREATE TABLE disciplina_curso (
     id_disciplina_curso SERIAL PRIMARY KEY,
     id_curso INTEGER,
@@ -188,12 +194,18 @@ CREATE TABLE link (
 CREATE TABLE feedback (
     id_feedback SERIAL PRIMARY KEY,
     descricao VARCHAR(255),
-    tipo VARCHAR(255),
     data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     id_usuario BIGINT NOT NULL,
-    id_instituicao INTEGER NOT NULL,
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
-    FOREIGN KEY (id_instituicao) REFERENCES instituicao(id_instituicao) ON DELETE CASCADE
+);
+
+CREATE TABLE feedback_categoria (
+    id_feedback INTEGER NOT NULL,
+    id_categoria INTEGER NOT NULL,
+    PRIMARY KEY (id_feedback, id_categoria),
+    CONSTRAINT uq_feedback_categoria UNIQUE (id_feedback, id_categoria),
+    FOREIGN KEY (id_feedback) REFERENCES feedback(id_feedback) ON DELETE CASCADE,
+    FOREIGN KEY (id_categoria) REFERENCES categorias_feedback(id) ON DELETE CASCADE
 );
 
 -- ========= INSERÇÃO DE DADOS BÁSICOS E DE CONFIGURAÇÃO =========

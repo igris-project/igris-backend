@@ -17,9 +17,13 @@ public class FeedbackController {
     private FeedbackService feedbackService;
 
     @PostMapping
-    public ResponseEntity<Object> createFeedback(@RequestBody Feedback feedback) {
+    public ResponseEntity<ApiResponse<Feedback>> createFeedback(@RequestBody Feedback feedback) {
 
-        return ApiResponse.success("Feedback criado com sucesso", feedbackService.createFeedback(feedback)); 
+        return ApiResponse.success("Feedback criado com sucesso", feedbackService.createFeedback(feedback));
     }
+
+
+        
+
 
 }

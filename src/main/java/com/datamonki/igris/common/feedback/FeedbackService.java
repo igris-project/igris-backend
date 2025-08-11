@@ -9,10 +9,12 @@ public interface FeedbackService {
 
     List<Feedback> getAll();
 
-    Feedback createFeedback(Feedback feedback);
+    Feedback getFeedbackById(Integer idFeedback);
 
-    Feedback updateFeedback(Feedback feedback);
+    Feedback create(FeedbackDto feedback);
 
-    Feedback deleteFeedback(Integer idFeedback);
+    Feedback update(Integer idFeedback, FeedbackDto feedback);
+
+    Feedback delete(Integer idFeedback);
 
 }
