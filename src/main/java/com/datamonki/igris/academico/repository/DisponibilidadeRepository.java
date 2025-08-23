@@ -79,14 +79,25 @@ public interface DisponibilidadeRepository extends JpaRepository<Disponibilidade
             "AND d.ano = :ano " +
             "AND d.semestre = :semestre " +
             "AND d.id_instituicao = :idInstituicao", nativeQuery = true)
-    List<Disponibilidade> findDisponibilidadeByProfessorIdAnoSemestreInstituicao(
+    List<Disponibilidade> findDisponibilidadeByUsuarioIdAnoSemestreInstituicao(
             @Param("idUsuario") Integer idUsuario,
             @Param("ano") Integer ano,
             @Param("semestre") Integer semestre,
             @Param("idInstituicao") Integer idInstituicao);
 
 
-    @Query(value = "SELECT d.id_usuario, d.id_dia_semana, d.id_turno, d.semestre, d.ano " +
+//     @Query(value = "SELECT d.id_usuario, d.id_dia_semana, d.id_turno, d.semestre, d.ano " +
+//             "FROM disponibilidade d " +
+//             "WHERE d.ano = :ano " +
+//             "AND d.semestre = :semestre " +
+//             "AND d.id_instituicao = :idInstituicao", nativeQuery = true)
+//     List<Disponibilidade> findDisponibilidadeByAnoSemestreInstituicao(
+//             @Param("ano") Integer ano,
+//             @Param("semestre") Integer semestre,
+//             @Param("idInstituicao") Integer idInstituicao);
+
+
+    @Query(value = "SELECT d.id_disponibilidade, d.id_usuario, d.id_dia_semana, d.id_turno, d.semestre, d.ano, d.id_instituicao " +
             "FROM disponibilidade d " +
             "WHERE d.ano = :ano " +
             "AND d.semestre = :semestre " +

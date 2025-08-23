@@ -37,7 +37,7 @@ CREATE TABLE config_sistema (
 
 CREATE TABLE tipo_link (
     id_tipo_link SERIAL PRIMARY KEY,
-    nome VARCHAR(255) NOT NULL
+    descricao VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE instituicao (
@@ -72,7 +72,7 @@ CREATE TABLE perfil (
 );
 
 CREATE TABLE categorias_feedback (
-    id INT PRIMARY KEY AUTO_INCREMENT,
+    id SERIAL PRIMARY KEY,
     nome VARCHAR(100) NOT NULL UNIQUE,
     descricao TEXT
 );
@@ -184,7 +184,7 @@ CREATE TABLE link (
     id_link SERIAL PRIMARY KEY,
     descricao VARCHAR(255) NOT NULL,
     url TEXT NOT NULL,
-    criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     id_usuario BIGINT NOT NULL,
     id_tipo_link BIGINT NOT NULL,
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
@@ -196,7 +196,7 @@ CREATE TABLE feedback (
     descricao VARCHAR(255),
     data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     id_usuario BIGINT NOT NULL,
-    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
 );
 
 CREATE TABLE feedback_categoria (
@@ -351,6 +351,14 @@ INSERT INTO disponibilidade (semestre, ano, id_dia_semana, id_usuario, id_turno,
 (1, 2025, 6, 15, 3, 2), (1, 2025, 2, 16, 1, 2), (1, 2025, 4, 16, 1, 2), (1, 2025, 6, 16, 1, 2),
 (1, 2025, 3, 17, 3, 2), (1, 2025, 5, 17, 3, 2), (1, 2025, 2, 18, 3, 2), (1, 2025, 4, 18, 3, 2),
 (1, 2025, 6, 18, 3, 2);
+
+-- Inserção de categorias de feedback padrão
+INSERT INTO categorias_feedback (nome, descricao) VALUES
+('Bug', 'Relato de erro ou problema no sistema'),
+('Melhoria', 'Sugestão de melhoria ou nova funcionalidade'),
+('Elogio', 'Feedback positivo sobre o sistema'),
+('Crítica', 'Crítica construtiva sobre funcionalidades'),
+('Suporte', 'Solicitação de ajuda ou suporte técnico');
 
 -- ========= ATUALIZAÇÃO DAS SEQUENCES =========
 -- Garante que os próximos IDs gerados automaticamente não entrem em conflito com os dados inseridos manualmente.

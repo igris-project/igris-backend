@@ -1,15 +1,11 @@
 package com.datamonki.igris.common.feedback;
 
 import java.sql.Timestamp;
+import java.util.List;
 
 import com.datamonki.igris.usuario.model.Usuario;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -25,19 +21,26 @@ public class Feedback {
     @Column(name = "id_feedback")
     private Integer idFeedback;
     
-    @Column(name = "id_instituicao")
-    private Integer idInstituicao;
-    
-    @Column(name = "mensagem")
-    private String mensagem;
-    
-    @Column(name = "tipo")
-    private String tipo;
+    @Column(name = "descricao")
+    private String descricao;
     
     @Column(name = "data_criacao")
-    private Timestamp dataCriacao; 
-
-    @Column(name = "id_usuario")
+    private Timestamp dataCriacao;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_usuario", nullable = false)
     private Usuario usuario;
-
+    
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "feedback_categoria",
+        joinColumns = @JoinColumn(name = "id_feedback"),
+        inverseJoinColumns = @JoinColumn(name = "id_categoria")
+    )
+    private List<CategoriaFeedback> categorias;
+    
+    @PrePersist
+    protected void onCreate() {
+        dataCriacao = new Timestamp(System.currentTimeMillis());
+    }
 }

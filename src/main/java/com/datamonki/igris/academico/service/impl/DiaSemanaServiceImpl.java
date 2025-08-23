@@ -10,15 +10,15 @@ import com.datamonki.igris.academico.repository.DiaSemanaRepository;
 import com.datamonki.igris.academico.service.DiaSemanaService;
 
 @Service
-public class DiaSemanaServiceImpl implements DiaSemanaService{
-	
+public class DiaSemanaServiceImpl implements DiaSemanaService {
+
 	@Autowired
 	private DiaSemanaRepository repository;
-	
-	
-	public List<DiaSemana> getAll(){
+
+	@Override
+	public List<DiaSemana> getAll() {
 		List<DiaSemana> lista = repository.findAll();
 		return lista;
 	}
-	
+
 }

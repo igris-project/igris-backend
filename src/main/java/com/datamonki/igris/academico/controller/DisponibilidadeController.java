@@ -119,7 +119,7 @@ public class DisponibilidadeController {
 	// Get de todas as disponbilidades cadastradas
 	@GetMapping
 	public ResponseEntity<Object> getAll() {
-		List<Disponibilidade> disponibilidades = disponibilidadeService.getAll();
+		List<Disponibilidade> disponibilidades = disponibilidadeService.getAllByAnoSemestreInstituicao(1, 2025, 2);
 
 		ApiResponse<List<Disponibilidade>> response = ApiResponse
 				.successForList("Disponibilidades encontradas com sucesso", disponibilidades);

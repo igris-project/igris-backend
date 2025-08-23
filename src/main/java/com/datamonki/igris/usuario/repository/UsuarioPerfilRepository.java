@@ -25,6 +25,4 @@ public interface UsuarioPerfilRepository extends JpaRepository<UsuarioPerfil, In
 
     Boolean existsByEmailUsuario(String emailUsuario);
 
-    @Query("SELECT u.email FROM Usuario u WHERE u.idUsuario = :idUsuario")
-    String findEmailUsuarioByIdUsuario(Integer idUsuario);
 }
