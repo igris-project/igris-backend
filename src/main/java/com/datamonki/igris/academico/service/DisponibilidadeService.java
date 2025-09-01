@@ -26,6 +26,9 @@ public interface DisponibilidadeService {
 	//Listar todas as disponibilidades por ano, semestre e instituição
 	List<Disponibilidade> getAllByAnoSemestreInstituicao(Integer semestre, Integer ano, Integer idInstituicao);
 	
+	//Listar as disponibilidades por ano, semestre, instituicao e  coordenacao
+	List<Disponibilidade> getAllByAnoSemestreInstituicaoCoordenacao(Integer semestre, Integer ano, Integer idInstituicao, Integer idCoordenacao);
+	
 	//Listar todas as disponibilidades
 	List<Disponibilidade> getAll(); 
 	

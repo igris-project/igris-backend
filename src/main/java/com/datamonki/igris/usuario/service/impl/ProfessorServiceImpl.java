@@ -26,4 +26,17 @@ public class ProfessorServiceImpl implements ProfessorService {
 		return usuarios;
 	}
 	
+	
+	@Override
+	public List<UsuarioOverViewDto> getAllUsuariosProfessorByVinculo(Integer idInstituicao, Integer idCoordenacao){
+		List <UsuarioOverViewDto> usuarios = usuarioRepository.findByPerfilInstituicaoAndCoordenacaoId(PerfilEnum.ACESSO_PROFESSOR.getNome(), idInstituicao, idCoordenacao).stream()
+				.map(usuario->new UsuarioOverViewDto(usuario)).
+				collect(Collectors.toList());
+		
+		return usuarios;
+	};
+	
+	
+	
+	
 }

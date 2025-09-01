@@ -232,6 +232,16 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
 		return disponibilidades;
 	}
 	
+	
+	@Override
+	public List<Disponibilidade> getAllByAnoSemestreInstituicaoCoordenacao(Integer semestre, Integer ano, Integer idInstituicao,Integer idCoordenacao){
+		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findDisponibilidadeByAnoSemestreInstituicao(
+				ano, semestre, idInstituicao);
+		return disponibilidades;
+	}
+	
+	
+	
 	@Override
 	public List<Disponibilidade> getAll(){
 		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findAll();

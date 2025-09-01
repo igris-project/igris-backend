@@ -8,5 +8,7 @@ public interface ProfessorService {
 	
 	//Listar todos os professores
 	List<UsuarioOverViewDto> getAllUsuariosProfessor(Integer idInstituicao);
+	
+	List<UsuarioOverViewDto> getAllUsuariosProfessorByVinculo(Integer idInstituicao, Integer idCoordenacao);
 
 }
