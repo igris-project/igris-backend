@@ -20,8 +20,8 @@ import lombok.Setter;
 public class Grade {
     private Turma turma;
     private Matriz matriz;
-    private Disponibilidade disponibilidade; 
-    private Usuario usuario; // Mudança: antes era Professor, agora é Usuario
+    private Disponibilidade disponibilidade;
+    private Usuario usuario;
     private Disciplina disciplina;
     private Map<String, Integer> diasSemana;
     private int versao;
