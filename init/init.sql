@@ -12,6 +12,34 @@ CREATE TABLE dia_semana (
     ativo BOOLEAN
 );
 
+CREATE TABLE curso (
+    id_curso SERIAL PRIMARY KEY,
+    nome VARCHAR(255)
+);
+
+CREATE TABLE disciplina (
+    id_disciplina SERIAL PRIMARY KEY,
+    nome VARCHAR(255)
+);
+
+CREATE TABLE erros (
+    id_erros SERIAL PRIMARY KEY,
+    versao INTEGER NOT NULL,
+    erros VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE config_sistema (
+    id_config_sistema SERIAL PRIMARY KEY,
+    campo VARCHAR(255) NOT NULL,
+    descricao VARCHAR(255) NOT NULL,
+    valor VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE tipo_link (
+    id_tipo_link SERIAL PRIMARY KEY,
+    descricao VARCHAR(255) NOT NULL
+);
+
 CREATE TABLE instituicao (
     id_instituicao SERIAL PRIMARY KEY,
     nome VARCHAR(260) NOT NULL,
@@ -24,14 +52,10 @@ CREATE TABLE config_faculdade (
     descricao VARCHAR(255) NOT NULL
 );
 
-CREATE TABLE instituicao_config (
-    id_instituicao_config SERIAL PRIMARY KEY,
-    id_config_faculdade INTEGER NOT NULL,
-    id_instituicao INTEGER NOT NULL,
-    valor VARCHAR(200) NOT NULL,
-    CONSTRAINT uq_instituicao_config UNIQUE (id_config_faculdade, id_instituicao),
-    FOREIGN KEY (id_instituicao) REFERENCES instituicao(id_instituicao) ON DELETE CASCADE,
-    FOREIGN KEY (id_config_faculdade) REFERENCES config_faculdade(id_config_faculdade) ON DELETE CASCADE
+CREATE TABLE coordenacao (
+    id_coordenacao SERIAL PRIMARY KEY,
+    nome VARCHAR(200) NOT NULL,
+    ativo BOOLEAN DEFAULT TRUE
 );
 
 CREATE TABLE usuario (
@@ -47,46 +71,10 @@ CREATE TABLE perfil (
     descricao TEXT
 );
 
-CREATE TABLE usuario_perfil (
-    id_usuario_perfil SERIAL PRIMARY KEY,
-    id_usuario BIGINT NOT NULL,
-    id_perfil BIGINT NOT NULL,
-    id_instituicao INTEGER NOT NULL,
-    email_usuario VARCHAR(255) NOT NULL,
-    ativo BOOLEAN DEFAULT TRUE,
-    CONSTRAINT uq_usuario_perfil UNIQUE (id_usuario, id_perfil, id_instituicao),
-    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
-    FOREIGN KEY (id_perfil) REFERENCES perfil(id_perfil) ON DELETE CASCADE,
-    FOREIGN KEY (id_instituicao) REFERENCES instituicao(id_instituicao) ON DELETE CASCADE
-);
-
-CREATE TABLE coordenacao (
-    id_coordenacao SERIAL PRIMARY KEY,
-    nome VARCHAR(200) NOT NULL,
-    ativo BOOLEAN DEFAULT TRUE
-);
-
-CREATE TABLE curso (
-    id_curso SERIAL PRIMARY KEY,
-    nome VARCHAR(255)
-);
-
-CREATE TABLE coordenador_curso_instituicao (
-    id_coordenador_curso_instituicao SERIAL PRIMARY KEY,
-    id_usuario BIGINT NOT NULL,
-    id_coordenacao INTEGER NOT NULL,
-    id_instituicao INTEGER NOT NULL,
-    id_curso INTEGER NOT NULL,
-    CONSTRAINT uq_coordenador_curso_instituicao UNIQUE (id_usuario, id_coordenacao, id_instituicao, id_curso),
-    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
-    FOREIGN KEY (id_coordenacao) REFERENCES coordenacao(id_coordenacao) ON DELETE CASCADE,
-    FOREIGN KEY (id_instituicao) REFERENCES instituicao(id_instituicao) ON DELETE CASCADE,
-    FOREIGN KEY (id_curso) REFERENCES curso(id_curso) ON DELETE CASCADE
-);
-
-CREATE TABLE disciplina (
-    id_disciplina SERIAL PRIMARY KEY,
-    nome VARCHAR(255)
+CREATE TABLE categorias_feedback (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL UNIQUE,
+    descricao TEXT
 );
 
 CREATE TABLE disciplina_curso (
@@ -95,14 +83,6 @@ CREATE TABLE disciplina_curso (
     id_disciplina INTEGER,
     CONSTRAINT uq_disciplina_curso UNIQUE (id_curso, id_disciplina),
     FOREIGN KEY (id_curso) REFERENCES curso(id_curso) ON DELETE CASCADE,
-    FOREIGN KEY (id_disciplina) REFERENCES disciplina(id_disciplina) ON DELETE CASCADE
-);
-
-CREATE TABLE usuario_disciplina (
-    id_usuario_disciplina SERIAL PRIMARY KEY,
-    id_usuario BIGINT NOT NULL,
-    id_disciplina INTEGER NOT NULL,
-    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
     FOREIGN KEY (id_disciplina) REFERENCES disciplina(id_disciplina) ON DELETE CASCADE
 );
 
@@ -124,6 +104,50 @@ CREATE TABLE matriz (
     id_turma INTEGER,
     id_disciplina INTEGER,
     FOREIGN KEY (id_turma) REFERENCES turma(id_turma) ON DELETE CASCADE,
+    FOREIGN KEY (id_disciplina) REFERENCES disciplina(id_disciplina) ON DELETE CASCADE
+);
+
+CREATE TABLE instituicao_config (
+    id_instituicao_config SERIAL PRIMARY KEY,
+    id_config_faculdade INTEGER NOT NULL,
+    id_instituicao INTEGER NOT NULL,
+    valor VARCHAR(200) NOT NULL,
+    CONSTRAINT uq_instituicao_config UNIQUE (id_config_faculdade, id_instituicao),
+    FOREIGN KEY (id_instituicao) REFERENCES instituicao(id_instituicao) ON DELETE CASCADE,
+    FOREIGN KEY (id_config_faculdade) REFERENCES config_faculdade(id_config_faculdade) ON DELETE CASCADE
+);
+
+CREATE TABLE coordenador_curso_instituicao (
+    id_coordenador_curso_instituicao SERIAL PRIMARY KEY,
+    id_usuario BIGINT NOT NULL,
+    id_coordenacao INTEGER NOT NULL,
+    id_instituicao INTEGER NOT NULL,
+    id_curso INTEGER NOT NULL,
+    CONSTRAINT uq_coordenador_curso_instituicao UNIQUE (id_usuario, id_coordenacao, id_instituicao, id_curso),
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
+    FOREIGN KEY (id_coordenacao) REFERENCES coordenacao(id_coordenacao) ON DELETE CASCADE,
+    FOREIGN KEY (id_instituicao) REFERENCES instituicao(id_instituicao) ON DELETE CASCADE,
+    FOREIGN KEY (id_curso) REFERENCES curso(id_curso) ON DELETE CASCADE
+);
+
+CREATE TABLE usuario_perfil (
+    id_usuario_perfil SERIAL PRIMARY KEY,
+    id_usuario BIGINT NOT NULL,
+    id_perfil BIGINT NOT NULL,
+    id_instituicao INTEGER NOT NULL,
+    email_usuario VARCHAR(255) NOT NULL,
+    ativo BOOLEAN DEFAULT TRUE,
+    CONSTRAINT uq_usuario_perfil UNIQUE (id_usuario, id_perfil, id_instituicao),
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
+    FOREIGN KEY (id_perfil) REFERENCES perfil(id_perfil) ON DELETE CASCADE,
+    FOREIGN KEY (id_instituicao) REFERENCES instituicao(id_instituicao) ON DELETE CASCADE
+);
+
+CREATE TABLE usuario_disciplina (
+    id_usuario_disciplina SERIAL PRIMARY KEY,
+    id_usuario BIGINT NOT NULL,
+    id_disciplina INTEGER NOT NULL,
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
     FOREIGN KEY (id_disciplina) REFERENCES disciplina(id_disciplina) ON DELETE CASCADE
 );
 
@@ -156,33 +180,32 @@ CREATE TABLE grade (
     FOREIGN KEY (id_turma) REFERENCES turma(id_turma) ON DELETE CASCADE
 );
 
-CREATE TABLE erros (
-    id_erros SERIAL PRIMARY KEY,
-    versao INTEGER NOT NULL,
-    erros VARCHAR(255) NOT NULL
-);
-
-CREATE TABLE config_sistema (
-    id_config_sistema SERIAL PRIMARY KEY,
-    campo VARCHAR(255) NOT NULL,
-    descricao VARCHAR(255) NOT NULL,
-    valor VARCHAR(255) NOT NULL
-);
-
-CREATE TABLE tipo_link (
-    id_tipo_link SERIAL PRIMARY KEY,
-    nome VARCHAR(255) NOT NULL
-);
-
 CREATE TABLE link (
     id_link SERIAL PRIMARY KEY,
     descricao VARCHAR(255) NOT NULL,
     url TEXT NOT NULL,
-    criacao TIMESTAMP,
+    data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     id_usuario BIGINT NOT NULL,
     id_tipo_link BIGINT NOT NULL,
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
     FOREIGN KEY (id_tipo_link) REFERENCES tipo_link(id_tipo_link) ON DELETE CASCADE
+);
+
+CREATE TABLE feedback (
+    id_feedback SERIAL PRIMARY KEY,
+    descricao VARCHAR(255),
+    data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    id_usuario BIGINT NOT NULL,
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE
+);
+
+CREATE TABLE feedback_categoria (
+    id_feedback INTEGER NOT NULL,
+    id_categoria INTEGER NOT NULL,
+    PRIMARY KEY (id_feedback, id_categoria),
+    CONSTRAINT uq_feedback_categoria UNIQUE (id_feedback, id_categoria),
+    FOREIGN KEY (id_feedback) REFERENCES feedback(id_feedback) ON DELETE CASCADE,
+    FOREIGN KEY (id_categoria) REFERENCES categorias_feedback(id) ON DELETE CASCADE
 );
 
 -- ========= INSERÇÃO DE DADOS BÁSICOS E DE CONFIGURAÇÃO =========
@@ -271,7 +294,7 @@ INSERT INTO usuario_perfil (id_usuario, id_perfil, id_instituicao, email_usuario
 (10, 3, 2, 'kadidja.oliveira@udf.edu.br', true), (11, 3, 2, 'karla.sartin@udf.edu.br', true), (12, 3, 2, 'leonardo.araujo@udf.edu.br', true),
 (13, 3, 2, 'leticia.zoby@udf.edu.br', true), (14, 3, 2, 'rafael.almeida@udf.edu.br', true), (15, 3, 2, 'relyson.ramos@udf.edu.br', true),
 (16, 3, 2, 'welton.lima@udf.edu.br', true), (17, 3, 2, 'wilson.martins@udf.edu.br', true), (18, 3, 2, 'danilo.souza@udf.edu.br', true),
-(19, 1, 1, 'admin@grade-maker.com', true), -- Admin associado à instituição principal
+(19, 1, 2, 'admin@udf.edu.br', true), -- Admin associado à instituição (UDF)
 (20, 2, 2, 'kerlla.luz@udf.edu.br', true); -- Coordenador
 
 -- Relações entre disciplinas e cursos
@@ -328,6 +351,14 @@ INSERT INTO disponibilidade (semestre, ano, id_dia_semana, id_usuario, id_turno,
 (1, 2025, 6, 15, 3, 2), (1, 2025, 2, 16, 1, 2), (1, 2025, 4, 16, 1, 2), (1, 2025, 6, 16, 1, 2),
 (1, 2025, 3, 17, 3, 2), (1, 2025, 5, 17, 3, 2), (1, 2025, 2, 18, 3, 2), (1, 2025, 4, 18, 3, 2),
 (1, 2025, 6, 18, 3, 2);
+
+-- Inserção de categorias de feedback padrão
+INSERT INTO categorias_feedback (nome, descricao) VALUES
+('Bug', 'Relato de erro ou problema no sistema'),
+('Melhoria', 'Sugestão de melhoria ou nova funcionalidade'),
+('Elogio', 'Feedback positivo sobre o sistema'),
+('Crítica', 'Crítica construtiva sobre funcionalidades'),
+('Suporte', 'Solicitação de ajuda ou suporte técnico');
 
 -- ========= ATUALIZAÇÃO DAS SEQUENCES =========
 -- Garante que os próximos IDs gerados automaticamente não entrem em conflito com os dados inseridos manualmente.

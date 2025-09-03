@@ -36,27 +36,27 @@ public class UsuarioPerfilServiceImpl implements UsuarioPerfilService {
 	private void verificar(UsuarioPerfilDto dto) {
 	    List<String> messages = new ArrayList<>();
 
-	    if (dto.usuarioLogin() == null) {
+	    if (dto.login() == null) {
 	        messages.add("O campo email do usuário está vazio");
 	    }
 
-	    if (dto.perfilId() == null) {
+	    if (dto.idPerfil() == null) {
 	        messages.add("O campo role está vazio");
 	    }
 	    
-	    if (dto.emailUsuario() == null) {
+	    if (dto.email() == null) {
 	        messages.add("O campo está está vazio");
 	    }
 
-	    if (dto.usuarioLogin() != null && usuarioRepository.findByLogin(dto.usuarioLogin()).isEmpty()) {
+	    if (dto.login() != null && usuarioRepository.findByLogin(dto.login()).isEmpty()) {
 	        messages.add("Usuário não cadastrado");
 	    }
 
-	    if (dto.perfilId() != null && perfilRepository.findById(dto.perfilId()).isEmpty()) {
+	    if (dto.idPerfil() != null && perfilRepository.findById(dto.idPerfil()).isEmpty()) {
 	        messages.add("Perfil não cadastrado");
 	    }
 
-	    if (dto.instituicaoId() == null || instituicaoRepository.findById(dto.instituicaoId()).isEmpty()) {
+	    if (dto.idInstituicao() == null || instituicaoRepository.findById(dto.idInstituicao()).isEmpty()) {
 	        messages.add("Instituição não encontrada");
 	    }
 
@@ -70,11 +70,11 @@ public class UsuarioPerfilServiceImpl implements UsuarioPerfilService {
 	public UsuarioPerfil adicionarPerfilAoUsuario(UsuarioPerfilDto dto) { 
 	    verificar(dto); // Verifica se os dados são válidos
 	    
-	    Usuario usuario = usuarioRepository.findByLogin(dto.usuarioLogin())
+	    Usuario usuario = usuarioRepository.findByLogin(dto.login())
 	        .orElseThrow(() -> new ValidationException(List.of("Usuário não encontrado")));
-	    Perfil perfil = perfilRepository.findById(dto.perfilId())
+	    Perfil perfil = perfilRepository.findById(dto.idPerfil())
 	        .orElseThrow(() -> new ValidationException(List.of("Perfil não encontrado")));
-	    Instituicao instituicao = instituicaoRepository.findById(dto.instituicaoId())
+	    Instituicao instituicao = instituicaoRepository.findById(dto.idInstituicao())
 	        .orElseThrow(() -> new ValidationException(List.of("Instituição não encontrada")));
 
 	    // Cria a relação na tabela intermediária 'usuario_perfil'
@@ -82,7 +82,7 @@ public class UsuarioPerfilServiceImpl implements UsuarioPerfilService {
 	    usuarioPerfil.setUsuario(usuario);
 	    usuarioPerfil.setPerfil(perfil);
 	    usuarioPerfil.setInstituicao(instituicao);
-	    usuarioPerfil.setEmailUsuario(dto.emailUsuario());
+	    usuarioPerfil.setEmailUsuario(dto.email());
 	    usuarioPerfil.setAtivo(true);
 	    usuarioPerfilRepository.save(usuarioPerfil);
 
@@ -95,15 +95,15 @@ public class UsuarioPerfilServiceImpl implements UsuarioPerfilService {
 	@Transactional
     public String removerRoleDoUsuario(UsuarioPerfilDto dto) {
 		verificar(dto);
-		Perfil perfil = perfilRepository.findById(dto.perfilId()).get();
+		Perfil perfil = perfilRepository.findById(dto.idPerfil()).get();
 		String perfilNome = perfil.getNome();
 		
 		UsuarioPerfil usuarioPerfil = usuarioPerfilRepository.findByUsuarioLoginAndPerfilNomeAndInstituicaoIdInstituicao(
-			dto.usuarioLogin(), perfilNome, dto.instituicaoId())
+			dto.login(), perfilNome, dto.idInstituicao())
 			.orElseThrow(() -> new ValidationException(List.of("Relação usuário-perfil não encontrada")));
 		
 		usuarioPerfilRepository.delete(usuarioPerfil);
-		return dto.usuarioLogin(); 
+		return dto.login(); 
 	}
 	
 	

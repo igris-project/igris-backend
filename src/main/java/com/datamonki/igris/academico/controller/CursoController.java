@@ -24,77 +24,77 @@ import com.datamonki.igris.common.response.ApiResponse;
 @RestController
 @RequestMapping("/curso")
 public class CursoController {
-	
+
 	@Autowired
 	private CursoService cursoService;
-	
+
 	@PostMapping
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-	public ResponseEntity<Object> create(@RequestBody CursoDto cursoDto){
+	public ResponseEntity<Object> create(@RequestBody CursoDto cursoDto) {
 		Curso curso = cursoService.create(cursoDto);
 
 		ApiResponse<Curso> response = ApiResponse.success("Curso criado com sucesso", curso);
-			
+
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
-	
+
 	@GetMapping("/{id}")
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
-	public ResponseEntity<Object> getById(@PathVariable Integer id){
+	public ResponseEntity<Object> getById(@PathVariable Integer id) {
 		Curso curso = cursoService.getById(id);
 
 		ApiResponse<Curso> response = ApiResponse.success("Curso encontrado com sucesso", curso);
-			
+
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-	
+
 	@GetMapping
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
-	public ResponseEntity<Object> getAll(){ 
+	public ResponseEntity<Object> getAll() {
 		List<Curso> cursos = cursoService.getAll();
 
 		ApiResponse<List<Curso>> response = ApiResponse.success("Cursos encontrados com sucesso", cursos);
-			
+
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
 	@DeleteMapping("/{id}")
 	@PreAuthorize("hasAnyAuthority('ACESSO_COORDENADOR')")
-	public ResponseEntity<Object> delete(@PathVariable Integer id){
+	public ResponseEntity<Object> delete(@PathVariable Integer id) {
 		Curso curso = cursoService.deleteById(id);
 
 		ApiResponse<Curso> response = ApiResponse.success("Curso deletado com sucesso", curso);
-			
+
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-	
+
 	@DeleteMapping
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-	public ResponseEntity<Object> delete(){
+	public ResponseEntity<Object> delete() {
 		List<Curso> cursos = cursoService.deleteAll();
 
 		ApiResponse<List<Curso>> response = ApiResponse.success("Cursos deletados com sucesso", cursos);
-			
+
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-	
+
 	@PutMapping("/{id}")
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-	public ResponseEntity<Object> update(@PathVariable Integer id, @RequestBody CursoDto cursoDto){
-		Curso curso = cursoService.update(id, cursoDto); 
+	public ResponseEntity<Object> update(@PathVariable Integer id, @RequestBody CursoDto cursoDto) {
+		Curso curso = cursoService.update(id, cursoDto);
 
 		ApiResponse<Curso> response = ApiResponse.success("Curso atualizado com sucesso", curso);
-			
+
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-	
+
 	@GetMapping("/instituicao/{idInstituicao}")
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
-	public ResponseEntity<Object> getByIdInstituicao(@PathVariable Integer idInstituicao){ 
+	public ResponseEntity<Object> getByIdInstituicao(@PathVariable Integer idInstituicao) {
 		List<Curso> cursos = cursoService.getByIdInstituicao(idInstituicao);
 
 		ApiResponse<List<Curso>> response = ApiResponse.success("Cursos encontrados com sucesso", cursos);
-			
+
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 }

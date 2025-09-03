@@ -31,36 +31,30 @@ public class CoordenacaoController {
     // Endpoint para criar uma coordenação
     @PostMapping
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<Coordenacao>> create(@RequestBody CoordenacaoDto coordenacaoDto, @RequestBody Integer idInstituicao) {
+    public ResponseEntity<Object> create(@RequestBody CoordenacaoDto coordenacaoDto, @RequestBody Integer idInstituicao) {
         Coordenacao coordenacao = coordenacaoService.create(coordenacaoDto, idInstituicao);
 
-        ApiResponse<Coordenacao> response = new ApiResponse.Builder<Coordenacao>(HttpStatus.CREATED.value(), "Coordenação criada com sucesso")
-                .data(coordenacao)
-                .build();
+        ApiResponse<Coordenacao> response = ApiResponse.success("Coordenação criada com sucesso", coordenacao);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     // Endpoint para buscar uma coordenação por ID
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<Coordenacao>> getById(@PathVariable Integer id) {
+    public ResponseEntity<Object> getById(@PathVariable Integer id) {
         Coordenacao coordenacao = coordenacaoService.getById(id);
 
-        ApiResponse<Coordenacao> response = new ApiResponse.Builder<Coordenacao>(HttpStatus.OK.value(), "Coordenação encontrada com sucesso")
-                .data(coordenacao)
-                .build();
+        ApiResponse<Coordenacao> response = ApiResponse.success("Coordenação encontrada com sucesso", coordenacao);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     // Endpoint para listar todas as coordenações
     @GetMapping
-    public ResponseEntity<ApiResponse<List<Coordenacao>>> getAll() {
+    public ResponseEntity<Object> getAll() {
         List<Coordenacao> coordenacoes = coordenacaoService.getAll();
 
-        ApiResponse<List<Coordenacao>> response = new ApiResponse.Builder<List<Coordenacao>>(HttpStatus.OK.value(), "Coordenações encontradas com sucesso")
-                .data(coordenacoes)
-                .build();
+        ApiResponse<List<Coordenacao>> response = ApiResponse.successForList("Coordenações encontradas com sucesso", coordenacoes);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
@@ -69,12 +63,10 @@ public class CoordenacaoController {
     // Endpoint para atualizar uma coordenação
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<Coordenacao>> update(@PathVariable Integer id, @RequestBody CoordenacaoDto coordenacaoDto, @RequestBody Integer idInstituicao) {
+    public ResponseEntity<Object> update(@PathVariable Integer id, @RequestBody CoordenacaoDto coordenacaoDto, @RequestBody Integer idInstituicao) {
         Coordenacao coordenacao = coordenacaoService.update(id, coordenacaoDto, idInstituicao);
 
-        ApiResponse<Coordenacao> response = new ApiResponse.Builder<Coordenacao>(HttpStatus.OK.value(), "Coordenação atualizada com sucesso")
-                .data(coordenacao)
-                .build();
+        ApiResponse<Coordenacao> response = ApiResponse.success("Coordenação atualizada com sucesso", coordenacao);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
@@ -82,12 +74,10 @@ public class CoordenacaoController {
     // Endpoint para deletar uma coordenação pelo ID
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<Coordenacao>> delete(@PathVariable Integer id) {
+    public ResponseEntity<Object> delete(@PathVariable Integer id) {
         Coordenacao coordenacao = coordenacaoService.deleteById(id);
 
-        ApiResponse<Coordenacao> response = new ApiResponse.Builder<Coordenacao>(HttpStatus.OK.value(), "Coordenação deletada com sucesso")
-                .data(coordenacao)
-                .build();
+        ApiResponse<Coordenacao> response = ApiResponse.success("Coordenação deletada com sucesso", coordenacao);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
@@ -95,12 +85,10 @@ public class CoordenacaoController {
     // Endpoint para deletar todas as coordenações (em caso de limpeza de dados, por exemplo)
     @DeleteMapping
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<List<Coordenacao>>> deleteAll() {
+    public ResponseEntity<Object> deleteAll() {
         List<Coordenacao> coordenacoes = coordenacaoService.deleteAll();
 
-        ApiResponse<List<Coordenacao>> response = new ApiResponse.Builder<List<Coordenacao>>(HttpStatus.OK.value(), "Coordenações deletadas com sucesso")
-                .data(coordenacoes)
-                .build();
+        ApiResponse<List<Coordenacao>> response = ApiResponse.successForList("Coordenações deletadas com sucesso", coordenacoes);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }

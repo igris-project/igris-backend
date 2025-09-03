@@ -72,7 +72,7 @@ public class AuthController {
             }
             
             String login = jwtUtil.extractUsername(token);
-            String novoPerfil = request.novoPerfil();
+            String novoPerfil = request.perfil();
             Integer idInstituicao = request.idInstituicao();
 
             Optional<UsuarioPerfil> up = usuarioPerfilRepository

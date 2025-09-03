@@ -1,5 +1,5 @@
 package com.datamonki.igris.usuario.dto;
 
-public record UsuarioTrocaSenhaDto (String emailUsuario, String senhaAntiga, String senhaNova, String senhaConfirmada) {
+public record UsuarioTrocaSenhaDto (String email, String senhaAntiga, String senhaNova, String senhaConfirmada) {
 
 }

@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.datamonki.igris.common.response.ApiResponse;
 import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
-import com.datamonki.igris.usuario.dto.UsuarioDto;
 import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
 import com.datamonki.igris.usuario.dto.UsuarioTrocaSenhaDto;
 import com.datamonki.igris.usuario.model.PerfilEnum;

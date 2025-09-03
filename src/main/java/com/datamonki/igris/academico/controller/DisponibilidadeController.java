@@ -25,156 +25,149 @@ import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
 @RestController
 @RequestMapping("/disponibilidade")
 public class DisponibilidadeController {
-	
+
 	@Autowired
 	private DisponibilidadeService disponibilidadeService;
-	
-	//Faz a requisicao para criar uma disponibilidade
+
+	// Faz a requisicao para criar uma disponibilidade
 	@PostMapping("/coordenador")
-	public ResponseEntity<ApiResponse<Disponibilidade>> createByCoordenador(@RequestBody DisponibilidadeDto disponibilidadeDto) {
+	public ResponseEntity<Object> createByCoordenador(@RequestBody DisponibilidadeDto disponibilidadeDto) {
 		Disponibilidade disponibilidade = disponibilidadeService.createByCoordenador(disponibilidadeDto);
 
-		ApiResponse<Disponibilidade> response = new ApiResponse.Builder<Disponibilidade>(HttpStatus.CREATED.value(), "Disponibilidade criada com sucesso")
-			.data(disponibilidade)
-			.build();
-			
+		ApiResponse<Disponibilidade> response = ApiResponse.success("Disponibilidade criada com sucesso",
+				disponibilidade);
+
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
-	
-	//Faz a requisicao para criar uma disponibilidade
+
+	// Faz a requisicao para criar uma disponibilidade
 	@PostMapping("/coordenador/lista")
-	public ResponseEntity<ApiResponse<List<Disponibilidade>>> createAllByCoordenador(@RequestBody List<DisponibilidadeDto> disponibilidadesDto) {
+	public ResponseEntity<Object> createAllByCoordenador(@RequestBody List<DisponibilidadeDto> disponibilidadesDto) {
 		List<Disponibilidade> disponibilidades = disponibilidadeService.createAllByCoordenador(disponibilidadesDto);
 
-		ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(HttpStatus.CREATED.value(), "Disponibilidades criadas com sucesso")
-			.data(disponibilidades)
-			.build();
-			
+		ApiResponse<List<Disponibilidade>> response = ApiResponse.success("Disponibilidades criadas com sucesso",
+				disponibilidades);
+
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
-	
-	//Faz a requisicao para criar uma disponibilidade
+
+	// Faz a requisicao para criar uma disponibilidade
 	@PostMapping("/professor")
-	public ResponseEntity<ApiResponse<Disponibilidade>> createByProfessor(@RequestBody DisponibilidadeLimitadaDto disponibilidadeDto) {
+	public ResponseEntity<Object> createByProfessor(@RequestBody DisponibilidadeLimitadaDto disponibilidadeDto) {
 		Disponibilidade disponibilidade = disponibilidadeService.createByProfessor(disponibilidadeDto);
 
-		ApiResponse<Disponibilidade> response = new ApiResponse.Builder<Disponibilidade>(HttpStatus.CREATED.value(), "Disponibilidade criada com sucesso")
-			.data(disponibilidade)
-			.build();
-			
+		ApiResponse<Disponibilidade> response = ApiResponse.success("Disponibilidade criada com sucesso",
+				disponibilidade);
+
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
-	
-	//Faz a requisicao para criar uma disponibilidade
+
+	// Faz a requisicao para criar uma disponibilidade
 	@PostMapping("/professor/lista")
-	public ResponseEntity<ApiResponse<List<Disponibilidade>>> createAllByProfessor(@RequestBody List<DisponibilidadeLimitadaDto> disponibilidadesDto) {
+	public ResponseEntity<Object> createAllByProfessor(
+			@RequestBody List<DisponibilidadeLimitadaDto> disponibilidadesDto) {
 		List<Disponibilidade> disponibilidades = disponibilidadeService.createAllByProfessor(disponibilidadesDto);
 
-		ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(HttpStatus.CREATED.value(), "Disponibilidades criadas com sucesso")
-			.data(disponibilidades)
-			.build();
-			
+		ApiResponse<List<Disponibilidade>> response = ApiResponse.success("Disponibilidades criadas com sucesso",
+				disponibilidades);
+
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
-	
-	//Get de todas as disponbilidades cadastradas 	
-	@GetMapping ("professor/{semestre}/{ano}")
-	public ResponseEntity<ApiResponse<List<Disponibilidade>>> getAllByIdProfessorLogadoAnoSemestre(
-			 @PathVariable Integer semestre, @PathVariable Integer ano) {
+
+	// Get de todas as disponbilidades cadastradas
+	@GetMapping("professor/{semestre}/{ano}")
+	public ResponseEntity<Object> getAllByIdProfessorLogadoAnoSemestre(
+			@PathVariable Integer semestre, @PathVariable Integer ano) {
 		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
-		List<Disponibilidade> disponibilidades = disponibilidadeService.getAllByIdProfessorAnoSemestreInstituicao(usuarioLogado.getId() ,semestre, ano, usuarioLogado.getIdInstituicao()); 
+		List<Disponibilidade> disponibilidades = disponibilidadeService.getAllByIdProfessorAnoSemestreInstituicao(
+				usuarioLogado.getId(), semestre, ano, usuarioLogado.getIdInstituicao());
 
-		ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(HttpStatus.OK.value(), "Disponibilidades encontradas com sucesso")
-			.data(disponibilidades)
-			.build();
-			
+		ApiResponse<List<Disponibilidade>> response = ApiResponse
+				.successForList("Disponibilidades encontradas com sucesso", disponibilidades);
+
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-		
-	//Get de todas as disponbilidades cadastradas 	
-	@GetMapping ("coordenador/{idProfessor}/{semestre}/{ano}")
-	public ResponseEntity<ApiResponse<List<Disponibilidade>>> getByIdProfessorAnoSemestre(
-			 @PathVariable Integer idProfessor,@PathVariable Integer semestre, @PathVariable Integer ano) {
+
+	// Get de todas as disponbilidades cadastradas
+	@GetMapping("coordenador/{idProfessor}/{semestre}/{ano}")
+	public ResponseEntity<Object> getByIdProfessorAnoSemestre(
+			@PathVariable Integer idProfessor, @PathVariable Integer semestre, @PathVariable Integer ano) {
 		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
-		List<Disponibilidade> disponibilidades = disponibilidadeService.getAllByIdProfessorAnoSemestreInstituicao(idProfessor,semestre, ano,usuarioLogado.getIdInstituicao());
+		List<Disponibilidade> disponibilidades = disponibilidadeService.getAllByIdProfessorAnoSemestreInstituicao(
+				idProfessor, semestre, ano, usuarioLogado.getIdInstituicao());
 
-		ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(HttpStatus.OK.value(), "Disponibilidades encontradas com sucesso")
-			.data(disponibilidades)
-			.build();
-			
+		ApiResponse<List<Disponibilidade>> response = ApiResponse
+				.successForList("Disponibilidades encontradas com sucesso", disponibilidades);
+
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-	
-	//Get de todas as disponbilidades cadastradas 	
-	@GetMapping ("coordenador/{semestre}/{ano}")
-	public ResponseEntity<ApiResponse<List<Disponibilidade>>> getAllByAnoSemestreInstituicao(
-			 @PathVariable Integer semestre, @PathVariable Integer ano) {
+
+	// Get de todas as disponbilidades cadastradas
+	@GetMapping("coordenador/{semestre}/{ano}")
+	public ResponseEntity<Object> getAllByAnoSemestreInstituicao(
+			@PathVariable Integer semestre, @PathVariable Integer ano) {
 		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
-		List<Disponibilidade> disponibilidades = disponibilidadeService.getAllByAnoSemestreInstituicao(semestre, ano,usuarioLogado.getIdInstituicao());
+		List<Disponibilidade> disponibilidades = disponibilidadeService.getAllByAnoSemestreInstituicao(semestre, ano,
+				usuarioLogado.getIdInstituicao());
 
-		ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(HttpStatus.OK.value(), "Disponibilidades encontradas com sucesso")
-			.data(disponibilidades)
-			.build();
-			
+		ApiResponse<List<Disponibilidade>> response = ApiResponse
+				.successForList("Disponibilidades encontradas com sucesso", disponibilidades);
+
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-	
-	//Get de todas as disponbilidades cadastradas 	
-	@GetMapping 
-	public ResponseEntity<ApiResponse<List<Disponibilidade>>> getAll() {
-		List<Disponibilidade> disponibilidades = disponibilidadeService.getAll(); 
 
-		ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(HttpStatus.OK.value(), "Disponibilidades encontradas com sucesso")
-			.data(disponibilidades)
-			.build();
-			
+	// Get de todas as disponbilidades cadastradas
+	@GetMapping
+	public ResponseEntity<Object> getAll() {
+		List<Disponibilidade> disponibilidades = disponibilidadeService.getAllByAnoSemestreInstituicao(1, 2025, 2);
+
+		ApiResponse<List<Disponibilidade>> response = ApiResponse
+				.successForList("Disponibilidades encontradas com sucesso", disponibilidades);
+
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-	
+
 	@GetMapping("/professor/{idProfessor}")
-	public ResponseEntity<ApiResponse<List<Disponibilidade>>> getByidProfessor(@PathVariable Integer idProfessor) {
+	public ResponseEntity<Object> getByidProfessor(@PathVariable Integer idProfessor) {
 		List<Disponibilidade> disponibilidades = disponibilidadeService.getByIdProfessor(idProfessor);
 
-		ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(HttpStatus.OK.value(), "Disponibilidades encontradas com sucesso")
-			.data(disponibilidades)
-			.build();
-			
+		ApiResponse<List<Disponibilidade>> response = ApiResponse
+				.successForList("Disponibilidades encontradas com sucesso", disponibilidades);
+
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-	
-	@DeleteMapping("/professor/{idProfessor}")	
-	public ResponseEntity<ApiResponse<List<Disponibilidade>>> deleteByIdProfessor(@PathVariable Integer idProfessor) {
+
+	@DeleteMapping("/professor/{idProfessor}")
+	public ResponseEntity<Object> deleteByIdProfessor(@PathVariable Integer idProfessor) {
 		List<Disponibilidade> disponibilidades = disponibilidadeService.deleteByIdProfessor(idProfessor);
 
-		ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(HttpStatus.OK.value(), "Disponibilidades deletadas com sucesso")
-			.data(disponibilidades)
-			.build();
-			
+		ApiResponse<List<Disponibilidade>> response = ApiResponse
+				.successForList("Disponibilidades deletadas com sucesso", disponibilidades);
+
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-	
-	@DeleteMapping("/professor")	
-	public ResponseEntity<ApiResponse<List<Disponibilidade>>> deleteByIdProfessorAnoSemestre(
-			@RequestParam("idProfessor") Integer idProfessor,
-			@RequestParam("ano") Integer ano, 
-			@RequestParam("semestre") Integer semestre) {
-		List<Disponibilidade> disponibilidades = disponibilidadeService.deleteByIdProfessorAnoSemestre(idProfessor, semestre, ano);
 
-		ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(HttpStatus.OK.value(), "Disponibilidades deletadas com sucesso")
-			.data(disponibilidades)
-			.build();
-			
+	@DeleteMapping("/professor")
+	public ResponseEntity<Object> deleteByIdProfessorAnoSemestre(
+			@RequestParam("idProfessor") Integer idProfessor,
+			@RequestParam("ano") Integer ano,
+			@RequestParam("semestre") Integer semestre) {
+		List<Disponibilidade> disponibilidades = disponibilidadeService.deleteByIdProfessorAnoSemestre(idProfessor,
+				semestre, ano);
+
+		ApiResponse<List<Disponibilidade>> response = ApiResponse
+				.successForList("Disponibilidades deletadas com sucesso", disponibilidades);
+
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
 	@DeleteMapping
-	public ResponseEntity<ApiResponse<List<Disponibilidade>>> deleteAll() { 
+	public ResponseEntity<Object> deleteAll() {
 		List<Disponibilidade> disponibilidades = disponibilidadeService.deleteAll();
 
-		ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(HttpStatus.OK.value(), "Disponibilidades deletadas com sucesso")
-			.data(disponibilidades)
-			.build();
-			
+		ApiResponse<List<Disponibilidade>> response = ApiResponse
+				.successForList("Disponibilidades deletadas com sucesso", disponibilidades);
+
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 }

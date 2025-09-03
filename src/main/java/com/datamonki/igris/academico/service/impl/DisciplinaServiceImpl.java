@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.datamonki.igris.academico.dto.DisciplinaDto;
 import com.datamonki.igris.academico.model.Disciplina;
-import com.datamonki.igris.academico.repository.DisciplinaRepository; 
+import com.datamonki.igris.academico.repository.DisciplinaRepository;
 import com.datamonki.igris.academico.service.DisciplinaService;
 import com.datamonki.igris.common.exception.IdNotFoundException;
 import com.datamonki.igris.common.exception.ValidationException;
@@ -16,12 +16,12 @@ import com.datamonki.igris.common.exception.ValidationException;
 import jakarta.transaction.Transactional;
 
 @Service
-public class DisciplinaServiceImpl implements DisciplinaService { 
+public class DisciplinaServiceImpl implements DisciplinaService {
 
     @Autowired
     private DisciplinaRepository disciplinaRepository;
 
-    private void verificar(DisciplinaDto disciplinaDto){
+    private void verificar(DisciplinaDto disciplinaDto) {
         List<String> messages = new ArrayList<>();
         if (disciplinaDto.nome().isBlank()) {
             messages.add("A coluna nome está vazia");
@@ -35,16 +35,14 @@ public class DisciplinaServiceImpl implements DisciplinaService {
 
     private void verificarId(Integer id) {
         if (!disciplinaRepository.existsById(id)) {
-            throw new IdNotFoundException("Não foi possivel encontrar disciplina com o Id '" + id + "', verifique e tente novamente"); 
+            throw new IdNotFoundException(
+                    "Não foi possivel encontrar disciplina com o Id '" + id + "', verifique e tente novamente");
         }
     }
 
-
-
-    
     @Override
     @Transactional
-    public Disciplina create(DisciplinaDto disciplinaDto){
+    public Disciplina create(DisciplinaDto disciplinaDto) {
         verificar(disciplinaDto);
 
         Disciplina disciplina = new Disciplina();
@@ -56,14 +54,14 @@ public class DisciplinaServiceImpl implements DisciplinaService {
     }
 
     @Override
-    public List<Disciplina> getAll(){
+    public List<Disciplina> getAll() {
         List<Disciplina> disciplinas = disciplinaRepository.findAll();
 
         return disciplinas;
     }
 
     @Override
-    public Disciplina getById(Integer idDisciplina){
+    public Disciplina getById(Integer idDisciplina) {
         verificarId(idDisciplina);
 
         Disciplina disciplina = disciplinaRepository.findById(idDisciplina).get();
@@ -71,11 +69,9 @@ public class DisciplinaServiceImpl implements DisciplinaService {
         return disciplina;
     }
 
-
-
     @Override
     @Transactional
-    public Disciplina update(Integer idDisciplina, DisciplinaDto disciplinaDto){
+    public Disciplina update(Integer idDisciplina, DisciplinaDto disciplinaDto) {
         verificar(disciplinaDto);
         verificarId(idDisciplina);
 
@@ -88,7 +84,7 @@ public class DisciplinaServiceImpl implements DisciplinaService {
     }
 
     @Override
-    public Disciplina deleteById(Integer idDisciplina){
+    public Disciplina deleteById(Integer idDisciplina) {
         verificarId(idDisciplina);
 
         Disciplina disciplina = disciplinaRepository.findById(idDisciplina).get();
@@ -98,10 +94,10 @@ public class DisciplinaServiceImpl implements DisciplinaService {
     }
 
     @Override
-    public List<Disciplina> deleteAll(){
+    public List<Disciplina> deleteAll() {
         List<Disciplina> disciplinas = disciplinaRepository.findAll();
         disciplinaRepository.deleteAll();
-        
+
         return disciplinas;
     }
 }

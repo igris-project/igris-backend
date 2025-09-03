@@ -43,9 +43,9 @@ public class ProfessorController {
 	
 	@GetMapping("/{idInstituicao}")
 	@PreAuthorize("hasRole('ACESSO_ADMIN')")
-	public ResponseEntity<ApiResponse<List<UsuarioOverViewDto>>> getAllProfessorForAnyInstitution(@PathVariable Integer idInstituicao){
+	public ResponseEntity<Object> getAllProfessorForAnyInstitution(@PathVariable Integer idInstituicao){
 		List<UsuarioOverViewDto> usuarios = professorService.getAllUsuariosProfessor(idInstituicao);
-		ApiResponse<List<UsuarioOverViewDto>> response = new ApiResponse.Builder<List<UsuarioOverViewDto>>(HttpStatus.OK.value(), "Usuários encontrados com sucesso").data(usuarios).build();
+		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse.successForList("Usuários encontrados com sucesso", usuarios);
 
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
@@ -53,11 +53,11 @@ public class ProfessorController {
 	
 	@PreAuthorize("hasRole('ACESSO_ADMIN') or hasRole('ACESSO_COORDENADOR')")
 	@GetMapping
-	public ResponseEntity<ApiResponse<List<UsuarioOverViewDto>>> getAllProfessorForOwnInstitution(){
+	public ResponseEntity<Object> getAllProfessorForOwnInstitution(){
 		UsuarioSecurityDto usuario = usuarioLogado();
 		logger.info(usuario.getPerfilAtivo());
 		List<UsuarioOverViewDto> usuarios = professorService.getAllUsuariosProfessor(usuario.getIdInstituicao());
-		ApiResponse<List<UsuarioOverViewDto>> response = new ApiResponse.Builder<List<UsuarioOverViewDto>>(HttpStatus.OK.value(), "Usuários encontrados com sucesso").data(usuarios).build();
+		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse.successForList("Usuários encontrados com sucesso", usuarios);
 
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
@@ -65,11 +65,11 @@ public class ProfessorController {
 
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
 	@PostMapping
-	public ResponseEntity<ApiResponse<Usuario>> saveProfessorForOwnInstitution(@RequestBody UsuarioComEmailDto usuarioDto){
+	public ResponseEntity<Object> saveProfessorForOwnInstitution(@RequestBody UsuarioComEmailDto usuarioDto){
 		UsuarioSecurityDto usuarioLogado = usuarioLogado();
 		
 		Usuario usuario = usuarioService.saveComPerfil(usuarioDto, PerfilEnum.ACESSO_PROFESSOR, usuarioLogado.getIdInstituicao());
-		ApiResponse<Usuario> response = new ApiResponse.Builder<Usuario>(HttpStatus.CREATED.value(), "Usuário criado com sucesso").data(usuario).build();
+		ApiResponse<Usuario> response = ApiResponse.success("Usuário criado com sucesso", usuario);
 
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
