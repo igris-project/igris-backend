@@ -9,9 +9,9 @@ import org.springframework.stereotype.Service;
 import com.datamonki.igris.academico.dto.DisponibilidadeDto;
 import com.datamonki.igris.academico.dto.DisponibilidadeLimitadaDto;
 import com.datamonki.igris.academico.model.Disponibilidade;
-import com.datamonki.igris.academico.repository.DiaSemanaRepository;
 import com.datamonki.igris.academico.repository.DisponibilidadeRepository;
 import com.datamonki.igris.academico.repository.TurnoRepository;
+import com.datamonki.igris.academico.repository.DiaSemanaRepository;
 import com.datamonki.igris.academico.service.DisponibilidadeService;
 import com.datamonki.igris.common.exception.IdNotFoundException;
 import com.datamonki.igris.common.exception.ValidationException;
@@ -41,7 +41,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
 	private DiaSemanaRepository diaSemanaRepository;
 
 
-	private void verificarIdUsuario(Integer id) {
+	private void verificarProfessorId(Integer id) {
 		if(!usuarioRepository.existsById(id)) {
 			throw new IdNotFoundException("Não há professor registrado com o id: "+ id + " verifique e tente novamente");
 		}
@@ -249,17 +249,17 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
 	}
 	
 	@Override
-	public List<Disponibilidade> getByIdProfessor(Integer idUsuario){
-		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findByIdUsuario(idUsuario);  
+	public List<Disponibilidade> getByIdProfessor(Integer idProfessor){
+		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findByIdUsuario(idProfessor);
 		return disponibilidades;
 	}
 	
 	@Override
-	public List<Disponibilidade> deleteByIdProfessor(Integer idUsuario){
-		verificarIdUsuario(idUsuario);
-		if (disponibilidadeRepository.verifyDisponibilidadeUsuario(idUsuario)){
-			List<Disponibilidade> disponibilidades = disponibilidadeRepository.findByIdUsuario(idUsuario);
-			disponibilidadeRepository.deleteByIdUsuario(idUsuario);
+	public List<Disponibilidade> deleteByIdProfessor(Integer idProfessor){
+		verificarProfessorId(idProfessor);
+		if (disponibilidadeRepository.verifyDisponibilidadeUsuario(idProfessor)){
+			List<Disponibilidade> disponibilidades = disponibilidadeRepository.findByIdUsuario(idProfessor);
+			disponibilidadeRepository.deleteByIdUsuario(idProfessor);
 
 			return disponibilidades;
 		}
@@ -268,12 +268,12 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
 	}
 	
 	@Override
-	public List<Disponibilidade> deleteByIdProfessorAnoSemestre(Integer idUsuario, Integer semestre, Integer ano){
-		verificarIdUsuario(idUsuario);
+	public List<Disponibilidade> deleteByIdProfessorAnoSemestre(Integer idProfessor, Integer semestre, Integer ano){
+		verificarProfessorId(idProfessor);
 
-		if (disponibilidadeRepository.verifyDisponibilidadeUsuario(idUsuario)){
-			List<Disponibilidade> disponibilidades = disponibilidadeRepository.findByIdUsuarioAnoSemestre(idUsuario, ano, semestre); 
-			disponibilidadeRepository.deleteByIdUsuarioAnoSem(idUsuario, ano, semestre);
+		if (disponibilidadeRepository.verifyDisponibilidadeUsuario(idProfessor)){
+			List<Disponibilidade> disponibilidades = disponibilidadeRepository.findByIdUsuarioAnoSemestre(idProfessor, ano, semestre); 
+			disponibilidadeRepository.deleteByIdUsuarioAnoSemestre(idProfessor, ano, semestre);
 
 			return disponibilidades;
 		}
