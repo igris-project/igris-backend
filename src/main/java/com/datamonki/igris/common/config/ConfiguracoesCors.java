@@ -36,7 +36,7 @@ public class ConfiguracoesCors {
                         .allowedHeaders("*") // Permite todos os cabeçalhos
                         .exposedHeaders("Set-Cookie") // Expõe o cabeçalho "Set-Cookie" ao cliente
                         .allowCredentials(true); // Permite o envio de cookies
-            }
+            } 
 
         };
     }
