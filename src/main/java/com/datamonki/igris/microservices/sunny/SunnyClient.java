@@ -35,7 +35,7 @@ public class SunnyClient {
     // Novo método para acessar /home do Sunny
     public String getHome() {
         return webClient.get()
-                        .uri("/") // endpoint home do Sunny
+                        .uri("/sunny") // endpoint home do Sunny
                         .retrieve()
                         .bodyToMono(String.class)
                         .block();
