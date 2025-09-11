@@ -14,97 +14,77 @@ import jakarta.transaction.Transactional;
 
 @Repository
 public interface DisponibilidadeRepository extends JpaRepository<Disponibilidade, Integer> {
-	@Query (value = "SELECT COUNT(*) FROM  disponibilidade WHERE id_usuario=:idUsuario", nativeQuery = true)
-    Integer getNumDisponibilidadeUsuario(@Param("idUsuario") Integer idUsuario);
 
+	// ===== Contagem de disponibilidades do professor/usuario =====
+	@Query(value = "SELECT COUNT(*) FROM disponibilidade WHERE id_usuario = :idUsuario", nativeQuery = true)
+	Integer getNumDisponibilidadeUsuario(@Param("idUsuario") Integer idUsuario);
 
-    @Query (value = "SELECT  CASE WHEN COUNT(*) >0 THEN true ELSE false END " +
-            "FROM  disponibilidade WHERE id_usuario=:idUsuario", nativeQuery = true)
-    Boolean verifyDisponibilidadeUsuario(@Param("idUsuario") Integer idUsuario);
+	@Query(value = "SELECT CASE WHEN COUNT(*) > 0 THEN true ELSE false END "
+			+ "FROM disponibilidade WHERE id_usuario = :idUsuario", nativeQuery = true)
+	Boolean verifyDisponibilidadeUsuario(@Param("idUsuario") Integer idUsuario);
 
-    
-    @Query(value = "SELECT CASE WHEN COUNT(*) > 0 THEN true ELSE false END " +
-            "FROM disponibilidade " +
-            "WHERE id_usuario = :idUsuario AND id_dia_semana = :idDiaSemana AND id_turno = :idTurno " +
-            "AND semestre = :semestre AND ano = :ano AND id_instituicao = :idInstituicao", nativeQuery = true)
-    Boolean verifyRepeticao(@Param("idUsuario") Integer idUsuario,
-                     @Param("idDiaSemana") Integer idDiaSemana,
-                     @Param("idTurno") Integer idTurno,
-                     @Param("semestre") Integer semestre,
-                     @Param("ano") Integer ano,
-                     @Param("idInstituicao") Integer idInstituicao);
+	// ===== Verifica repetição de disponibilidade =====
+	@Query(value = "SELECT CASE WHEN COUNT(*) > 0 THEN true ELSE false END " + "FROM disponibilidade "
+			+ "WHERE id_usuario = :idUsuario AND id_dia_semana = :idDiaSemana AND id_turno = :idTurno "
+			+ "AND semestre = :semestre AND ano = :ano AND id_instituicao = :idInstituicao", nativeQuery = true)
+	Boolean verifyRepeticao(@Param("idUsuario") Integer idUsuario, @Param("idDiaSemana") Integer idDiaSemana,
+			@Param("idTurno") Integer idTurno, @Param("semestre") Integer semestre, @Param("ano") Integer ano,
+			@Param("idInstituicao") Integer idInstituicao);
 
+	// ===== Buscar todas as disponibilidades de um professor/usuario =====
+	@Query(value = "SELECT * FROM disponibilidade WHERE id_usuario = :idUsuario", nativeQuery = true)
+	List<Disponibilidade> findByIdUsuario(@Param("idUsuario") Integer idUsuario);
 
-    @Query (value = "SELECT * FROM  disponibilidade WHERE id_usuario=:idUsuario", nativeQuery = true)
-    List<Disponibilidade> findByIdUsuario(@Param("idUsuario") Integer idUsuario);
+	@Query(value = "SELECT * FROM disponibilidade WHERE id_usuario = :idUsuario AND semestre = :semestre AND ano = :ano", nativeQuery = true)
+	List<Disponibilidade> findByIdUsuarioAnoSemestre(@Param("idUsuario") Integer idUsuario, @Param("ano") Integer ano,
+			@Param("semestre") Integer semestre);
 
+	// ===== Deletar disponibilidades =====
+	@Modifying
+	@Transactional
+	@Query(value = "DELETE FROM disponibilidade WHERE id_usuario = :idUsuario", nativeQuery = true)
+	void deleteByIdUsuario(@Param("idUsuario") Integer idUsuario);
 
-    @Query (value = "SELECT * FROM  disponibilidade WHERE id_usuario=:idUsuario AND semestre=:semestre AND ano=:ano", nativeQuery = true)
-    List<Disponibilidade> findByIdUsuarioAnoSemestre(
-                     @Param("idUsuario") Integer idUsuario, 
-                     @Param("ano") Integer ano, 
-                     @Param("semestre") Integer semestre);
+	@Modifying
+	@Transactional
+	@Query(value = "DELETE FROM disponibilidade WHERE id_usuario = :idUsuario AND semestre = :semestre AND ano = :ano", nativeQuery = true)
+	void deleteByIdUsuarioAnoSemestre(@Param("idUsuario") Integer idUsuario, @Param("ano") Integer ano,
+			@Param("semestre") Integer semestre);
 
-    
-    @Modifying
-    @Transactional
-    @Query (value = "DELETE FROM  disponibilidade WHERE id_usuario=:idUsuario", nativeQuery = true)
-    void deleteByIdUsuario(@Param("idUsuario") Integer idUsuario);
+	// ===== Buscar disponibilidades com filtros =====
+	@Query(value = "SELECT d.* FROM disponibilidade d WHERE d.id_usuario = :idUsuario", nativeQuery = true)
+	List<Disponibilidade> findDisponibilidadeByUsuarioId(@Param("idUsuario") Integer idUsuario);
 
-    
-    
-    @Modifying
-    @Transactional
-    @Query (value = "DELETE FROM  disponibilidade WHERE id_usuario=:idUsuario AND semestre=:semestre AND ano=:ano", nativeQuery = true)
-    void deleteByIdUsuarioAnoSem(@Param("idUsuario") Integer idUsuario, @Param("ano") Integer ano, @Param("semestre") Integer semestre);
+	@Query(value = "SELECT d.* FROM disponibilidade d "
+			+ "WHERE d.id_usuario = :idUsuario AND d.ano = :ano AND d.semestre = :semestre", nativeQuery = true)
+	List<Disponibilidade> findDisponibilidadeByUsuarioIdAnoSemestre(@Param("idUsuario") Integer idUsuario,
+			@Param("ano") Integer ano, @Param("semestre") Integer semestre);
 
-    
-    
-    @Query(value = "SELECT d.id_usuario, d.id_dia_semana, d.id_turno, d.semestre, d.ano " +
-        "FROM disponibilidade d " +
-        "WHERE d.id_usuario =:idUsuario", nativeQuery = true)
-    List<Object[]> findDisponibilidadeByUsuarioId(@Param("idUsuario") Integer idUsuario);
-    
-    
-    @Query(value = "SELECT d.id_usuario, d.id_dia_semana, d.id_turno, d.semestre, d.ano " +
-            "FROM disponibilidade d " +
-            "WHERE d.id_usuario =:idUsuario AND d.ano=:ano AND d.semestre=:semestre", nativeQuery = true)
-    List<Disponibilidade> findDisponibilidadeByUsuarioIdAnoSemestre(@Param("idUsuario") Integer idUsuario,
-    		@Param("ano") Integer ano, @Param("semestre") Integer semestre);
+	@Query(value = "SELECT d.* FROM disponibilidade d "
+			+ "WHERE d.id_usuario = :idUsuario AND d.ano = :ano AND d.semestre = :semestre AND d.id_instituicao = :idInstituicao", nativeQuery = true)
+	List<Disponibilidade> findDisponibilidadeByUsuarioIdAnoSemestreInstituicao(@Param("idUsuario") Integer idUsuario,
+			@Param("ano") Integer ano, @Param("semestre") Integer semestre,
+			@Param("idInstituicao") Integer idInstituicao);
 
-    
-    @Query(value = "SELECT d.id_usuario, d.id_dia_semana, d.id_turno, d.semestre, d.ano " +
-            "FROM disponibilidade d " +
-            "WHERE d.id_usuario = :idUsuario " +
-            "AND d.ano = :ano " +
-            "AND d.semestre = :semestre " +
-            "AND d.id_instituicao = :idInstituicao", nativeQuery = true)
-    List<Disponibilidade> findDisponibilidadeByUsuarioIdAnoSemestreInstituicao(
-            @Param("idUsuario") Integer idUsuario,
-            @Param("ano") Integer ano,
-            @Param("semestre") Integer semestre,
-            @Param("idInstituicao") Integer idInstituicao);
+	@Query(value = "SELECT d.* FROM disponibilidade d "
+			+ "WHERE d.ano = :ano AND d.semestre = :semestre AND d.id_instituicao = :idInstituicao", nativeQuery = true)
+	List<Disponibilidade> findDisponibilidadeByAnoSemestreInstituicao(@Param("ano") Integer ano,
+			@Param("semestre") Integer semestre, @Param("idInstituicao") Integer idInstituicao);
 
+	// ===== Buscar disponibilidades filtrando pela coordenação vinculada =====
+	@Query(value = """
+			SELECT d.*
+			FROM disponibilidade d
+			JOIN coordenacao_vinculo cv
+			  ON cv.id_usuario = d.id_usuario
+			 AND cv.id_instituicao = d.id_instituicao
+			WHERE d.ano = :ano
+			  AND d.semestre = :semestre
+			  AND d.id_instituicao = :idInstituicao
+			  AND cv.id_coordenacao = :idCoordenacao
+			""", nativeQuery = true)
+	List<Disponibilidade> findDisponibilidadeByAnoSemestreInstituicaoCoordenacao(@Param("ano") Integer ano,
+			@Param("semestre") Integer semestre, @Param("idInstituicao") Integer idInstituicao,
+			@Param("idCoordenacao") Integer idCoordenacao);
 
-//     @Query(value = "SELECT d.id_usuario, d.id_dia_semana, d.id_turno, d.semestre, d.ano " +
-//             "FROM disponibilidade d " +
-//             "WHERE d.ano = :ano " +
-//             "AND d.semestre = :semestre " +
-//             "AND d.id_instituicao = :idInstituicao", nativeQuery = true)
-//     List<Disponibilidade> findDisponibilidadeByAnoSemestreInstituicao(
-//             @Param("ano") Integer ano,
-//             @Param("semestre") Integer semestre,
-//             @Param("idInstituicao") Integer idInstituicao);
-
-
-    @Query(value = "SELECT d.id_disponibilidade, d.id_usuario, d.id_dia_semana, d.id_turno, d.semestre, d.ano, d.id_instituicao " +
-            "FROM disponibilidade d " +
-            "WHERE d.ano = :ano " +
-            "AND d.semestre = :semestre " +
-            "AND d.id_instituicao = :idInstituicao", nativeQuery = true)
-    List<Disponibilidade> findDisponibilidadeByAnoSemestreInstituicao(
-            @Param("ano") Integer ano,
-            @Param("semestre") Integer semestre,
-            @Param("idInstituicao") Integer idInstituicao);
-    
 }

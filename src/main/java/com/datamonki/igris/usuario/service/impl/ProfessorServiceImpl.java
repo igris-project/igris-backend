@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
-import com.datamonki.igris.usuario.model.PerfilEnum;
+import com.datamonki.igris.usuario.model.PerfilEnum; 
 import com.datamonki.igris.usuario.repository.UsuarioRepository;
 import com.datamonki.igris.usuario.service.ProfessorService;
 
