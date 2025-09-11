@@ -2,7 +2,9 @@ package com.datamonki.igris.microservices.sunny;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,7 +39,7 @@ public class MainController {
 	}
 
 	@PostMapping("/gerar-grade")
-	public ResponseEntity<GradeResponse> gerarGrade(){
+	public ResponseEntity<GradeResponse> gerarGrade() {
 		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
 		GradeRequest request = new GradeRequest();
 		request.setLoginUsuarioAlvo(usuarioLogado.getLogin());
@@ -48,11 +50,45 @@ public class MainController {
 		GradeResponse resposta = sunnyClient.gerarGrade(request);
 		return ResponseEntity.ok(resposta);
 	}
+
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
+	@PostMapping("/gerar-grade/admin/{ano}/{semestre}/{idInstituicao}")
+	public ResponseEntity<GradeResponse> gerarGradeAdmin(@PathVariable Integer ano, @PathVariable Integer semestre,
+			@PathVariable Integer idInstituicao) {
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+		GradeRequest request = new GradeRequest();
+		request.setLoginUsuarioAlvo(usuarioLogado.getLogin());
+		request.setDisponibilidades(
+				disponibilidadeRepository.findDisponibilidadeByAnoSemestreInstituicao(ano, semestre, idInstituicao));
+		request.setTurmas(turmaRepository.findAll());
+		request.setMatrizes(matrizRepository.findAll());
+		request.setUsuariosDisciplinas(usuarioDisciplinaRepository.findAll());
+		GradeResponse resposta = sunnyClient.gerarGrade(request);
+		return ResponseEntity.ok(resposta);
+	}
+ 
+	@PreAuthorize("hasAnyAuthority('ACESSO_COORDENADOR')")
+	@PostMapping("/gerar-grade/coordenador/{ano}/{semestre}")
+	public ResponseEntity<GradeResponse> gerarGradeCoordenador(@PathVariable Integer ano, @PathVariable Integer semestre,
+			@PathVariable Integer idInstituicao) {
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+		GradeRequest request = new GradeRequest();
+		request.setLoginUsuarioAlvo(usuarioLogado.getLogin());
+		request.setDisponibilidades(disponibilidadeRepository.findDisponibilidadeByAnoSemestreInstituicao(ano, semestre, usuarioLogado.getIdInstituicao()));
+		request.setTurmas(turmaRepository.findAll());
+		request.setMatrizes(matrizRepository.findAll());
+		request.setUsuariosDisciplinas(usuarioDisciplinaRepository.findAll());
+		GradeResponse resposta = sunnyClient.gerarGrade(request);
+		return ResponseEntity.ok(resposta);
+	}
 	
-    @GetMapping("/home")
-    public ResponseEntity<String> sunnyHome() {
-        // Chama o endpoint /sunny do microservice Sunny
-        String resposta = sunnyClient.getHome();
-        return ResponseEntity.ok(resposta);
-    }
+	
+	
+	
+	@GetMapping("/home")
+	public ResponseEntity<String> sunnyHome() {
+		// Chama o endpoint /sunny do microservice Sunny
+		String resposta = sunnyClient.getHome();
+		return ResponseEntity.ok(resposta);
+	}
 }
