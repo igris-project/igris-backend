@@ -207,3 +207,16 @@ CREATE TABLE feedback_categoria (
     FOREIGN KEY (id_feedback) REFERENCES feedback(id_feedback) ON DELETE CASCADE,
     FOREIGN KEY (id_categoria) REFERENCES categorias_feedback(id) ON DELETE CASCADE
 );
+
+CREATE TABLE coordenacao_vinculo (
+    id_coordenacao_vinculo SERIAL PRIMARY KEY,
+    id_usuario BIGINT NOT NULL,
+    id_coordenacao INTEGER NOT NULL,
+    id_instituicao INTEGER NOT NULL,
+    prioridade INTEGER NOT NULL DEFAULT 1,
+    CONSTRAINT uq_uci UNIQUE (id_usuario, id_coordenacao, id_instituicao),
+    CONSTRAINT fk_uci_usuario      FOREIGN KEY (id_usuario)     REFERENCES usuario(id_usuario) ON DELETE CASCADE,
+    CONSTRAINT fk_uci_coordenacao  FOREIGN KEY (id_coordenacao) REFERENCES coordenacao(id_coordenacao) ON DELETE CASCADE,
+    CONSTRAINT fk_uci_instituicao  FOREIGN KEY (id_instituicao) REFERENCES instituicao(id_instituicao) ON DELETE CASCADE,
+    CONSTRAINT ck_uci_prioridade CHECK (prioridade >= 1)
+);
