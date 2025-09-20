@@ -66,10 +66,10 @@ public interface DisponibilidadeRepository extends JpaRepository<Disponibilidade
 			@Param("ano") Integer ano, @Param("semestre") Integer semestre,
 			@Param("idInstituicao") Integer idInstituicao);
 
-	@Query(value = "SELECT d.* FROM disponibilidade d "
-			+ "WHERE d.ano = :ano AND d.semestre = :semestre AND d.id_instituicao = :idInstituicao", nativeQuery = true)
-	List<Disponibilidade> findDisponibilidadeByAnoSemestreInstituicao(@Param("ano") Integer ano,
-			@Param("semestre") Integer semestre, @Param("idInstituicao") Integer idInstituicao);
+			@Query("SELECT d FROM Disponibilidade d JOIN FETCH d.usuarioProfessor u " +
+			"WHERE d.ano = :ano AND d.semestre = :semestre AND d.instituicao.id = :idInstituicao")
+	 List<Disponibilidade> findDisponibilidadeByAnoSemestreInstituicao(@Param("ano") Integer ano,
+			 @Param("semestre") Integer semestre, @Param("idInstituicao") Integer idInstituicao);
 
 	// ===== Buscar disponibilidades filtrando pela coordenação vinculada =====
 	@Query(value = """
