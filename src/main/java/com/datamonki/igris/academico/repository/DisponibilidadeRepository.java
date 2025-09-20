@@ -82,9 +82,27 @@ public interface DisponibilidadeRepository extends JpaRepository<Disponibilidade
 			  AND d.semestre = :semestre
 			  AND d.id_instituicao = :idInstituicao
 			  AND cv.id_coordenacao = :idCoordenacao
+			  ORDER BY cv.prioridade
 			""", nativeQuery = true)
 	List<Disponibilidade> findDisponibilidadeByAnoSemestreInstituicaoCoordenacao(@Param("ano") Integer ano,
 			@Param("semestre") Integer semestre, @Param("idInstituicao") Integer idInstituicao,
 			@Param("idCoordenacao") Integer idCoordenacao);
+	
+	@Query(value = """
+			SELECT d.*
+			FROM disponibilidade d
+			JOIN coordenacao_vinculo cv
+			  ON cv.id_usuario = d.id_usuario
+			 AND cv.id_instituicao = d.id_instituicao
+			WHERE d.ano = :ano
+			  AND d.semestre = :semestre
+			  AND d.id_instituicao = :idInstituicao
+			  AND cv.id_coordenacao = :idCoordenacao
+			  AND cv.prioridade = 1
+			""", nativeQuery = true)
+	List<Disponibilidade> findDisponibilidadeByAnoSemestreInstituicaoCoordenacaoUnica(@Param("ano") Integer ano,
+			@Param("semestre") Integer semestre, @Param("idInstituicao") Integer idInstituicao,
+			@Param("idCoordenacao") Integer idCoordenacao);
+	
 
 }

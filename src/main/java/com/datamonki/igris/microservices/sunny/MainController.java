@@ -16,8 +16,10 @@ import com.datamonki.igris.academico.repository.TurmaRepository;
 import com.datamonki.igris.microservices.sunny.dto.GradeRequest;
 import com.datamonki.igris.microservices.sunny.dto.GradeResponse;
 import com.datamonki.igris.security.CustomUserDetailService;
+import com.datamonki.igris.usuario.dto.UsuarioCoordenadorDto;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
 import com.datamonki.igris.usuario.repository.UsuarioDisciplinaRepository;
+import com.datamonki.igris.usuario.repository.UsuarioRepository;
 
 @RestController
 @RequestMapping("/sunny")
@@ -33,6 +35,8 @@ public class MainController {
 	private TurmaRepository turmaRepository;
 	@Autowired
 	private UsuarioDisciplinaRepository usuarioDisciplinaRepository;
+	@Autowired
+	private UsuarioRepository usuarioRepository;
 
 	public MainController(SunnyClient sunnyClient) {
 		this.sunnyClient = sunnyClient;
@@ -66,22 +70,63 @@ public class MainController {
 		GradeResponse resposta = sunnyClient.gerarGrade(request);
 		return ResponseEntity.ok(resposta);
 	}
- 
+
 	@PreAuthorize("hasAnyAuthority('ACESSO_COORDENADOR')")
 	@PostMapping("/gerar-grade/coordenador/{ano}/{semestre}")
-	public ResponseEntity<GradeResponse> gerarGradeCoordenador(@PathVariable Integer ano, @PathVariable Integer semestre,
-			@PathVariable Integer idInstituicao) {
+	public ResponseEntity<GradeResponse> gerarGradeCoordenadorTodosProfessores(@PathVariable Integer ano,
+			@PathVariable Integer semestre) {
 		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
 		GradeRequest request = new GradeRequest();
 		request.setLoginUsuarioAlvo(usuarioLogado.getLogin());
-		request.setDisponibilidades(disponibilidadeRepository.findDisponibilidadeByAnoSemestreInstituicao(ano, semestre, usuarioLogado.getIdInstituicao()));
+		request.setDisponibilidades(disponibilidadeRepository.findDisponibilidadeByAnoSemestreInstituicao(ano, semestre,
+				usuarioLogado.getIdInstituicao()));
 		request.setTurmas(turmaRepository.findAll());
 		request.setMatrizes(matrizRepository.findAll());
 		request.setUsuariosDisciplinas(usuarioDisciplinaRepository.findAll());
 		GradeResponse resposta = sunnyClient.gerarGrade(request);
 		return ResponseEntity.ok(resposta);
 	}
+
+	@PreAuthorize("hasAnyAuthority('ACESSO_COORDENADOR')")
+	@PostMapping("/gerar-grade/coordenador/{ano}/{semestre}")
+	public ResponseEntity<GradeResponse> gerarGradeCoordenadorProfessoresDaCoordenacao(@PathVariable Integer ano,
+			@PathVariable Integer semestre) {
+
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+		UsuarioCoordenadorDto coordenador = usuarioRepository
+				.findCoordenadorByUsuarioAndInstituicao(usuarioLogado.getLogin(), usuarioLogado.getIdInstituicao());
+
+		GradeRequest request = new GradeRequest();
+		request.setLoginUsuarioAlvo(usuarioLogado.getLogin());
+		request.setDisponibilidades(disponibilidadeRepository.findDisponibilidadeByAnoSemestreInstituicaoCoordenacao(ano, semestre,
+				coordenador.idInstituicao(), coordenador.idCoordenacao()));
+		request.setTurmas(turmaRepository.findAll());
+		request.setMatrizes(matrizRepository.findAll());
+		request.setUsuariosDisciplinas(usuarioDisciplinaRepository.findAll());
+		GradeResponse resposta = sunnyClient.gerarGrade(request);
+		return ResponseEntity.ok(resposta);
+	}
+
 	
+	@PreAuthorize("hasAnyAuthority('ACESSO_COORDENADOR')")
+	@PostMapping("/gerar-grade/coordenador/{ano}/{semestre}")
+	public ResponseEntity<GradeResponse> gerarGradeCoordenadorProfessoresDaCoordenacaoUnicos(@PathVariable Integer ano,
+			@PathVariable Integer semestre) {
+
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+		UsuarioCoordenadorDto coordenador = usuarioRepository
+				.findCoordenadorByUsuarioAndInstituicao(usuarioLogado.getLogin(), usuarioLogado.getIdInstituicao());
+
+		GradeRequest request = new GradeRequest();
+		request.setLoginUsuarioAlvo(usuarioLogado.getLogin());
+		request.setDisponibilidades(disponibilidadeRepository.findDisponibilidadeByAnoSemestreInstituicaoCoordenacaoUnica(ano, semestre,
+				coordenador.idInstituicao(), coordenador.idCoordenacao()));
+		request.setTurmas(turmaRepository.findAll());
+		request.setMatrizes(matrizRepository.findAll());
+		request.setUsuariosDisciplinas(usuarioDisciplinaRepository.findAll());
+		GradeResponse resposta = sunnyClient.gerarGrade(request);
+		return ResponseEntity.ok(resposta);
+	}
 	
 	
 	

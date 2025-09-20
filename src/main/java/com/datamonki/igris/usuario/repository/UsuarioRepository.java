@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.datamonki.igris.usuario.dto.UsuarioCoordenadorDto;
 import com.datamonki.igris.usuario.model.Usuario;
 
 import jakarta.transaction.Transactional;
@@ -24,7 +25,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
     List<Usuario> findByPerfilNomeAndInstituicaoId(@Param("perfilNome") String perfilNome,
                                             @Param("idInstituicao") Integer idInstituicao);
 
-
+    
     Boolean existsByLogin(String login);
 
     @Modifying
@@ -42,4 +43,28 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
     boolean existsByLoginAndPerfilAndInstituicao(@Param("login") String login,
                                                  @Param("perfil") String perfil,
                                                  @Param("instituicao") String instituicao);
+    
+    
+    @Query("""
+    	    SELECT new com.datamonki.igris.usuario.dto.UsuarioCoordenadorDto(
+    	        u.idUsuario,
+    	        u.login,
+    	        u.nome,
+    	        cci.idCoordenacao,
+    	        co.nome,
+    	        i.idInstituicao,
+    	        i.nome
+    	    )
+    	    FROM Usuario u
+    	    JOIN CoordenadorCursoInstituicao cci ON u.idUsuario = cci.idUsuario
+    	    JOIN Coordenacao co ON cci.idCoordenacao = co.idCoordenacao
+    	    JOIN Instituicao i ON cci.idInstituicao = i.idInstituicao
+    	    WHERE u.login = :login
+    	      AND cci.idInstituicao = :idInstituicao
+    	""")
+    	UsuarioCoordenadorDto findCoordenadorByUsuarioAndInstituicao(@Param("login") String login,
+    	                                                             @Param("idInstituicao") Integer idInstituicao);
+
+    
+    
 }
