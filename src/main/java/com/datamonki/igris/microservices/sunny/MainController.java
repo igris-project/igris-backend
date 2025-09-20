@@ -6,7 +6,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -69,12 +68,11 @@ public class MainController {
  
 	@PreAuthorize("hasAnyAuthority('ACESSO_COORDENADOR')")
 	@PostMapping("/gerar-grade/coordenador/{ano}/{semestre}")
-	public ResponseEntity<GradeResponse> gerarGradeCoordenador(@PathVariable Integer ano, @PathVariable Integer semestre,
-			@PathVariable Integer idInstituicao) {
+	public ResponseEntity<GradeResponse> gerarGradeCoordenador(@PathVariable Integer ano, @PathVariable Integer semestre) {
 		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
 		GradeRequest request = new GradeRequest();
 		request.setLoginUsuarioAlvo(usuarioLogado.getLogin());
-		request.setDisponibilidades(disponibilidadeRepository.findDisponibilidadeByAnoSemestreInstituicao(ano, semestre, usuarioLogado.getIdInstituicao()));
+		request.setDisponibilidades(disponibilidadeRepository.findDisponibilidadeByAnoSemestreInstituicaoCoordenacao(ano, semestre, 2, 1));
 		request.setTurmas(turmaRepository.findAll());
 		request.setMatrizes(matrizRepository.findAll());
 		request.setUsuariosDisciplinas(usuarioDisciplinaRepository.findAll());
