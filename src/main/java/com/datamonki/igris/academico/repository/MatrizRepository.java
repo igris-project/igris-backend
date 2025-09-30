@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,4 +39,11 @@ public interface MatrizRepository extends JpaRepository<Matriz, Integer> {
     List<Matriz> findByCoordenacoesAnoSemestreInstituicao(@Param("idsCoordenacao") List<Integer> idsCoordenacao,
             @Param("ano") Integer ano, @Param("semestre") Integer semestre,
             @Param("idInstituicao") Integer idInstituicao);
+
+    @Query("SELECT m FROM Matriz m " +
+            "JOIN FETCH m.turma t " +
+            "JOIN FETCH m.disciplina d")
+    @Override
+	@NonNull
+    List<Matriz> findAll();
 }

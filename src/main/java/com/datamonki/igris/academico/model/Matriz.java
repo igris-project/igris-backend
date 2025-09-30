@@ -2,6 +2,7 @@ package com.datamonki.igris.academico.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -26,11 +27,11 @@ public class Matriz {
     @Column(name = "id_matriz")
     private Integer idMatriz;
    
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_turma", nullable = false)
     private Turma turma;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_disciplina", nullable = false)
     private Disciplina disciplina;
     

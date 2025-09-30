@@ -1,7 +1,5 @@
 package com.datamonki.igris.microservices.sunny;
 
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,8 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.datamonki.igris.academico.repository.DisponibilidadeRepository;
 import com.datamonki.igris.academico.repository.MatrizRepository;
 import com.datamonki.igris.academico.repository.TurmaRepository;
-import com.datamonki.igris.instituicao.model.CoordenacaoVinculo;
-import com.datamonki.igris.instituicao.repository.CoordenacaoVinculoRepository;
 import com.datamonki.igris.microservices.sunny.dto.GradeRequest;
 import com.datamonki.igris.microservices.sunny.dto.GradeResponse;
 import com.datamonki.igris.security.CustomUserDetailService;
@@ -41,8 +37,6 @@ public class MainController {
 	private TurmaRepository turmaRepository;
 	@Autowired
 	private UsuarioDisciplinaRepository usuarioDisciplinaRepository;
-	@Autowired
-	private CoordenacaoVinculoRepository coordenacaoVinculoRepository;
 
 	public MainController(SunnyClient sunnyClient) {
 		this.sunnyClient = sunnyClient;
@@ -95,8 +89,8 @@ public class MainController {
 		var matrizes = matrizRepository.findAll();
 		request.setMatrizes(matrizRepository.findAll());
 		
-		var usuariosDisciplinas = usuarioDisciplinaRepository.findByCoordenacoesAndInstituicao(1, 2);
-		request.setUsuariosDisciplinas(usuarioDisciplinaRepository.findByCoordenacoesAndInstituicao(1, 2));
+		var usuariosDisciplinas = usuarioDisciplinaRepository.findByCoordenacaoAndInstituicao(1, 2);
+		request.setUsuariosDisciplinas(usuarioDisciplinaRepository.findByCoordenacaoAndInstituicao(1, 2));
 
 		logger.info("[DIAGNÓSTICO API] Encontradas {} disponibilidades no banco.", disponibilidades.size());
 		logger.info("[DIAGNÓSTICO API] Encontradas {} turmas no banco.", turmas.size());

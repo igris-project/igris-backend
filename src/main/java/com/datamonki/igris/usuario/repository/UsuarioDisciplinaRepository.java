@@ -25,9 +25,9 @@ public interface UsuarioDisciplinaRepository extends JpaRepository<UsuarioDiscip
     @Query(value = """
                 SELECT DISTINCT ud.* FROM usuario_disciplina ud
                 JOIN coordenacao_vinculo cv ON ud.id_usuario = cv.id_usuario
-                WHERE cv.id_coordenacao IN :idsCoordenacao
+                WHERE cv.id_coordenacao = :idCoordenacao
                 AND cv.id_instituicao = :idInstituicao
             """, nativeQuery = true)
-    List<UsuarioDisciplina> findByCoordenacoesAndInstituicao(@Param("idsCoordenacao") List<Integer> idsCoordenacao,
+    List<UsuarioDisciplina> findByCoordenacaoAndInstituicao(@Param("idCoordenacao") Integer idCoordenacao,
             @Param("idInstituicao") Integer idInstituicao);
 }
