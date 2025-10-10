@@ -22,7 +22,7 @@ public class Turno {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_turno")
-    private Integer id;
+    private Integer idTurno;
 
     @Column(name = "descricao")
     private String descricao;
