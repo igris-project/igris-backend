@@ -1,6 +1,7 @@
 package com.datamonki.igris.academico.controller;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -18,7 +19,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.datamonki.igris.academico.dto.TurmaDto;
 import com.datamonki.igris.academico.model.Turma;
 import com.datamonki.igris.academico.service.TurmaService;
+import com.datamonki.igris.common.response.ApiErrorResponse;
 import com.datamonki.igris.common.response.ApiResponse;
+import com.datamonki.igris.instituicao.model.Coordenacao;
+import com.datamonki.igris.instituicao.service.CoordenacaoService;
 import com.datamonki.igris.security.CustomUserDetailService;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
 
@@ -28,6 +32,9 @@ public class TurmaController {
 
 	@Autowired
 	private TurmaService turmaService;
+
+	@Autowired
+	private CoordenacaoService coordenacaoService;
 
 	@PostMapping
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
@@ -117,11 +124,18 @@ public class TurmaController {
 
 	@PreAuthorize("hasAnyAuthority('ACESSO_COORDENADOR')")
 	@GetMapping("/coordenacao/coordenadores")
-	public ResponseEntity<Object> getByCoordenorLogado(@PathVariable Integer idCoordenacao) {
+	public ResponseEntity<Object> getByCoordenadorLogado() {
 		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
-		
-		
-		List<Turma> turmas = turmaService.getByIdCoordenacao(idCoordenacao);
+		Optional<Coordenacao> coordenacao = coordenacaoService
+				.getCoordenacaoByCoordenadorAndInstituicao(usuarioLogado.getId(), usuarioLogado.getIdInstituicao());
+		if (coordenacao.isEmpty()) {
+		      ApiErrorResponse.Builder errorBuilder = new ApiErrorResponse.Builder(
+		                HttpStatus.NOT_FOUND.value(),
+		                "Nenhuma coordenação encontrada para este usuário"
+		        );
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorBuilder);
+		}
+		List<Turma> turmas = turmaService.getByIdCoordenacao(coordenacao.get().getIdCoordenacao());
 
 		ApiResponse<List<Turma>> response = ApiResponse.successForList("Turmas encontradas com sucesso", turmas);
 

@@ -2,6 +2,7 @@ package com.datamonki.igris.instituicao.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
     import org.springframework.stereotype.Service;
@@ -107,4 +108,11 @@ public class CoordenacaoServiceImpl implements CoordenacaoService {
         coordenacaoRepository.deleteAll();
         return coordenacoes;
     }
+    
+    @Override
+    public Optional<Coordenacao> getCoordenacaoByCoordenadorAndInstituicao(Integer idCoordenador, Integer idInstituicao) {
+        return coordenacaoRepository.findCoordenacaoByCoordenadorAndInstituicao(idCoordenador, idInstituicao);
+    }
+
+    
 }
