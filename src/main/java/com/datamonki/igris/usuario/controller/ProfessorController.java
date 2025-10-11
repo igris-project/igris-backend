@@ -20,6 +20,7 @@ import com.datamonki.igris.security.CustomUserDetailService;
 import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
 import com.datamonki.igris.usuario.dto.UsuarioDto;
 import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
+import com.datamonki.igris.usuario.dto.UsuarioProfessorCompletoDto;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
 import com.datamonki.igris.usuario.model.PerfilEnum;
 import com.datamonki.igris.usuario.model.Usuario;
@@ -31,49 +32,61 @@ import com.datamonki.igris.usuario.service.UsuarioService;
 public class ProfessorController {
 	@Autowired
 	private ProfessorService professorService;
-	
+
 	@Autowired
 	private UsuarioService usuarioService;
-	
-    private static final Logger logger = LoggerFactory.getLogger(ProfessorController.class);
-	
+
+	private static final Logger logger = LoggerFactory.getLogger(ProfessorController.class);
+
 	private UsuarioSecurityDto usuarioLogado() {
-        return CustomUserDetailService.getAuthenticatedUser();
-    }
-	
+		return CustomUserDetailService.getAuthenticatedUser();
+	}
+
 	@GetMapping("/{idInstituicao}")
 	@PreAuthorize("hasRole('ACESSO_ADMIN')")
-	public ResponseEntity<Object> getAllProfessorForAnyInstitution(@PathVariable Integer idInstituicao){
+	public ResponseEntity<Object> getAllProfessorForAnyInstitution(@PathVariable Integer idInstituicao) {
 		List<UsuarioOverViewDto> usuarios = professorService.getAllUsuariosProfessor(idInstituicao);
-		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse.successForList("Usuários encontrados com sucesso", usuarios);
+		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse.successForList("Usuários encontrados com sucesso",
+				usuarios);
 
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-	
-	
+
 	@PreAuthorize("hasRole('ACESSO_ADMIN') or hasRole('ACESSO_COORDENADOR')")
 	@GetMapping
-	public ResponseEntity<Object> getAllProfessorForOwnInstitution(){
+	public ResponseEntity<Object> getAllProfessorForOwnInstitution() {
 		UsuarioSecurityDto usuario = usuarioLogado();
 		logger.info(usuario.getPerfilAtivo());
 		List<UsuarioOverViewDto> usuarios = professorService.getAllUsuariosProfessor(usuario.getIdInstituicao());
-		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse.successForList("Usuários encontrados com sucesso", usuarios);
+		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse.successForList("Usuários encontrados com sucesso",
+				usuarios);
 
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-	
 
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
 	@PostMapping
-	public ResponseEntity<Object> saveProfessorForOwnInstitution(@RequestBody UsuarioComEmailDto usuarioDto){
+	public ResponseEntity<Object> saveProfessorForOwnInstitution(@RequestBody UsuarioComEmailDto usuarioDto) {
 		UsuarioSecurityDto usuarioLogado = usuarioLogado();
-		
-		Usuario usuario = usuarioService.saveComPerfil(usuarioDto, PerfilEnum.ACESSO_PROFESSOR, usuarioLogado.getIdInstituicao());
+
+		Usuario usuario = usuarioService.saveComPerfil(usuarioDto, PerfilEnum.ACESSO_PROFESSOR,
+				usuarioLogado.getIdInstituicao());
 		ApiResponse<Usuario> response = ApiResponse.success("Usuário criado com sucesso", usuario);
 
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
-	
-	
-	
+
+	@PreAuthorize("hasRole('ACESSO_ADMIN') or hasRole('ACESSO_COORDENADOR')")
+	@GetMapping("completo/{idUsuario}")
+	public ResponseEntity<Object> getProfessorCompletoByIdUsuario(@PathVariable Integer idUsuario) {
+		UsuarioSecurityDto usuarioLogado = usuarioLogado();
+		logger.info(usuarioLogado.getPerfilAtivo());
+		UsuarioProfessorCompletoDto usuario = professorService.getUsuarioProfessorCompleto(idUsuario,
+				usuarioLogado.getIdInstituicao());
+		ApiResponse<UsuarioProfessorCompletoDto> response = ApiResponse.success("Usuários encontrados com sucesso",
+				usuario);
+
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
 }
