@@ -1,6 +1,7 @@
 package com.datamonki.igris.instituicao.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.datamonki.igris.instituicao.dto.CoordenacaoDto;
 import com.datamonki.igris.instituicao.model.Coordenacao;
@@ -24,4 +25,8 @@ public interface CoordenacaoService {
 
     //Deletar todas as coordenacoes
     List<Coordenacao> deleteAll();
+    
+    Optional<Coordenacao> getCoordenacaoByCoordenadorAndInstituicao(Integer idCoordenador, Integer idInstituicao);
+    
+    
 }

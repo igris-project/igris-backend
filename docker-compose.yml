@@ -6,7 +6,7 @@ services:
     container_name: postgres_db
     restart: always
     ports:
-      - "5433:5432"
+      - "5434:5432"
     environment:
       POSTGRES_DB: igris
       POSTGRES_USER: postgres
@@ -14,8 +14,8 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       # - ./init:/docker-entrypoint-initdb.d
-      - ./backend/init/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql # Criação das tabelas
-      - ./backend/init/data.sql:/docker-entrypoint-initdb.d/02-data.sql # Inserção de dados iniciais
+      - ./init/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql # Criação das tabelas
+      - ./init/data.sql:/docker-entrypoint-initdb.d/02-data.sql # Inserção de dados iniciais
 
   app:
     build: .

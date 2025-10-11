@@ -38,4 +38,19 @@ public interface TurmaRepository extends JpaRepository<Turma, Integer> {
 	@Override
 	@NonNull
 	List<Turma> findAll();
+
+	@Query(value = "SELECT t FROM Turma t " + "JOIN FETCH t.curso c " + "JOIN FETCH t.turno tu "
+			+ "JOIN FETCH t.instituicao i WHERE t.turno.idTurno = :idTurno")
+	List<Turma> findByIdTurno(@Param("idTurno") Integer idTurno);
+
+	@Query(value = """
+			    SELECT DISTINCT t.*
+			    FROM turma t
+			    INNER JOIN coordenador_curso_instituicao cci
+			        ON cci.id_curso = t.id_curso
+			       AND cci.id_instituicao = t.id_instituicao
+			    WHERE cci.id_coordenacao = :idCoordenacao
+			""", nativeQuery = true)
+	List<Turma> findTurmasByCoordenacao(@Param("idCoordenacao") Integer idCoordenacao);
+
 }
