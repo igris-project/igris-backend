@@ -297,10 +297,17 @@ INSERT INTO usuario (id_usuario, nome, login, senha) VALUES
 (244, 'Wilson Amaral Martins', 'wilson.martins', 'default'),
 (245, 'Wilson Gustavo Cral', 'wilson.cral', 'default'),
 (246, 'Yuri Coelho Dias', 'yuri.dias', 'default'),
-(247, 'Yuri Gustavo de Sousa Barbalho', 'yuri.barbalho', 'default');
-
+(247, 'Yuri Gustavo de Sousa Barbalho', 'yuri.barbalho', 'default'),
+(248, 'Weslley Wilker Oliveira da Costa', 'wilker.monkiz', 'default'),
+(249, 'João Pedro Marques Boa Sorte Soares', 'jp.boasorte', 'default'),
+(250, 'Anderson Gabriel da Silva Campos', 'anderson.dutste', 'default'),
+(251, 'João Victor Vieira Matos','joao.victor', 'default');
 
 INSERT INTO usuario_perfil (id_usuario, id_perfil, id_instituicao, email_usuario, ativo) VALUES
+(248, 1, 1, 'weslleywilker10@gmail.com', true),
+(249, 1, 1, 'joaoboasorte1579@gmail.com', true),
+(250, 1, 1, 'ab13022004@gmail.com', true),
+(251, 1, 1, 'joaovictor27032004udf@gmail.com', true),
 (2, 3, 2, 'adriana.silva@udf.edu.br', true),
 (3, 3, 2, 'adriana.nozima@udf.edu.br', true),
 (4, 3, 2, 'adriano.leite@udf.edu.br', true),
@@ -4544,7 +4551,8 @@ INSERT INTO categorias_feedback (nome, descricao) VALUES
 
 
 INSERT INTO tipo_link (descricao) VALUES
-('Cadastrar novo usuário');
+('Cadastrar novo usuário'),
+('Trocar senha');
 
 -- ========= ATUALIZAÇÃO DAS SEQUENCES =========
 -- Garante que os próximos IDs gerados automaticamente não entrem em conflito com os dados inseridos manualmente.

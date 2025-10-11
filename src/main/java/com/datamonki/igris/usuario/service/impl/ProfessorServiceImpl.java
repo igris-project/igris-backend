@@ -27,82 +27,78 @@ public class ProfessorServiceImpl implements ProfessorService {
 	private UsuarioRepository usuarioRepository;
 
 	@Override
-	public List<UsuarioOverViewDto> getAllUsuariosProfessor(Integer idInstituicao){
-		//Usuario usuarioLogado = AuthController.getAuthenticatedUser();	
-		List <UsuarioOverViewDto> usuarios = usuarioRepository.findByPerfilNomeAndInstituicaoId(PerfilEnum.ACESSO_PROFESSOR.getNome(), idInstituicao).stream()
-				.map(usuario->new UsuarioOverViewDto(usuario)).
-				collect(Collectors.toList());
-		
+	public List<UsuarioOverViewDto> getAllUsuariosProfessor(Integer idInstituicao) {
+		// Usuario usuarioLogado = AuthController.getAuthenticatedUser();
+		List<UsuarioOverViewDto> usuarios = usuarioRepository
+				.findByPerfilNomeAndInstituicaoId(PerfilEnum.ACESSO_PROFESSOR.getNome(), idInstituicao).stream()
+				.map(usuario -> new UsuarioOverViewDto(usuario)).collect(Collectors.toList());
+
 		return usuarios;
 	}
-	
+
 	@Override
 	public UsuarioProfessorCompletoDto getUsuarioProfessorCompleto(Integer idUsuario, Integer idInstituicao) {
 
-	    List<Object[]> rows = usuarioRepository.findUsuarioProfessorCompleto(idUsuario, idInstituicao);
+		List<Object[]> rows = usuarioRepository.findUsuarioProfessorCompleto(idUsuario, idInstituicao);
 
-	    if (rows.isEmpty()) {
-	        throw new EntityNotFoundException("Usuário não encontrado ou não possui perfil de professor nessa instituição.");
-	    }
+		if (rows.isEmpty()) {
+			throw new EntityNotFoundException(
+					"Usuário não encontrado ou não possui perfil de professor nessa instituição.");
+		}
 
-	    Object[] first = rows.get(0);
-	    Integer id = ((Number) first[0]).intValue();
-	    String nome = (String) first[1];
-	    String email = (String) first[2];
+		Object[] first = rows.get(0);
+		Integer id = ((Number) first[0]).intValue();
+		String nome = (String) first[1];
+		String email = (String) first[2];
 
-	    // Usa Map para evitar duplicatas
-	    Map<Integer, Disciplina> disciplinas = new LinkedHashMap<>();
-	    Map<Integer, Disponibilidade> disponibilidades = new LinkedHashMap<>();
+		// Usa Map para evitar duplicatas
+		Map<Integer, Disciplina> disciplinas = new LinkedHashMap<>();
+		Map<Integer, Disponibilidade> disponibilidades = new LinkedHashMap<>();
 
-	    for (Object[] row : rows) {
-	        // Disponibilidade
-	        if (row[3] != null) {
-	            Integer idDisp = ((Number) row[3]).intValue();
-	            if (!disponibilidades.containsKey(idDisp)) {
-	                Disponibilidade disp = new Disponibilidade();
-	                disp.setIdDisponibilidade(idDisp);
-	                disp.setAno((Integer) row[4]);
-	                disp.setSemestre((Integer) row[5]);
+		for (Object[] row : rows) {
+			// Disponibilidade
+			if (row[3] != null) {
+				Integer idDisp = ((Number) row[3]).intValue();
+				if (!disponibilidades.containsKey(idDisp)) {
+					Disponibilidade disp = new Disponibilidade();
+					disp.setIdDisponibilidade(idDisp);
+					disp.setAno((Integer) row[4]);
+					disp.setSemestre((Integer) row[5]);
 
-	                // DiaSemana
-	                if (row[6] != null) {
-	                    DiaSemana dia = new DiaSemana();
-	                    dia.setIdDiaSemana(((Number) row[6]).intValue());
-	                    dia.setDescricao((String) row[7]);
-	                    disp.setDiaSemana(dia);
-	                }
+					// DiaSemana
+					if (row[6] != null) {
+						DiaSemana dia = new DiaSemana();
+						dia.setIdDiaSemana(((Number) row[6]).intValue());
+						dia.setDescricao((String) row[7]);
+						disp.setDiaSemana(dia);
+					}
 
-	                // Turno
-	                if (row[8] != null) {
-	                    Turno turno = new Turno();
-	                    turno.setIdTurno(((Number) row[8]).intValue());
-	                    turno.setDescricao((String) row[9]);
-	                    disp.setTurno(turno);
-	                }
+					// Turno
+					if (row[8] != null) {
+						Turno turno = new Turno();
+						turno.setIdTurno(((Number) row[8]).intValue());
+						turno.setDescricao((String) row[9]);
+						disp.setTurno(turno);
+					}
 
-	                disponibilidades.put(idDisp, disp);
-	            }
-	        }
+					disponibilidades.put(idDisp, disp);
+				}
+			}
 
-	        // Disciplina
-	        if (row[10] != null) {
-	            Integer idDisc = ((Number) row[10]).intValue();
-	            if (!disciplinas.containsKey(idDisc)) {
-	                Disciplina disc = new Disciplina();
-	                disc.setIdDisciplina(idDisc);
-	                disc.setNome((String) row[11]);
-	                disciplinas.put(idDisc, disc);
-	            }
-	        }
-	    }
+			// Disciplina
+			if (row[10] != null) {
+				Integer idDisc = ((Number) row[10]).intValue();
+				if (!disciplinas.containsKey(idDisc)) {
+					Disciplina disc = new Disciplina();
+					disc.setIdDisciplina(idDisc);
+					disc.setNome((String) row[11]);
+					disciplinas.put(idDisc, disc);
+				}
+			}
+		}
 
-	    return new UsuarioProfessorCompletoDto(
-	            id,
-	            email,
-	            nome,
-	            new ArrayList<>(disponibilidades.values()),
-	            new ArrayList<>(disciplinas.values())
-	    );
+		return new UsuarioProfessorCompletoDto(id, email, nome, new ArrayList<>(disponibilidades.values()),
+				new ArrayList<>(disciplinas.values()));
 	}
 
 }

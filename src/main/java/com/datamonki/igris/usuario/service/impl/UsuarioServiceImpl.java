@@ -191,7 +191,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 			throw new Error("Email não cadastrado na base");
 		}
 
-		Usuario usuario = usuarioRepository.findByLogin(email).get();
+		Usuario usuario = usuarioRepository.findByEmailInUsuarioPerfil(email).get();
 
 		UUID uuid = UUID.randomUUID();
 		String endPoint = "/public/auth/trocar-senha/";
@@ -230,10 +230,13 @@ public class UsuarioServiceImpl implements UsuarioService {
 			String emailCodificado = partes[5];
 			// Decodifica o email
 			String email = new String(Base64.getUrlDecoder().decode(emailCodificado));
-
+			
+			Usuario usuario = usuarioRepository.findByEmailInUsuarioPerfil(email).get();
+			
+			
 			String senhaCodificada = passwordEncoder.encode(senhaDto.senhaConfirmada());
 
-			usuarioRepository.updateSenha(email, senhaCodificada);
+			usuarioRepository.updateSenha(usuario.getLogin(), senhaCodificada);
 
 			return null;
 		} else {
