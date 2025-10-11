@@ -41,35 +41,43 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
 			@Param("instituicao") String instituicao);
 
 	@Query(value = """
-			    SELECT
-			        u.id_usuario,
-			        u.nome,
-			        up.email_usuario,
-			        d.id_disponibilidade,
-			        d.ano,
-			        d.semestre,
-			        ds.id_dia_semana,
-			        ds.descricao AS nome_dia,
-			        t.id_turno,
-			        t.descricao AS nome_turno,
-			        dis.id_disciplina,
-			        dis.nome AS nome_disciplina
-			    FROM usuario u
-			    JOIN usuario_perfil up ON up.id_usuario = u.id_usuario
-			    JOIN perfil p ON p.id_perfil = up.id_perfil
-			    LEFT JOIN disponibilidade d
-			           ON d.id_usuario = u.id_usuario AND d.id_instituicao = :idInstituicao
-			    LEFT JOIN dia_semana ds ON ds.id_dia_semana = d.id_dia_semana
-			    LEFT JOIN turno t ON t.id_turno = d.id_turno
-			    LEFT JOIN usuario_disciplina ud
-			           ON ud.id_usuario = u.id_usuario
-			    LEFT JOIN disciplina dis
-			           ON dis.id_disciplina = ud.id_disciplina
-			    WHERE u.id_usuario = :idUsuario
-			      AND up.id_instituicao = :idInstituicao
-			      AND p.nome = 'ACESSO_PROFESSOR'
-			""", nativeQuery = true)
-	List<Object[]> findUsuarioProfessorCompleto(@Param("idUsuario") Integer idUsuario,
-			@Param("idInstituicao") Integer idInstituicao);
+		    SELECT 
+		        u.id_usuario,
+		        u.nome,
+		        up.email_usuario,
+		        d.id_disponibilidade,
+		        d.ano,
+		        d.semestre,
+		        ds.id_dia_semana,
+		        ds.descricao AS nome_dia,
+		        t.id_turno,
+		        t.descricao AS nome_turno,
+		        dis.id_disciplina,
+		        dis.nome AS nome_disciplina
+		    FROM usuario u
+		    JOIN usuario_perfil up ON up.id_usuario = u.id_usuario
+		    JOIN perfil p ON p.id_perfil = up.id_perfil
+		    LEFT JOIN disponibilidade d
+		           ON d.id_usuario = u.id_usuario
+		          AND d.id_instituicao = :idInstituicao
+		          AND (d.ano, d.semestre) = (
+		                SELECT dd.ano, dd.semestre
+		                FROM disponibilidade dd
+		                WHERE dd.id_usuario = u.id_usuario 
+		                  AND dd.id_instituicao = :idInstituicao
+		                ORDER BY dd.ano DESC, dd.semestre DESC
+		                LIMIT 1
+		          )
+		    LEFT JOIN dia_semana ds ON ds.id_dia_semana = d.id_dia_semana
+		    LEFT JOIN turno t ON t.id_turno = d.id_turno
+		    LEFT JOIN usuario_disciplina ud ON ud.id_usuario = u.id_usuario
+		    LEFT JOIN disciplina dis ON dis.id_disciplina = ud.id_disciplina
+		    WHERE u.id_usuario = :idUsuario
+		      AND up.id_instituicao = :idInstituicao
+		      AND p.nome = 'ACESSO_PROFESSOR'
+		""", nativeQuery = true)
+		List<Object[]> findUsuarioProfessorCompleto(@Param("idUsuario") Integer idUsuario,
+		                                            @Param("idInstituicao") Integer idInstituicao);
+
 
 }

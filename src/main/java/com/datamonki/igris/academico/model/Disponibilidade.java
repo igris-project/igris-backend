@@ -2,7 +2,8 @@ package com.datamonki.igris.academico.model;
 
 import com.datamonki.igris.instituicao.model.Instituicao;
 import com.datamonki.igris.usuario.model.Usuario;
-
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -51,10 +52,12 @@ public class Disponibilidade {
 
     @ManyToOne
     @JoinColumn(name = "id_usuario", referencedColumnName = "id_usuario", nullable = false)
+    @JsonInclude(Include.NON_NULL)
     private Usuario usuarioProfessor;
 
     @ManyToOne
     @JoinColumn(name = "id_instituicao")
+    @JsonInclude(Include.NON_NULL)
     private Instituicao instituicao;
 
 }
