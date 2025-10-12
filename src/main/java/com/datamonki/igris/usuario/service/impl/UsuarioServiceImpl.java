@@ -13,6 +13,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.datamonki.igris.common.exception.ValidationException;
+import com.datamonki.igris.common.link.Link;
+import com.datamonki.igris.common.link.LinkRepository;
+import com.datamonki.igris.common.link.TipoLink;
+import com.datamonki.igris.common.link.TipoLinkRepository;
 import com.datamonki.igris.common.notification.model.EmailRecuperacao;
 import com.datamonki.igris.common.notification.service.EnviarEmailService;
 import com.datamonki.igris.common.notification.service.GeradorDeLinkService;
@@ -61,6 +65,12 @@ public class UsuarioServiceImpl implements UsuarioService {
 	@Autowired
 	private InstituicaoRepository instituicaoRepository;
 
+	@Autowired
+	private LinkRepository linkRepository;
+	
+	@Autowired
+	private TipoLinkRepository tipoLinkRepository;
+	
 	private void verificarUsuario(Object usuarioDto) {
 		List<String> messages = new ArrayList<>();
 
@@ -205,6 +215,14 @@ public class UsuarioServiceImpl implements UsuarioService {
 		EmailRecuperacao emailRecuperacao = new EmailRecuperacao(email, usuario.getNome(), linkRecuperacao);
 		try {
 			emailService.enviarEmailRecuperacao(emailRecuperacao);
+			TipoLink tipoLink = tipoLinkRepository.findById(2).get();
+			
+			Link link =  new Link();
+			link.setUsuario(usuario);
+			link.setTipoLink(tipoLink);
+			link.setDescricao("Email destinado para: " + email);
+			link.setUrl(linkRecuperacao);
+			linkRepository.save(link);
 		} catch (MessagingException ex) {
 			throw new Error(ex.getMessage());
 		}
