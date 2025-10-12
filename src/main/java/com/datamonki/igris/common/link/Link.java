@@ -25,29 +25,31 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name="link")
+@Table(name = "link")
 public class Link {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name="id_link")
+	@Column(name = "id_link")
 	private Integer idLink;
-	
+
 	@Column(name = "descricao", columnDefinition = "TEXT")
 	private String descricao;
-	
-	@Column(name="url", columnDefinition = "TEXT")
+
+	@Column(name = "url", columnDefinition = "TEXT")
 	private String url;
-	
-	@Column(name="data_criacao")
+
+	@Column(name = "data_criacao")
 	private Timestamp dataCriacao;
-	
-	@ManyToOne(fetch=FetchType.LAZY)
-	@JoinColumn(name="id_usuario", referencedColumnName = "id_usuario")
-	private Usuario usuario;
-	
+
+	@Column(name = "token", columnDefinition = "TEXT")
+	private String token;
+
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name="id_tipo_link", referencedColumnName = "id_tipo_link")
+	@JoinColumn(name = "id_usuario", referencedColumnName = "id_usuario")
+	private Usuario usuario;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "id_tipo_link", referencedColumnName = "id_tipo_link")
 	private TipoLink tipoLink;
-	
-	
+
 }

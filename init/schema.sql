@@ -184,6 +184,7 @@ CREATE TABLE link (
     id_link SERIAL PRIMARY KEY,
     descricao TEXT NOT NULL,
     url TEXT NOT NULL,
+    token TEXT NOT NULL,
     data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     id_usuario BIGINT NOT NULL,
     id_tipo_link BIGINT NOT NULL,
@@ -222,9 +223,5 @@ CREATE TABLE coordenacao_vinculo (
 );
 
 
-ALTER TABLE link
-ALTER COLUMN url TYPE TEXT;
 
-ALTER TABLE link
-ALTER COLUMN descricao TYPE TEXT;
 

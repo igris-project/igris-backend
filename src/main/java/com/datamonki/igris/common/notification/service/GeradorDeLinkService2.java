@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import com.datamonki.igris.usuario.model.Usuario;
 import com.datamonki.igris.usuario.repository.UsuarioRepository;
+import com.datamonki.igris.common.link.InformacoesTokenDto;
 import com.datamonki.igris.common.link.Link;
 import com.datamonki.igris.common.link.LinkRepository;
 import com.datamonki.igris.common.link.TipoLink;
@@ -18,7 +19,9 @@ import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
 import io.jsonwebtoken.security.Keys; // Para Keys.hmacShaKeyFor(...)
 import javax.crypto.SecretKey; // Para SecretKey
 import java.nio.charset.StandardCharsets; // Para StandardCharsets.UTF_8
-
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jws;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 
@@ -59,8 +62,8 @@ public class GeradorDeLinkService2 {
 		this.usuarioRepository = usuarioRepository;
 	}
 
-	public String gerarLinkDinamico( Integer idUsuario, Integer idInstituicao, Integer idCoordenacao,
-			String endPoint, Integer idTipoLink) {
+	public String gerarLinkDinamico(Integer idUsuario, Integer idInstituicao, Integer idCoordenacao, String endPoint,
+			Integer idTipoLink) {
 
 		UUID uuid = UUID.randomUUID();
 
@@ -72,7 +75,6 @@ public class GeradorDeLinkService2 {
 
 		String url = "http://" + enderecoServidor + ":" + portaServidor + contextPath + endPoint + token;
 
-
 		Link link = new Link();
 		link.setUsuario(usuarioRepository.findById(idUsuario).get());
 		TipoLink tipoLink = tipoLinkRepository.findById(idTipoLink)
@@ -80,6 +82,7 @@ public class GeradorDeLinkService2 {
 		link.setTipoLink(tipoLink);
 		link.setDescricao("Link gerado para usuário: " + usuarioRepository.findById(idUsuario).get().getLogin());
 		link.setUrl(url);
+		link.setToken(token);
 		link.setDataCriacao(new java.sql.Timestamp(System.currentTimeMillis()));
 
 		linkRepository.save(link);
@@ -87,19 +90,16 @@ public class GeradorDeLinkService2 {
 		return url;
 	}
 
-	
-	public String gerarLinkDinamico( Integer idUsuario, Integer idInstituicao, 
-			String endPoint, Integer idTipoLink) {
+	public String gerarLinkDinamico(Integer idUsuario, Integer idInstituicao, String endPoint, Integer idTipoLink) {
 
 		UUID uuid = UUID.randomUUID();
 
 		String token = Jwts.builder().claim("uuid", uuid.toString()).claim("idUsuario", idUsuario)
-				.claim("idInstituicao", idInstituicao)
-				.claim("dataGeracao", Instant.now().toString())
+				.claim("idInstituicao", idInstituicao).claim("dataGeracao", Instant.now().toString())
 				.setExpiration(new Date(System.currentTimeMillis() + jwtExpiration))
 				.signWith(getSecretKey(), SignatureAlgorithm.HS256).compact();
 
-		String url = "http://"  + enderecoServidor + ":" + portaServidor + contextPath + endPoint + token;
+		String url = "http://" + enderecoServidor + ":" + portaServidor + contextPath + endPoint + token;
 
 		Link link = new Link();
 		link.setUsuario(usuarioRepository.findById(idUsuario).get());
@@ -108,20 +108,16 @@ public class GeradorDeLinkService2 {
 		link.setTipoLink(tipoLink);
 		link.setDescricao("Link gerado para usuário: " + usuarioRepository.findById(idUsuario).get().getLogin());
 		link.setUrl(url);
+		link.setToken(token);
 		link.setDataCriacao(new java.sql.Timestamp(System.currentTimeMillis()));
 
 		linkRepository.save(link);
 
 		return url;
 	}
-	
-	
-	
-	
-	
-	
-	public boolean validarLink(String url) {
-		Link link = linkRepository.findByUrl(url).orElse(null);
+
+	public boolean validarLink(String token) {
+		Link link = linkRepository.findByToken(token).orElse(null);
 		if (link == null)
 			return false;
 
@@ -131,4 +127,32 @@ public class GeradorDeLinkService2 {
 		// Verifica validade em milissegundos usando o tempo definido no service
 		return agora.isBefore(dataCriacao.plusMillis(jwtExpiration));
 	}
+
+	public InformacoesTokenDto extrairInformacoesDoToken(String token) {
+		try {
+			Jws<Claims> claimsJws = Jwts.parserBuilder().setSigningKey(getSecretKey()).build().parseClaimsJws(token);
+
+			Claims claims = claimsJws.getBody();
+
+			// Recupera campos do token
+			String uuid = claims.get("uuid", String.class);
+			Integer idUsuario = claims.get("idUsuario", Integer.class);
+			Integer idInstituicao = claims.get("idInstituicao", Integer.class);
+			String dataGeracao = claims.get("dataGeracao", String.class);
+
+			// idCoordenacao pode não existir
+			Integer idCoordenacao = claims.get("idCoordenacao", Integer.class);
+
+			// Cria o DTO usando o construtor adequado
+			if (idCoordenacao != null) {
+				return new InformacoesTokenDto(uuid, idUsuario, idInstituicao, idCoordenacao, dataGeracao);
+			} else {
+				return new InformacoesTokenDto(uuid, idUsuario, idInstituicao, dataGeracao);
+			}
+
+		} catch (JwtException e) {
+			throw new RuntimeException("Token inválido ou expirado");
+		}
+	}
+
 }

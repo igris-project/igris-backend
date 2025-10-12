@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.datamonki.igris.common.link.InformacoesTokenDto;
 import com.datamonki.igris.common.response.ApiResponse;
 import com.datamonki.igris.security.CustomUserDetailService;
 import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
@@ -88,5 +89,18 @@ public class ProfessorController {
 
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-
+	
+	
+	@GetMapping("/link-cadastro/professores")
+	public ResponseEntity<ApiResponse<String>> getLinkCadastroProfessores() {
+		String link = usuarioService.gerarLinkCadastroProfessores();
+		ApiResponse<String> response = new ApiResponse.Builder<String>(
+				HttpStatus.OK.value(), "Usuários encontrados com sucesso").data(link).build();
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+	
+	
+	
+	
+	
 }

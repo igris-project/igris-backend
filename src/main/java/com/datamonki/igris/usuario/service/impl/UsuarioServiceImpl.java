@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.datamonki.igris.common.exception.ValidationException;
+import com.datamonki.igris.common.link.InformacoesTokenDto;
 import com.datamonki.igris.common.link.Link;
 import com.datamonki.igris.common.link.LinkRepository;
 import com.datamonki.igris.common.link.TipoLink;
@@ -68,15 +69,13 @@ public class UsuarioServiceImpl implements UsuarioService {
 
 	@Autowired
 	private LinkRepository linkRepository;
-	
+
 	@Autowired
 	private TipoLinkRepository tipoLinkRepository;
-	
+
 	@Autowired
 	private GeradorDeLinkService2 geradorDeLinkService2;
 
-	
-	
 	private void verificarUsuario(Object usuarioDto) {
 		List<String> messages = new ArrayList<>();
 
@@ -222,7 +221,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 		try {
 			emailService.enviarEmailRecuperacao(emailRecuperacao);
 			TipoLink tipoLink = tipoLinkRepository.findById(2).get();
-			Link link =  new Link();
+			Link link = new Link();
 			link.setUsuario(usuario);
 			link.setTipoLink(tipoLink);
 			link.setDescricao("Email destinado para: " + email);
@@ -253,10 +252,9 @@ public class UsuarioServiceImpl implements UsuarioService {
 			String emailCodificado = partes[5];
 			// Decodifica o email
 			String email = new String(Base64.getUrlDecoder().decode(emailCodificado));
-			
+
 			Usuario usuario = usuarioRepository.findByEmailInUsuarioPerfil(email).get();
-			
-			
+
 			String senhaCodificada = passwordEncoder.encode(senhaDto.senhaConfirmada());
 
 			usuarioRepository.updateSenha(usuario.getLogin(), senhaCodificada);
@@ -270,22 +268,27 @@ public class UsuarioServiceImpl implements UsuarioService {
 
 	@Override
 	public String gerarLinkCadastroProfessores() {
-	    UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
-	   
-	    
-	    String endPoint = "/public/auth/cadastro-professor/";
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
 
-	    Integer idTipoLink = 1;
+		String endPoint = "/public/usuarios/link/cadastro-professor/";
 
-	    String linkCadastro = geradorDeLinkService2.gerarLinkDinamico(
-	            usuarioLogado.getId(),
-	            usuarioLogado.getIdInstituicao(),
-	            endPoint,
-	            idTipoLink
-	    );
+		Integer idTipoLink = 1;
 
-	    return linkCadastro;
+		String linkCadastro = geradorDeLinkService2.gerarLinkDinamico(usuarioLogado.getId(),
+				usuarioLogado.getIdInstituicao(), endPoint, idTipoLink);
+
+		return linkCadastro;
 	}
 
-	
+	public InformacoesTokenDto validarTokenCadastrarUserProfessor(String token, UsuarioComEmailDto usuarioProfessor) {
+		
+		if(!geradorDeLinkService2.validarLink(token)) {
+			throw new Error("token invalido");
+		}
+		
+		InformacoesTokenDto informacoesTokenDto = geradorDeLinkService2.extrairInformacoesDoToken(token);
+		
+		return  informacoesTokenDto;
+	};
+
 }

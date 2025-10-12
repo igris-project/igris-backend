@@ -9,5 +9,6 @@ public interface LinkRepository extends JpaRepository<Link, Integer> {
 	
 	// Busca um link pelo URL exato
     Optional<Link> findByUrl(String url);
-	
+
+    Optional<Link> findByToken(String token);
 }
