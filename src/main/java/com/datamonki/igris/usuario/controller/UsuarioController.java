@@ -52,4 +52,9 @@ public class UsuarioController {
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
+	
+
+	
+	
+
 }

@@ -182,8 +182,9 @@ CREATE TABLE grade (
 
 CREATE TABLE link (
     id_link SERIAL PRIMARY KEY,
-    descricao VARCHAR(255) NOT NULL,
+    descricao TEXT NOT NULL,
     url TEXT NOT NULL,
+    token TEXT NOT NULL,
     data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     id_usuario BIGINT NOT NULL,
     id_tipo_link BIGINT NOT NULL,
@@ -220,3 +221,7 @@ CREATE TABLE coordenacao_vinculo (
     CONSTRAINT fk_uci_instituicao  FOREIGN KEY (id_instituicao) REFERENCES instituicao(id_instituicao) ON DELETE CASCADE,
     CONSTRAINT ck_uci_prioridade CHECK (prioridade >= 1)
 );
+
+
+
+

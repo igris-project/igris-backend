@@ -3,6 +3,7 @@ package com.datamonki.igris.usuario.service.impl;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -13,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.datamonki.igris.common.exception.ValidationException;
+import com.datamonki.igris.common.link.InformacoesTokenDto;
 import com.datamonki.igris.common.link.Link;
 import com.datamonki.igris.common.link.LinkRepository;
 import com.datamonki.igris.common.link.TipoLink;
@@ -20,7 +22,12 @@ import com.datamonki.igris.common.link.TipoLinkRepository;
 import com.datamonki.igris.common.notification.model.EmailRecuperacao;
 import com.datamonki.igris.common.notification.service.EnviarEmailService;
 import com.datamonki.igris.common.notification.service.GeradorDeLinkService;
+import com.datamonki.igris.common.notification.service.GeradorDeLinkService2;
+import com.datamonki.igris.instituicao.model.Coordenacao;
+import com.datamonki.igris.instituicao.model.CoordenacaoVinculo;
 import com.datamonki.igris.instituicao.model.Instituicao;
+import com.datamonki.igris.instituicao.repository.CoordenacaoRepository;
+import com.datamonki.igris.instituicao.repository.CoordenacaoVinculoRepository;
 import com.datamonki.igris.instituicao.repository.InstituicaoRepository;
 import com.datamonki.igris.security.CustomUserDetailService;
 import com.datamonki.igris.usuario.dto.SenhaDto;
@@ -67,10 +74,19 @@ public class UsuarioServiceImpl implements UsuarioService {
 
 	@Autowired
 	private LinkRepository linkRepository;
-	
+
 	@Autowired
 	private TipoLinkRepository tipoLinkRepository;
-	
+
+	@Autowired
+	private CoordenacaoRepository coordenacaoRepository;
+
+	@Autowired
+	private CoordenacaoVinculoRepository coordenacaoVinculoRepository;
+
+	@Autowired
+	private GeradorDeLinkService2 geradorDeLinkService2;
+
 	private void verificarUsuario(Object usuarioDto) {
 		List<String> messages = new ArrayList<>();
 
@@ -216,8 +232,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 		try {
 			emailService.enviarEmailRecuperacao(emailRecuperacao);
 			TipoLink tipoLink = tipoLinkRepository.findById(2).get();
-			
-			Link link =  new Link();
+			Link link = new Link();
 			link.setUsuario(usuario);
 			link.setTipoLink(tipoLink);
 			link.setDescricao("Email destinado para: " + email);
@@ -231,7 +246,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 	}
 
 	@Override
-	public Void validarToken(String token, SenhaDto senhaDto) {
+	public Void validarTokenTrocaSenha(String token, SenhaDto senhaDto) {
 
 		// Acessa o cache para verificar se o UUID está armazenado
 		Cache cache = cacheManager.getCache("uuidCache");
@@ -248,10 +263,9 @@ public class UsuarioServiceImpl implements UsuarioService {
 			String emailCodificado = partes[5];
 			// Decodifica o email
 			String email = new String(Base64.getUrlDecoder().decode(emailCodificado));
-			
+
 			Usuario usuario = usuarioRepository.findByEmailInUsuarioPerfil(email).get();
-			
-			
+
 			String senhaCodificada = passwordEncoder.encode(senhaDto.senhaConfirmada());
 
 			usuarioRepository.updateSenha(usuario.getLogin(), senhaCodificada);
@@ -262,5 +276,70 @@ public class UsuarioServiceImpl implements UsuarioService {
 		}
 
 	}
+
+	@Override
+	public String gerarLinkCadastroProfessores() {
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+
+		String endPoint = "/public/usuarios/link/cadastro-professor/";
+
+		Integer idTipoLink = 1;
+
+		Optional<Coordenacao> coordenacaoOpt = coordenacaoRepository
+				.findCoordenacaoByCoordenadorAndInstituicao(usuarioLogado.getId(), usuarioLogado.getIdInstituicao());
+
+		Coordenacao coordenacao = coordenacaoOpt.orElseThrow(
+				() -> new RuntimeException("Nenhuma coordenação encontrada para o usuário na instituição"));
+
+		String linkCadastro = geradorDeLinkService2.gerarLinkDinamico(usuarioLogado.getId(),
+				usuarioLogado.getIdInstituicao(), coordenacao.getIdCoordenacao(), endPoint, idTipoLink);
+
+		return linkCadastro;
+	}
+
+	public InformacoesTokenDto validarTokenCadastrarUserProfessor(String token, UsuarioComEmailDto usuarioProfessor) {
+
+		if (!geradorDeLinkService2.validarLink(token)) {
+			throw new Error("token invalido");
+		}
+
+		InformacoesTokenDto informacoesTokenDto = geradorDeLinkService2.extrairInformacoesDoToken(token);
+
+		verificarUsuario(usuarioProfessor);
+		String senhaCodificada = passwordEncoder.encode(usuarioProfessor.senha());
+		Usuario usuario = new Usuario();
+		usuario.setLogin(usuarioProfessor.login());
+		usuario.setNome(usuarioProfessor.nome());
+		usuario.setSenha(senhaCodificada);
+		usuarioRepository.save(usuario);
+
+		Perfil perfil = perfilRepository.findByNome(PerfilEnum.ACESSO_PROFESSOR.name())// IMPORTANTE definirá o que
+																						// serpá
+				.orElseThrow(() -> new RuntimeException("Perfil não encontrado"));
+
+		Instituicao instituicao = instituicaoRepository.findById(informacoesTokenDto.idInstituicao())
+				.orElseThrow(() -> new RuntimeException("Instituicao não encontrada"));
+
+		UsuarioPerfil usuarioPerfil = new UsuarioPerfil();
+		usuarioPerfil.setUsuario(usuario);
+		usuarioPerfil.setPerfil(perfil);
+		usuarioPerfil.setInstituicao(instituicao);
+		usuarioPerfil.setEmailUsuario(usuarioProfessor.email());
+		usuarioPerfilRepository.save(usuarioPerfil);
+
+		Coordenacao coordenacao = coordenacaoRepository.findById(informacoesTokenDto.idCoordenacao())
+				.orElseThrow(() -> new RuntimeException("Coordenacao não encontrada"));
+
+		CoordenacaoVinculo coordenacaoVinculo = new CoordenacaoVinculo();
+
+		coordenacaoVinculo.setCoordenacao(coordenacao);
+		coordenacaoVinculo.setInstituicao(instituicao);
+		coordenacaoVinculo.setUsuario(usuario);
+		coordenacaoVinculo.setPrioridade(1);
+
+		coordenacaoVinculoRepository.save(coordenacaoVinculo);
+
+		return informacoesTokenDto;
+	};
 
 }
