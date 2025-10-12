@@ -281,14 +281,36 @@ public class UsuarioServiceImpl implements UsuarioService {
 	}
 
 	public InformacoesTokenDto validarTokenCadastrarUserProfessor(String token, UsuarioComEmailDto usuarioProfessor) {
-		
-		if(!geradorDeLinkService2.validarLink(token)) {
+
+		if (!geradorDeLinkService2.validarLink(token)) {
 			throw new Error("token invalido");
 		}
-		
+
 		InformacoesTokenDto informacoesTokenDto = geradorDeLinkService2.extrairInformacoesDoToken(token);
-		
-		return  informacoesTokenDto;
+
+		verificarUsuario(usuarioProfessor);
+		String senhaCodificada = passwordEncoder.encode(usuarioProfessor.senha());
+		Usuario usuario = new Usuario();
+		usuario.setLogin(usuarioProfessor.login());
+		usuario.setNome(usuarioProfessor.nome());
+		usuario.setSenha(senhaCodificada);
+		usuarioRepository.save(usuario);
+
+		Perfil perfil = perfilRepository.findByNome(PerfilEnum.ACESSO_PROFESSOR.name())// IMPORTANTE definirá o que
+																						// serpá
+				.orElseThrow(() -> new RuntimeException("Perfil não encontrado"));
+
+		Instituicao instituicao = instituicaoRepository.findById(informacoesTokenDto.idInstituicao())
+				.orElseThrow(() -> new RuntimeException("Instituicao não encontrada"));
+
+		UsuarioPerfil usuarioPerfil = new UsuarioPerfil();
+		usuarioPerfil.setUsuario(usuario);
+		usuarioPerfil.setPerfil(perfil);
+		usuarioPerfil.setInstituicao(instituicao);
+		usuarioPerfil.setEmailUsuario(usuarioProfessor.email());
+		usuarioPerfilRepository.save(usuarioPerfil);
+
+		return informacoesTokenDto;
 	};
 
 }
