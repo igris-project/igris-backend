@@ -105,7 +105,7 @@ public class PublicAuthController {
 	@GetMapping("/trocar-senha/{token}")
 	public ResponseEntity<Object> validarTokenTrocarSenha(@PathVariable String token, @RequestBody SenhaDto senhaDto) {
 		try {
-			usuarioService.validarToken(token, senhaDto); 
+			usuarioService.validarTokenTrocaSenha(token, senhaDto); 
 			ApiResponse<Void> response = ApiResponse.success("Token validado com sucesso");
 			return ResponseEntity.status(HttpStatus.OK).body(response);
 		} catch (IllegalArgumentException e) {

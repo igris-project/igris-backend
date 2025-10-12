@@ -34,5 +34,10 @@ public interface UsuarioService {
 	Void esqueciSenha(String email);
 	
 	//Validar token
-	Void validarToken(String token, SenhaDto senhaDto);
+	Void validarTokenTrocaSenha(String token, SenhaDto senhaDto);
+	
+	String gerarLinkCadastroProfessores();
+	
+	
+	
 }

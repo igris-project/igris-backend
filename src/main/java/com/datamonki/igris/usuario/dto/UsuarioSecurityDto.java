@@ -22,8 +22,8 @@ public class UsuarioSecurityDto implements UserDetails {
     private String login;
     private String nome;
     private String senha;
-    private String perfilAtivo;  // Alterei para String, pois o perfil é representado por um nome.
-    private String instituicaoAtiva;  // Alterei para String, pois a instituição é representada por um nome.
+    private String perfilAtivo; 
+    private String instituicaoAtiva;  
     private Integer idInstituicao;
     private String email;
 

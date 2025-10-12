@@ -32,10 +32,10 @@ public class Link {
 	@Column(name="id_link")
 	private Integer idLink;
 	
-	@Column(name = "descricao")
+	@Column(name = "descricao", columnDefinition = "TEXT")
 	private String descricao;
 	
-	@Column(name="url")
+	@Column(name="url", columnDefinition = "TEXT")
 	private String url;
 	
 	@Column(name="data_criacao")

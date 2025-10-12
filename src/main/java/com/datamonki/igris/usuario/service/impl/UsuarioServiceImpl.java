@@ -20,6 +20,7 @@ import com.datamonki.igris.common.link.TipoLinkRepository;
 import com.datamonki.igris.common.notification.model.EmailRecuperacao;
 import com.datamonki.igris.common.notification.service.EnviarEmailService;
 import com.datamonki.igris.common.notification.service.GeradorDeLinkService;
+import com.datamonki.igris.common.notification.service.GeradorDeLinkService2;
 import com.datamonki.igris.instituicao.model.Instituicao;
 import com.datamonki.igris.instituicao.repository.InstituicaoRepository;
 import com.datamonki.igris.security.CustomUserDetailService;
@@ -70,6 +71,11 @@ public class UsuarioServiceImpl implements UsuarioService {
 	
 	@Autowired
 	private TipoLinkRepository tipoLinkRepository;
+	
+	@Autowired
+	private GeradorDeLinkService2 geradorDeLinkService2;
+
+	
 	
 	private void verificarUsuario(Object usuarioDto) {
 		List<String> messages = new ArrayList<>();
@@ -216,7 +222,6 @@ public class UsuarioServiceImpl implements UsuarioService {
 		try {
 			emailService.enviarEmailRecuperacao(emailRecuperacao);
 			TipoLink tipoLink = tipoLinkRepository.findById(2).get();
-			
 			Link link =  new Link();
 			link.setUsuario(usuario);
 			link.setTipoLink(tipoLink);
@@ -231,7 +236,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 	}
 
 	@Override
-	public Void validarToken(String token, SenhaDto senhaDto) {
+	public Void validarTokenTrocaSenha(String token, SenhaDto senhaDto) {
 
 		// Acessa o cache para verificar se o UUID está armazenado
 		Cache cache = cacheManager.getCache("uuidCache");
@@ -263,4 +268,24 @@ public class UsuarioServiceImpl implements UsuarioService {
 
 	}
 
+	@Override
+	public String gerarLinkCadastroProfessores() {
+	    UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+	   
+	    
+	    String endPoint = "/public/auth/cadastro-professor/";
+
+	    Integer idTipoLink = 1;
+
+	    String linkCadastro = geradorDeLinkService2.gerarLinkDinamico(
+	            usuarioLogado.getId(),
+	            usuarioLogado.getIdInstituicao(),
+	            endPoint,
+	            idTipoLink
+	    );
+
+	    return linkCadastro;
+	}
+
+	
 }
