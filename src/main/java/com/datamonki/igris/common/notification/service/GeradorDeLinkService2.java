@@ -8,14 +8,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.datamonki.igris.usuario.model.Usuario;
 import com.datamonki.igris.usuario.repository.UsuarioRepository;
 import com.datamonki.igris.common.link.InformacoesTokenDto;
 import com.datamonki.igris.common.link.Link;
 import com.datamonki.igris.common.link.LinkRepository;
 import com.datamonki.igris.common.link.TipoLink;
 import com.datamonki.igris.common.link.TipoLinkRepository;
-import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
 import io.jsonwebtoken.security.Keys; // Para Keys.hmacShaKeyFor(...)
 import javax.crypto.SecretKey; // Para SecretKey
 import java.nio.charset.StandardCharsets; // Para StandardCharsets.UTF_8

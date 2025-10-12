@@ -3,6 +3,7 @@ package com.datamonki.igris.usuario.service.impl;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -22,7 +23,11 @@ import com.datamonki.igris.common.notification.model.EmailRecuperacao;
 import com.datamonki.igris.common.notification.service.EnviarEmailService;
 import com.datamonki.igris.common.notification.service.GeradorDeLinkService;
 import com.datamonki.igris.common.notification.service.GeradorDeLinkService2;
+import com.datamonki.igris.instituicao.model.Coordenacao;
+import com.datamonki.igris.instituicao.model.CoordenacaoVinculo;
 import com.datamonki.igris.instituicao.model.Instituicao;
+import com.datamonki.igris.instituicao.repository.CoordenacaoRepository;
+import com.datamonki.igris.instituicao.repository.CoordenacaoVinculoRepository;
 import com.datamonki.igris.instituicao.repository.InstituicaoRepository;
 import com.datamonki.igris.security.CustomUserDetailService;
 import com.datamonki.igris.usuario.dto.SenhaDto;
@@ -72,6 +77,12 @@ public class UsuarioServiceImpl implements UsuarioService {
 
 	@Autowired
 	private TipoLinkRepository tipoLinkRepository;
+
+	@Autowired
+	private CoordenacaoRepository coordenacaoRepository;
+
+	@Autowired
+	private CoordenacaoVinculoRepository coordenacaoVinculoRepository;
 
 	@Autowired
 	private GeradorDeLinkService2 geradorDeLinkService2;
@@ -274,8 +285,14 @@ public class UsuarioServiceImpl implements UsuarioService {
 
 		Integer idTipoLink = 1;
 
+		Optional<Coordenacao> coordenacaoOpt = coordenacaoRepository
+				.findCoordenacaoByCoordenadorAndInstituicao(usuarioLogado.getId(), usuarioLogado.getIdInstituicao());
+
+		Coordenacao coordenacao = coordenacaoOpt.orElseThrow(
+				() -> new RuntimeException("Nenhuma coordenação encontrada para o usuário na instituição"));
+
 		String linkCadastro = geradorDeLinkService2.gerarLinkDinamico(usuarioLogado.getId(),
-				usuarioLogado.getIdInstituicao(), endPoint, idTipoLink);
+				usuarioLogado.getIdInstituicao(), coordenacao.getIdCoordenacao(), endPoint, idTipoLink);
 
 		return linkCadastro;
 	}
@@ -309,6 +326,18 @@ public class UsuarioServiceImpl implements UsuarioService {
 		usuarioPerfil.setInstituicao(instituicao);
 		usuarioPerfil.setEmailUsuario(usuarioProfessor.email());
 		usuarioPerfilRepository.save(usuarioPerfil);
+
+		Coordenacao coordenacao = coordenacaoRepository.findById(informacoesTokenDto.idCoordenacao())
+				.orElseThrow(() -> new RuntimeException("Coordenacao não encontrada"));
+
+		CoordenacaoVinculo coordenacaoVinculo = new CoordenacaoVinculo();
+
+		coordenacaoVinculo.setCoordenacao(coordenacao);
+		coordenacaoVinculo.setInstituicao(instituicao);
+		coordenacaoVinculo.setUsuario(usuario);
+		coordenacaoVinculo.setPrioridade(1);
+
+		coordenacaoVinculoRepository.save(coordenacaoVinculo);
 
 		return informacoesTokenDto;
 	};
