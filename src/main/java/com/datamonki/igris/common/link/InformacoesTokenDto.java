@@ -11,8 +11,8 @@ public record InformacoesTokenDto(
 	
 	
 	
-    public InformacoesTokenDto(String uuid, Integer idUsuario, Integer idInstituicao, String dataGeracao) {
-        this(uuid, idUsuario, idInstituicao, null, dataGeracao);
+    public InformacoesTokenDto(String uuid, Integer idUsuario, String dataGeracao) {
+        this(uuid, idUsuario, null, null, dataGeracao);
     }
 
     public InformacoesTokenDto(String uuid, Integer idUsuario, Integer idInstituicao, Integer idCoordenacao, String dataGeracao) {

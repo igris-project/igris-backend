@@ -21,8 +21,8 @@ import com.datamonki.igris.common.link.TipoLink;
 import com.datamonki.igris.common.link.TipoLinkRepository;
 import com.datamonki.igris.common.notification.model.EmailRecuperacao;
 import com.datamonki.igris.common.notification.service.EnviarEmailService;
+import com.datamonki.igris.common.notification.service.GeradorDeLinkServiceDescontinuado;
 import com.datamonki.igris.common.notification.service.GeradorDeLinkService;
-import com.datamonki.igris.common.notification.service.GeradorDeLinkService2;
 import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.instituicao.model.CoordenacaoVinculo;
 import com.datamonki.igris.instituicao.model.Instituicao;
@@ -60,10 +60,8 @@ public class UsuarioServiceImpl implements UsuarioService {
 
 	@Autowired
 	private GeradorDeLinkService geradorDeLinkService;
-
-	@Autowired
-	private CacheManager cacheManager; // CacheManager para acessar o cache
-
+	
+	
 	@Autowired
 	private UsuarioPerfilRepository usuarioPerfilRepository;
 	@Autowired
@@ -73,19 +71,12 @@ public class UsuarioServiceImpl implements UsuarioService {
 	private InstituicaoRepository instituicaoRepository;
 
 	@Autowired
-	private LinkRepository linkRepository;
-
-	@Autowired
-	private TipoLinkRepository tipoLinkRepository;
-
-	@Autowired
 	private CoordenacaoRepository coordenacaoRepository;
 
 	@Autowired
 	private CoordenacaoVinculoRepository coordenacaoVinculoRepository;
 
-	@Autowired
-	private GeradorDeLinkService2 geradorDeLinkService2;
+
 
 	private void verificarUsuario(Object usuarioDto) {
 		List<String> messages = new ArrayList<>();
@@ -219,25 +210,16 @@ public class UsuarioServiceImpl implements UsuarioService {
 
 		Usuario usuario = usuarioRepository.findByEmailInUsuarioPerfil(email).get();
 
-		UUID uuid = UUID.randomUUID();
 		String endPoint = "/public/auth/trocar-senha/";
 
-		String emailCodificado = Base64.getUrlEncoder().encodeToString(email.getBytes());
+		Integer idTipoLink = 2;
 
-		String token = uuid.toString() + "-" + emailCodificado;
+		String linkCadastro = geradorDeLinkService.gerarLinkDinamico(usuario.getIdUsuario(), endPoint, idTipoLink);
 
-		String linkRecuperacao = geradorDeLinkService.gerarLinkTrocaSenha(endPoint, token);
+		EmailRecuperacao emailRecuperacao = new EmailRecuperacao(email, usuario.getNome(), linkCadastro);
 
-		EmailRecuperacao emailRecuperacao = new EmailRecuperacao(email, usuario.getNome(), linkRecuperacao);
 		try {
 			emailService.enviarEmailRecuperacao(emailRecuperacao);
-			TipoLink tipoLink = tipoLinkRepository.findById(2).get();
-			Link link = new Link();
-			link.setUsuario(usuario);
-			link.setTipoLink(tipoLink);
-			link.setDescricao("Email destinado para: " + email);
-			link.setUrl(linkRecuperacao);
-			linkRepository.save(link);
 		} catch (MessagingException ex) {
 			throw new Error(ex.getMessage());
 		}
@@ -248,31 +230,21 @@ public class UsuarioServiceImpl implements UsuarioService {
 	@Override
 	public Void validarTokenTrocaSenha(String token, SenhaDto senhaDto) {
 
-		// Acessa o cache para verificar se o UUID está armazenado
-		Cache cache = cacheManager.getCache("uuidCache");
-
-		// Verifica se o UUID está presente no cache
-		if (cache != null && cache.get(token) != null) {
+		if (token != null && geradorDeLinkService.validarLink(token)) {
 			if (!senhaDto.senhaNova().equals(senhaDto.senhaConfirmada())) {
 				throw new Error("As senhas diferem");
 			}
+			InformacoesTokenDto informacoesTokenDto = geradorDeLinkService.extrairInformacoesDoToken(token);
 
-			String[] partes = token.split("-");
-			// String uuid = String.join("-", Arrays.copyOfRange(partes, 0, 5));
-			// A parte do email codificado é o resto
-			String emailCodificado = partes[5];
-			// Decodifica o email
-			String email = new String(Base64.getUrlDecoder().decode(emailCodificado));
-
-			Usuario usuario = usuarioRepository.findByEmailInUsuarioPerfil(email).get();
+			Usuario usuario = usuarioRepository.findById(informacoesTokenDto.idUsuario())
+					.orElseThrow(() -> new RuntimeException("Coordenacao não encontrada"));
 
 			String senhaCodificada = passwordEncoder.encode(senhaDto.senhaConfirmada());
-
 			usuarioRepository.updateSenha(usuario.getLogin(), senhaCodificada);
 
 			return null;
 		} else {
-			throw new Error("UUID inválido ou expirado.");
+			throw new Error("token inválido ou expirado.");
 		}
 
 	}
@@ -291,7 +263,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 		Coordenacao coordenacao = coordenacaoOpt.orElseThrow(
 				() -> new RuntimeException("Nenhuma coordenação encontrada para o usuário na instituição"));
 
-		String linkCadastro = geradorDeLinkService2.gerarLinkDinamico(usuarioLogado.getId(),
+		String linkCadastro = geradorDeLinkService.gerarLinkDinamico(usuarioLogado.getId(),
 				usuarioLogado.getIdInstituicao(), coordenacao.getIdCoordenacao(), endPoint, idTipoLink);
 
 		return linkCadastro;
@@ -299,11 +271,11 @@ public class UsuarioServiceImpl implements UsuarioService {
 
 	public InformacoesTokenDto validarTokenCadastrarUserProfessor(String token, UsuarioComEmailDto usuarioProfessor) {
 
-		if (!geradorDeLinkService2.validarLink(token)) {
+		if (!geradorDeLinkService.validarLink(token)) {
 			throw new Error("token invalido");
 		}
 
-		InformacoesTokenDto informacoesTokenDto = geradorDeLinkService2.extrairInformacoesDoToken(token);
+		InformacoesTokenDto informacoesTokenDto = geradorDeLinkService.extrairInformacoesDoToken(token);
 
 		verificarUsuario(usuarioProfessor);
 		String senhaCodificada = passwordEncoder.encode(usuarioProfessor.senha());
