@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   db:
     image: postgres:15
@@ -13,9 +11,9 @@ services:
       POSTGRES_PASSWORD: 123456
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      # - ./init:/docker-entrypoint-initdb.d
-      - ./init/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql # Criação das tabelas
-      - ./init/data.sql:/docker-entrypoint-initdb.d/02-data.sql # Inserção de dados iniciais
+      - ./init:/docker-entrypoint-initdb.d 
+    networks:
+      - igris-network
 
   app:
     build: .
@@ -30,7 +28,12 @@ services:
       SPRING_DATASOURCE_PASSWORD: 123456
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SUNNY_SERVICE_URL: http://sunny-service:8081
+    networks:
+      - igris-network
 
+networks:
+  igris-network:
+    external: true
 
 volumes:
   postgres_data:
