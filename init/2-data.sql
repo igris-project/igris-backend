@@ -1,3 +1,4 @@
+
 -- ========= INSERÇÃO DE DADOS BÁSICOS E DE CONFIGURAÇÃO =========
 
 INSERT INTO turno (id_turno, descricao, ativo) VALUES
