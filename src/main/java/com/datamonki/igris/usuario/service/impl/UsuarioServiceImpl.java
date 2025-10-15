@@ -19,6 +19,7 @@ import com.datamonki.igris.common.link.Link;
 import com.datamonki.igris.common.link.LinkRepository;
 import com.datamonki.igris.common.link.TipoLink;
 import com.datamonki.igris.common.link.TipoLinkRepository;
+import com.datamonki.igris.common.link.ValidacaoLinkDto;
 import com.datamonki.igris.common.notification.model.EmailRecuperacao;
 import com.datamonki.igris.common.notification.service.EnviarEmailService;
 import com.datamonki.igris.common.notification.service.GeradorDeLinkServiceDescontinuado;
@@ -60,8 +61,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 
 	@Autowired
 	private GeradorDeLinkService geradorDeLinkService;
-	
-	
+
 	@Autowired
 	private UsuarioPerfilRepository usuarioPerfilRepository;
 	@Autowired
@@ -75,8 +75,6 @@ public class UsuarioServiceImpl implements UsuarioService {
 
 	@Autowired
 	private CoordenacaoVinculoRepository coordenacaoVinculoRepository;
-
-
 
 	private void verificarUsuario(Object usuarioDto) {
 		List<String> messages = new ArrayList<>();
@@ -313,5 +311,18 @@ public class UsuarioServiceImpl implements UsuarioService {
 
 		return informacoesTokenDto;
 	};
+
+	public ValidacaoLinkDto validarTokenDeCadastroProfessor(String token) {
+		if (geradorDeLinkService.validarLink(token)) {
+			InformacoesTokenDto informacoesTokenDto = geradorDeLinkService.extrairInformacoesDoToken(token);
+			Integer idTipoLink = informacoesTokenDto.idTipoLink();
+			ValidacaoLinkDto validacao = new ValidacaoLinkDto(idTipoLink, geradorDeLinkService.validarLink(token));
+			return validacao;
+		} else {
+			ValidacaoLinkDto validacao = new ValidacaoLinkDto(geradorDeLinkService.validarLink(token));
+			return validacao;
+		}
+
+	}
 
 }

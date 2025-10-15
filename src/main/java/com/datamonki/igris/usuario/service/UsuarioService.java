@@ -3,6 +3,7 @@ package com.datamonki.igris.usuario.service;
 import java.util.List;
 
 import com.datamonki.igris.common.link.InformacoesTokenDto;
+import com.datamonki.igris.common.link.ValidacaoLinkDto;
 import com.datamonki.igris.usuario.dto.SenhaDto;
 import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
 import com.datamonki.igris.usuario.dto.UsuarioDto;
@@ -41,4 +42,6 @@ public interface UsuarioService {
 
 	InformacoesTokenDto validarTokenCadastrarUserProfessor(String token, UsuarioComEmailDto usuarioProfessor);
 
+	ValidacaoLinkDto validarTokenDeCadastroProfessor(String token);
+	
 }
