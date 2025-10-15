@@ -67,7 +67,7 @@ public class GeradorDeLinkService {
 
 		String token = Jwts.builder().claim("uuid", uuid.toString()).claim("idUsuario", idUsuario)
 				.claim("idInstituicao", idInstituicao).claim("idCoordenacao", idCoordenacao)
-				.claim("dataGeracao", Instant.now().toString())
+				.claim("idTipoLink", idTipoLink).claim("dataGeracao", Instant.now().toString())
 				.setExpiration(new Date(System.currentTimeMillis() + jwtExpiration))
 				.signWith(getSecretKey(), SignatureAlgorithm.HS256).compact();
 
@@ -93,7 +93,7 @@ public class GeradorDeLinkService {
 		UUID uuid = UUID.randomUUID();
 
 		String token = Jwts.builder().claim("uuid", uuid.toString()).claim("idUsuario", idUsuario)
-				.claim("dataGeracao", Instant.now().toString())
+				.claim("idTipoLink", idTipoLink).claim("dataGeracao", Instant.now().toString())
 				.setExpiration(new Date(System.currentTimeMillis() + jwtExpiration))
 				.signWith(getSecretKey(), SignatureAlgorithm.HS256).compact();
 
@@ -137,15 +137,14 @@ public class GeradorDeLinkService {
 			Integer idUsuario = claims.get("idUsuario", Integer.class);
 			Integer idInstituicao = claims.get("idInstituicao", Integer.class);
 			String dataGeracao = claims.get("dataGeracao", String.class);
-
 			// idCoordenacao pode não existir
 			Integer idCoordenacao = claims.get("idCoordenacao", Integer.class);
-
+			Integer idTipoLink = claims.get("idTipoLink", Integer.class);
 			// Cria o DTO usando o construtor adequado
 			if (idCoordenacao != null) {
-				return new InformacoesTokenDto(uuid, idUsuario, idInstituicao, idCoordenacao, dataGeracao);
+				return new InformacoesTokenDto(uuid, idUsuario, idInstituicao, idCoordenacao, dataGeracao, idTipoLink);
 			} else {
-				return new InformacoesTokenDto(uuid, idUsuario, dataGeracao);
+				return new InformacoesTokenDto(uuid, idUsuario, dataGeracao, idTipoLink);
 			}
 
 		} catch (JwtException e) {

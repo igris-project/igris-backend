@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.datamonki.igris.common.link.ValidacaoLinkDto;
 import com.datamonki.igris.common.response.ApiErrorResponse;
 import com.datamonki.igris.common.response.ApiResponse;
 import com.datamonki.igris.security.dto.AuthRequestDto;
@@ -117,4 +118,23 @@ public class PublicAuthController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
 		}
 	}
+	
+	@GetMapping("/link/validar-token/troca-senha/{token}")
+	public ResponseEntity<Object> validarTokenTrocaSenha(@PathVariable String token) {
+
+		ValidacaoLinkDto resultado = usuarioService.validarTokenDeCadastroProfessor(token);
+
+		ApiResponse<ValidacaoLinkDto> response;
+		if (resultado.resultado()) {
+			response = ApiResponse.success("Token válidado", resultado);
+		} else {
+			response = ApiResponse.success("Token inválidado", resultado);
+		}
+
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
+	
+	
+	
+	
 }
