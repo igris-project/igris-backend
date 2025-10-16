@@ -120,7 +120,7 @@ public class PublicAuthController {
 	}
 	
 	@GetMapping("/link/validar-token/troca-senha/{token}")
-	public ResponseEntity<Object> validarTokenTrocaSenha(@PathVariable String token) {
+	public ResponseEntity<Object> validarTokenDeTrocaSenha(@PathVariable String token) {
 
 		Boolean resultado = usuarioService.validarTokenDeTrocarSenha(token);
 

@@ -293,6 +293,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 		UsuarioPerfil usuarioPerfil = new UsuarioPerfil();
 		usuarioPerfil.setUsuario(usuario);
 		usuarioPerfil.setPerfil(perfil);
+		usuarioPerfil.setAtivo(false);
 		usuarioPerfil.setInstituicao(instituicao);
 		usuarioPerfil.setEmailUsuario(usuarioProfessor.email());
 		usuarioPerfilRepository.save(usuarioPerfil);
