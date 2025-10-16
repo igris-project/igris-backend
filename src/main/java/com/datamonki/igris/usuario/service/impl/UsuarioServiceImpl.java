@@ -312,17 +312,33 @@ public class UsuarioServiceImpl implements UsuarioService {
 		return informacoesTokenDto;
 	};
 
-	public ValidacaoLinkDto validarTokenDeCadastroProfessor(String token) {
+	public Boolean validarTokenDeCadastroProfessor(String token) {
 		if (geradorDeLinkService.validarLink(token)) {
 			InformacoesTokenDto informacoesTokenDto = geradorDeLinkService.extrairInformacoesDoToken(token);
 			Integer idTipoLink = informacoesTokenDto.idTipoLink();
-			ValidacaoLinkDto validacao = new ValidacaoLinkDto(idTipoLink, geradorDeLinkService.validarLink(token));
-			return validacao;
+			if (idTipoLink == 1) {
+				return true;
+			} else {
+				return false;
+			}
 		} else {
-			ValidacaoLinkDto validacao = new ValidacaoLinkDto(geradorDeLinkService.validarLink(token));
-			return validacao;
+			return false;
 		}
-
 	}
+	
+	public Boolean validarTokenDeTrocarSenha(String token) {
+		if (geradorDeLinkService.validarLink(token)) {
+			InformacoesTokenDto informacoesTokenDto = geradorDeLinkService.extrairInformacoesDoToken(token);
+			Integer idTipoLink = informacoesTokenDto.idTipoLink();
+			if (idTipoLink == 2) {
+				return true;
+			} else {
+				return false;
+			}
+		} else {
+			return false;
+		}
+	}
+	
 
 }

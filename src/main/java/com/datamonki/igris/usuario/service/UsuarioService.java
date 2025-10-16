@@ -42,6 +42,8 @@ public interface UsuarioService {
 
 	InformacoesTokenDto validarTokenCadastrarUserProfessor(String token, UsuarioComEmailDto usuarioProfessor);
 
-	ValidacaoLinkDto validarTokenDeCadastroProfessor(String token);
+	Boolean validarTokenDeCadastroProfessor(String token);
+	
+	public Boolean validarTokenDeTrocarSenha(String token);
 	
 }

@@ -122,10 +122,10 @@ public class PublicAuthController {
 	@GetMapping("/link/validar-token/troca-senha/{token}")
 	public ResponseEntity<Object> validarTokenTrocaSenha(@PathVariable String token) {
 
-		ValidacaoLinkDto resultado = usuarioService.validarTokenDeCadastroProfessor(token);
+		Boolean resultado = usuarioService.validarTokenDeTrocarSenha(token);
 
-		ApiResponse<ValidacaoLinkDto> response;
-		if (resultado.resultado()) {
+		ApiResponse<Boolean> response;
+		if (resultado) {
 			response = ApiResponse.success("Token válidado", resultado);
 		} else {
 			response = ApiResponse.success("Token inválidado", resultado);

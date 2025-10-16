@@ -48,10 +48,10 @@ public class PublicUsuarioController {
 	@PostMapping("/link/validar-token-professor/{token}")
 	public ResponseEntity<Object> validarTokenCadastroProfessor(@PathVariable String token) {
 
-		ValidacaoLinkDto resultado = usuarioService.validarTokenDeCadastroProfessor(token);
+		Boolean resultado = usuarioService.validarTokenDeCadastroProfessor(token);
 
-		ApiResponse<ValidacaoLinkDto> response;
-		if (resultado.resultado()) {
+		ApiResponse<Boolean> response;
+		if (resultado) {
 			response = ApiResponse.success("Token válidado", resultado);
 		} else {
 			response = ApiResponse.success("Token inválidado", resultado);
