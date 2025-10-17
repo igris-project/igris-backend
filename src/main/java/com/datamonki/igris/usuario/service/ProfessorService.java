@@ -12,4 +12,6 @@ public interface ProfessorService {
 	List<UsuarioOverViewDto> getAllUsuariosProfessor(Integer idInstituicao);
 	
 	UsuarioProfessorCompletoDto getUsuarioProfessorCompleto(Integer idUsuario, Integer idInstituicao);
+	
+	List<UsuarioOverViewDto> getAllUsuariosProfessorInativo(Integer idInstituicao);
 }

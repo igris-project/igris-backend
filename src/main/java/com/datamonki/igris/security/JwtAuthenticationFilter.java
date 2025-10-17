@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
+import com.datamonki.igris.usuario.repository.UsuarioPerfilRepository;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -21,60 +23,62 @@ import jakarta.servlet.http.HttpServletResponse;
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private static final Logger logger = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
-    
-    private final JwtUtil jwtUtil;
+	private static final Logger logger = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
-    public JwtAuthenticationFilter(JwtUtil jwtUtil) {
-        this.jwtUtil = jwtUtil;
-    }
+	@Autowired
+	private UsuarioPerfilRepository usuarioPerfilRepository;
+	private final JwtUtil jwtUtil;
 
-    @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain) throws ServletException, IOException {
+	public JwtAuthenticationFilter(JwtUtil jwtUtil) {
+		this.jwtUtil = jwtUtil;
+	}
 
-        String token = null;
+	@Override
+	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+			throws ServletException, IOException {
 
-        // Extrai o token do cookie
-        if (request.getCookies() != null) {
-            for (Cookie cookie : request.getCookies()) {
-                if ("token".equals(cookie.getName())) {
-                    token = cookie.getValue();
-                    break;
-                }
-            }
-        }
+		String token = null;
 
-        if (token != null) {
-            try {
-                String login = jwtUtil.extractUsername(token);
-                String nome = jwtUtil.extractClaim(token, "nome", String.class);
-                String perfil = jwtUtil.extractClaim(token, "perfil", String.class);
-                String instituicao = jwtUtil.extractClaim(token, "instituicao", String.class);
-                Integer idInstituicao = jwtUtil.extractClaim(token, "idInstituicao", Integer.class);
-                Integer id = jwtUtil.extractClaim(token, "id", Integer.class); // Fixed: extract "id" instead of "idInstituicao"
-                String email = jwtUtil.extractClaim(token, "email", String.class);
-                
-                if (login != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                    UsuarioSecurityDto user = new UsuarioSecurityDto(id, login, nome, "", perfil, instituicao,
-                            idInstituicao, email);
+		// Extrai o token do cookie
+		if (request.getCookies() != null) {
+			for (Cookie cookie : request.getCookies()) {
+				if ("token".equals(cookie.getName())) {
+					token = cookie.getValue();
+					break;
+				}
+			}
+		}
 
-                    if (jwtUtil.validateToken(token, login)) {
-                        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
-                                user, null, user.getAuthorities());
-                        authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                        SecurityContextHolder.getContext().setAuthentication(authenticationToken);
-                        
-                        logger.debug("Autenticado com sucesso: {} com perfil: {}", login, perfil);
-                    }
-                }
-            } catch (Exception e) {
-                logger.error("Erro ao autenticar token: {}", e.getMessage());
-            }
-        }
+		if (token != null) {
+			try {
+				String login = jwtUtil.extractUsername(token);
+				String nome = jwtUtil.extractClaim(token, "nome", String.class);
+				String perfil = jwtUtil.extractClaim(token, "perfil", String.class);
+				String instituicao = jwtUtil.extractClaim(token, "instituicao", String.class);
+				Integer idInstituicao = jwtUtil.extractClaim(token, "idInstituicao", Integer.class);
+				Integer id = jwtUtil.extractClaim(token, "id", Integer.class); // Fixed: extract "id" instead of
+																				// "idInstituicao"
+				String email = jwtUtil.extractClaim(token, "email", String.class);
 
-        filterChain.doFilter(request, response);
-    }
+				if (login != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+
+					UsuarioSecurityDto user = new UsuarioSecurityDto(id, login, nome, "", perfil, instituicao,
+							idInstituicao, email);
+
+					if (jwtUtil.validateToken(token, login)) {
+						UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
+								user, null, user.getAuthorities());
+						authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+						SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+
+						logger.debug("Autenticado com sucesso: {} com perfil: {}", login, perfil);
+					}
+				}
+			} catch (Exception e) {
+				logger.error("Erro ao autenticar token: {}", e.getMessage());
+			}
+		}
+
+		filterChain.doFilter(request, response);
+	}
 }

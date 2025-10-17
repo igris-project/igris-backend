@@ -16,6 +16,7 @@ import com.datamonki.igris.academico.model.Turno;
 import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
 import com.datamonki.igris.usuario.dto.UsuarioProfessorCompletoDto;
 import com.datamonki.igris.usuario.model.PerfilEnum;
+import com.datamonki.igris.usuario.repository.UsuarioPerfilRepository;
 import com.datamonki.igris.usuario.repository.UsuarioRepository;
 import com.datamonki.igris.usuario.service.ProfessorService;
 
@@ -26,6 +27,10 @@ public class ProfessorServiceImpl implements ProfessorService {
 	@Autowired
 	private UsuarioRepository usuarioRepository;
 
+	@Autowired
+	private UsuarioPerfilRepository usuariPerfilRepository;
+	
+	
 	@Override
 	public List<UsuarioOverViewDto> getAllUsuariosProfessor(Integer idInstituicao) {
 		// Usuario usuarioLogado = AuthController.getAuthenticatedUser();
@@ -36,6 +41,17 @@ public class ProfessorServiceImpl implements ProfessorService {
 		return usuarios;
 	}
 
+
+	@Override
+	public List<UsuarioOverViewDto> getAllUsuariosProfessorInativo(Integer idInstituicao) {
+		// Usuario usuarioLogado = AuthController.getAuthenticatedUser();
+		List<UsuarioOverViewDto> usuarios = usuarioRepository
+				.findByPerfilNomeAndInstituicaoId(PerfilEnum.ACESSO_PROFESSOR.getNome(), idInstituicao).stream()
+				.map(usuario -> new UsuarioOverViewDto(usuario)).collect(Collectors.toList());
+
+		return usuarios;
+	}
+	
 	@Override
 	public UsuarioProfessorCompletoDto getUsuarioProfessorCompleto(Integer idUsuario, Integer idInstituicao) {
 

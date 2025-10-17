@@ -21,13 +21,29 @@ public interface UsuarioPerfilRepository extends JpaRepository<UsuarioPerfil, In
 	// Buscar perfis por login de usuário
 	List<UsuarioPerfil> findByUsuarioLogin(String login);
 
-	@Query("SELECT up FROM UsuarioPerfil up WHERE up.usuario.login = :login AND up.ativo = true")
+	@Query("SELECT up FROM UsuarioPerfil up " + "WHERE up.usuario.login = :login " + "AND up.ativo = true "
+			+ "AND up.perfil.idPerfil != 4")
 	List<UsuarioPerfil> findPerfisAtivosByUsuarioLogin(@Param("login") String login);
 
+	@Query("SELECT up.usuario FROM UsuarioPerfil up " + "WHERE up.instituicao.idInstituicao = :idInstituicao "
+			+ "AND up.ativo = false")
+	List<Usuario> findUsuariosInativosPorInstituicao(@Param("idInstituicao") Integer idInstituicao);
+
+	@Query("SELECT up.usuario FROM UsuarioPerfil up " + "WHERE up.instituicao.idInstituicao = :idInstituicao "
+			+ "AND up.perfil.nome = :nomePerfil " + "AND up.ativo = false")
+	List<Usuario> findUsuariosInativosPorInstituicaoEPerfil(@Param("idInstituicao") Integer idInstituicao,
+			@Param("nomePerfil") String nomePerfil);
+	
 	// Buscar perfil único por login do usuário, nome do perfil e ID da instituição
 	Optional<UsuarioPerfil> findByUsuarioLoginAndPerfilNomeAndInstituicaoIdInstituicao(String login, String perfilNome,
 			Integer idInstituicao);
 
 	Boolean existsByEmailUsuario(String emailUsuario);
+
+	Optional<UsuarioPerfil> findByUsuarioLoginAndPerfilNomeAndInstituicaoIdInstituicaoAndAtivoTrue(String login,
+			String perfil, Integer idInstituicao);
+
+	boolean existsByUsuarioIdUsuarioAndPerfilNomeAndInstituicaoIdInstituicaoAndAtivoTrue(Integer idUsuario,
+			String perfil, Integer idInstituicao);
 
 }
