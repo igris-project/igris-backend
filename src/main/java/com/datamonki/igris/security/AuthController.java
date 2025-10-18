@@ -76,11 +76,11 @@ public class AuthController {
             Integer idInstituicao = request.idInstituicao();
 
             Optional<UsuarioPerfil> up = usuarioPerfilRepository
-                    .findByUsuarioLoginAndPerfilNomeAndInstituicaoIdInstituicao(login, novoPerfil, idInstituicao);
+                    .findByUsuarioLoginAndPerfilNomeAndInstituicaoIdInstituicaoAndAtivoTrue(login, novoPerfil, idInstituicao);
 
             if (up.isEmpty()) {
                 ApiErrorResponse responseApi = new ApiErrorResponse.Builder(HttpStatus.FORBIDDEN.value(),
-                        "Perfil ou instituição inválidos").build();
+                        "Perfil ou instituição inválidos/inativos").build();
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).body(responseApi);
             }
 
@@ -158,7 +158,7 @@ public class AuthController {
         
         try {
             String login = jwtUtil.extractUsername(token);
-            List<UsuarioPerfil> perfis = usuarioPerfilRepository.findByUsuarioLogin(login);
+            List<UsuarioPerfil> perfis = usuarioPerfilRepository.findPerfisAtivosByUsuarioLogin(login);
     
             List<Map<String, Object>> dados = perfis.stream().map(up -> {
                 Map<String, Object> map = new HashMap<>();

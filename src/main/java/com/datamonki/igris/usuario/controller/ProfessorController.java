@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.datamonki.igris.common.link.InformacoesTokenDto;
@@ -89,18 +90,32 @@ public class ProfessorController {
 
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-	
-	
+
 	@GetMapping("/link-cadastro/professores")
 	public ResponseEntity<ApiResponse<String>> getLinkCadastroProfessores() {
 		String link = usuarioService.gerarLinkCadastroProfessores();
-		ApiResponse<String> response = new ApiResponse.Builder<String>(
-				HttpStatus.OK.value(), "Usuários encontrados com sucesso").data(link).build();
+		ApiResponse<String> response = new ApiResponse.Builder<String>(HttpStatus.OK.value(),
+				"Usuários encontrados com sucesso").data(link).build();
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-	
-	
-	
-	
-	
+
+	@PreAuthorize("hasRole('ACESSO_COORDENADOR')")
+	@GetMapping("/inativos")
+	public ResponseEntity<Object> getAllProfessoresInativosDaPropriaInstituicao() {
+		UsuarioSecurityDto usuario = usuarioLogado();
+		List<UsuarioOverViewDto> usuarios = professorService.getAllUsuariosProfessorInativo(usuario.getIdInstituicao());
+		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse
+				.successForList("professores com perfil inativo na instituicão encontrados com sucesso", usuarios);
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
+	@PostMapping("/ativar")
+	public ResponseEntity<Object> ativarPerfilDoProfessorDaPropriaInstituicao(@RequestParam String login) {
+		UsuarioSecurityDto usuarioLogado = usuarioLogado();
+		professorService.atualizarStatusProfessor(login, usuarioLogado.getIdInstituicao(), true);
+		ApiResponse<Void> response = ApiResponse.success("Perfil do usuário ativado com sucesso");
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
+
 }

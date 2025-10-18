@@ -18,7 +18,8 @@ INSERT INTO dia_semana (id_dia_semana, descricao, ativo) VALUES
 INSERT INTO perfil (id_perfil, nome, descricao) VALUES
 (1, 'ACESSO_ADMIN', 'Perfil com acesso de administrador, pode gerenciar todo o sistema.'),
 (2, 'ACESSO_COORDENADOR', 'Perfil de coordenador, com permissões de gerenciamento de cursos, turmas e professor'),
-(3, 'ACESSO_PROFESSOR', 'Perfil de professor, com permissões de preencher disponibilidades e consultar grades aprovadas');
+(3, 'ACESSO_PROFESSOR', 'Perfil de professor, com permissões de preencher disponibilidades e consultar grades aprovadas'),
+(4, 'ACESSO_COMUM', 'Perfil default dos novos usuários da aplicação só podendo ver páginas básicas');
 
 INSERT INTO config_faculdade (campo, descricao) VALUES
 ('peso_conflito_dia_seguinte', 'Penalidade aplicada ao professor com aulas em dias consecutivos'),

@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
+import com.datamonki.igris.usuario.model.PerfilEnum;
 import com.datamonki.igris.usuario.model.Usuario;
 import com.datamonki.igris.usuario.model.UsuarioPerfil;
 import com.datamonki.igris.usuario.repository.UsuarioRepository;
@@ -25,6 +26,7 @@ public class CustomUserDetailService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
 
         UsuarioPerfil usuarioPerfil = usuario.getPerfis().stream()
+                .filter(up -> up.getPerfil().getNome().equals(PerfilEnum.ACESSO_COMUM.getNome()))
                 .findFirst()
                 .orElseThrow(() -> new UsernameNotFoundException("Perfil não encontrado"));
 

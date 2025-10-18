@@ -13,18 +13,30 @@ import com.datamonki.igris.academico.model.DiaSemana;
 import com.datamonki.igris.academico.model.Disciplina;
 import com.datamonki.igris.academico.model.Disponibilidade;
 import com.datamonki.igris.academico.model.Turno;
+import com.datamonki.igris.common.exception.IdNotFoundException;
+import com.datamonki.igris.instituicao.repository.InstituicaoRepository;
+import com.datamonki.igris.security.AuthController;
 import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
 import com.datamonki.igris.usuario.dto.UsuarioProfessorCompletoDto;
 import com.datamonki.igris.usuario.model.PerfilEnum;
+import com.datamonki.igris.usuario.model.Usuario;
+import com.datamonki.igris.usuario.repository.UsuarioPerfilRepository;
 import com.datamonki.igris.usuario.repository.UsuarioRepository;
 import com.datamonki.igris.usuario.service.ProfessorService;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 
 @Service
 public class ProfessorServiceImpl implements ProfessorService {
 	@Autowired
 	private UsuarioRepository usuarioRepository;
+
+	@Autowired
+	private UsuarioPerfilRepository usuarioPerfilRepository;
+
+	@Autowired
+	private InstituicaoRepository instituicaoRepository;
 
 	@Override
 	public List<UsuarioOverViewDto> getAllUsuariosProfessor(Integer idInstituicao) {
@@ -33,6 +45,14 @@ public class ProfessorServiceImpl implements ProfessorService {
 				.findByPerfilNomeAndInstituicaoId(PerfilEnum.ACESSO_PROFESSOR.getNome(), idInstituicao).stream()
 				.map(usuario -> new UsuarioOverViewDto(usuario)).collect(Collectors.toList());
 
+		return usuarios;
+	}
+
+	@Override
+	public List<UsuarioOverViewDto> getAllUsuariosProfessorInativo(Integer idInstituicao) {
+		List<UsuarioOverViewDto> usuarios = usuarioPerfilRepository
+				.findUsuariosInativosPorInstituicaoEPerfil(PerfilEnum.ACESSO_PROFESSOR.getNome(), idInstituicao)
+				.stream().map(usuario -> new UsuarioOverViewDto(usuario)).collect(Collectors.toList());
 		return usuarios;
 	}
 
@@ -99,6 +119,28 @@ public class ProfessorServiceImpl implements ProfessorService {
 
 		return new UsuarioProfessorCompletoDto(id, email, nome, new ArrayList<>(disponibilidades.values()),
 				new ArrayList<>(disciplinas.values()));
+	}
+
+	@Transactional
+	public Void atualizarStatusProfessor(String login, Integer idInstituicao, Boolean status) {
+		if (!usuarioRepository.existsByLogin(login)) {
+			throw new IdNotFoundException(
+					"Não foi possível encontrar usuario  com o login '" + login + "', verifique e tente novamente");
+		}
+		if (!instituicaoRepository.existsById(idInstituicao)) {
+			throw new IdNotFoundException("Não foi possível encontrar instituicao com o id '" + idInstituicao
+					+ "', verifique e tente novamente");
+		}
+
+		int linhas = usuarioPerfilRepository.atualizarStatusPerfil(login, PerfilEnum.ACESSO_PROFESSOR.getNome(),
+				idInstituicao, status);
+
+		if (linhas == 0) {
+			// Não havia vínculo (login, perfil, instituição)
+			throw new IdNotFoundException("Vínculo (usuário/perfil/instituição) não encontrado para atualização.");
+		}
+
+		return null;
 	}
 
 }
