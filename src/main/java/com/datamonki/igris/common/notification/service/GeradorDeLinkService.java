@@ -153,9 +153,10 @@ public class GeradorDeLinkService {
 			throw new RuntimeException("Token inválido ou expirado");
 		}
 	}
-	
+
 	public TipoLink retornarTipoLinkPeloId(Integer idTipoLink) {
-		return tipoLinkRepository.findById(idTipoLink).orElseThrow(()->  new ResponseStatusException(HttpStatus.NOT_FOUND, "TipoLink não encontrado"));
+		return tipoLinkRepository.findById(idTipoLink)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "TipoLink não encontrado"));
 	}
 
 }

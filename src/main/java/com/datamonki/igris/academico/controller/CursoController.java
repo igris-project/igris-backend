@@ -97,4 +97,17 @@ public class CursoController {
 
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
+	
+	
+	@GetMapping("/instituicao/{idCoordenacao}/{idInstituicao}")
+	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
+	public ResponseEntity<Object> getByIdInstituicaoCoordenacao(@PathVariable Integer idCoordenacao, @PathVariable Integer idInstituicao) {
+		List<Curso> cursos = cursoService.getByIdInstituicaoCoordenacao(idCoordenacao, idInstituicao);
+
+		ApiResponse<List<Curso>> response = ApiResponse.success("Cursos encontrados com sucesso", cursos);
+
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+	
+	
 }

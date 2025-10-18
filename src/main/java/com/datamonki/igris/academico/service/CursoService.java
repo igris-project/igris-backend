@@ -27,4 +27,6 @@ public interface CursoService {
     
     //Listar cursos por instituição
     List<Curso> getByIdInstituicao(Integer idInstituicao);
+
+    List<Curso> getByIdInstituicaoCoordenacao(Integer idCoordenacao, Integer idInstituicao);
 }
