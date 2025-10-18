@@ -109,5 +109,12 @@ public class CursoServiceImpl implements CursoService {
 
         return cursos;
     }
+    
+    @Override
+    public List<Curso> getByIdInstituicaoCoordenacao(Integer idCoordenacao, Integer idInstituicao) {
+        List<Curso> cursos = cursoRepository.findCursosPeloIdCoordenacaoEInstituicao(idCoordenacao, idInstituicao);
+
+        return cursos;
+    }
 
 }
