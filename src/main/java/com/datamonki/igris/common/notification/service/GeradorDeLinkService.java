@@ -6,7 +6,9 @@ import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.datamonki.igris.usuario.repository.UsuarioRepository;
 import com.datamonki.igris.common.link.InformacoesTokenDto;
@@ -150,6 +152,10 @@ public class GeradorDeLinkService {
 		} catch (JwtException e) {
 			throw new RuntimeException("Token inválido ou expirado");
 		}
+	}
+	
+	public TipoLink retornarTipoLinkPeloId(Integer idTipoLink) {
+		return tipoLinkRepository.findById(idTipoLink).orElseThrow(()->  new ResponseStatusException(HttpStatus.NOT_FOUND, "TipoLink não encontrado"));
 	}
 
 }

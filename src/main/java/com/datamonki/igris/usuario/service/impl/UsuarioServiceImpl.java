@@ -1,29 +1,20 @@
 package com.datamonki.igris.usuario.service.impl;
 
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cache.Cache;
-import org.springframework.cache.CacheManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.datamonki.igris.common.exception.ValidationException;
 import com.datamonki.igris.common.infra.Util;
 import com.datamonki.igris.common.link.InformacoesTokenDto;
-import com.datamonki.igris.common.link.Link;
-import com.datamonki.igris.common.link.LinkRepository;
 import com.datamonki.igris.common.link.TipoLink;
-import com.datamonki.igris.common.link.TipoLinkRepository;
-import com.datamonki.igris.common.link.ValidacaoLinkDto;
 import com.datamonki.igris.common.notification.model.EmailRecuperacao;
 import com.datamonki.igris.common.notification.service.EnviarEmailService;
-import com.datamonki.igris.common.notification.service.GeradorDeLinkServiceDescontinuado;
 import com.datamonki.igris.common.notification.service.GeradorDeLinkService;
 import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.instituicao.model.CoordenacaoVinculo;
@@ -225,10 +216,9 @@ public class UsuarioServiceImpl implements UsuarioService {
 
 		Usuario usuario = usuarioRepository.findByEmailInUsuarioPerfil(email).get();
 
-		String endPoint = "/public/auth/trocar-senha/";
-
 		Integer idTipoLink = 2;
-
+		TipoLink tipoLink = geradorDeLinkService.retornarTipoLinkPeloId(idTipoLink);
+		String endPoint = tipoLink.getEndpoint();
 		String linkCadastro = geradorDeLinkService.gerarLinkDinamico(usuario.getIdUsuario(), endPoint, idTipoLink);
 
 		EmailRecuperacao emailRecuperacao = new EmailRecuperacao(email, usuario.getNome(), linkCadastro);
@@ -266,11 +256,11 @@ public class UsuarioServiceImpl implements UsuarioService {
 
 	@Override
 	public String gerarLinkCadastroProfessores() {
+
 		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
-
-		String endPoint = "/public/usuarios/link/cadastro-professor/";
-
 		Integer idTipoLink = 1;
+		TipoLink tipoLink = geradorDeLinkService.retornarTipoLinkPeloId(idTipoLink);
+		String endPoint = tipoLink.getEndpoint();
 
 		Optional<Coordenacao> coordenacaoOpt = coordenacaoRepository
 				.findCoordenacaoByCoordenadorAndInstituicao(usuarioLogado.getId(), usuarioLogado.getIdInstituicao());

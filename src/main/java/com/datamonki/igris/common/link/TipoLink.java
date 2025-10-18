@@ -28,5 +28,8 @@ public class TipoLink {
 
 	@Column(name = "descricao")
 	private String descricao;
+	
+	@Column(name = "endpoint")
+	private String endpoint;
 }
 
