@@ -37,7 +37,8 @@ CREATE TABLE config_sistema (
 
 CREATE TABLE tipo_link (
     id_tipo_link SERIAL PRIMARY KEY,
-    descricao VARCHAR(255) NOT NULL
+    descricao VARCHAR(255) NOT NULL,
+    endpoint VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE instituicao (

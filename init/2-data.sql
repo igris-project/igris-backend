@@ -4552,9 +4552,9 @@ INSERT INTO categorias_feedback (nome, descricao) VALUES
 ('Suporte', 'Solicitação de ajuda ou suporte técnico');
 
 
-INSERT INTO tipo_link (descricao) VALUES
-('Cadastrar novo usuário'),
-('Trocar senha');
+INSERT INTO tipo_link (descricao, endpoint) VALUES
+('Cadastrar novo usuário', '/public/usuarios/link/cadastro-professor/'),
+('Trocar senha', '/public/auth/trocar-senha/');
 
 -- ========= ATUALIZAÇÃO DAS SEQUENCES =========
 -- Garante que os próximos IDs gerados automaticamente não entrem em conflito com os dados inseridos manualmente.
