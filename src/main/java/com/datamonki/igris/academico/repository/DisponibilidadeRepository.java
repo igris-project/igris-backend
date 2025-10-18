@@ -51,6 +51,19 @@ public interface DisponibilidadeRepository extends JpaRepository<Disponibilidade
 	void deleteByIdUsuarioAnoSemestre(@Param("idUsuario") Integer idUsuario, @Param("ano") Integer ano,
 			@Param("semestre") Integer semestre);
 
+	@Modifying
+	@Transactional
+	@Query(value = """
+			DELETE FROM disponibilidade
+			 WHERE id_usuario = :idUsuario
+			   AND id_instituicao = :idInstituicao
+			   AND semestre = :semestre
+			   AND ano = :ano
+			""", nativeQuery = true)
+	void deleteByIdUsuarioInstituicaoAnoSemestre(@Param("idUsuario") Integer idUsuario,
+			@Param("idInstituicao") Integer idInstituicao, @Param("ano") Integer ano,
+			@Param("semestre") Integer semestre);
+
 	// ===== Buscar disponibilidades com filtros =====
 	@Query(value = "SELECT d.* FROM disponibilidade d WHERE d.id_usuario = :idUsuario", nativeQuery = true)
 	List<Disponibilidade> findDisponibilidadeByUsuarioId(@Param("idUsuario") Integer idUsuario);
@@ -70,6 +83,7 @@ public interface DisponibilidadeRepository extends JpaRepository<Disponibilidade
 			+ "WHERE d.ano = :ano AND d.semestre = :semestre AND d.id_instituicao = :idInstituicao", nativeQuery = true)
 	List<Disponibilidade> findDisponibilidadeByAnoSemestreInstituicao(@Param("ano") Integer ano,
 			@Param("semestre") Integer semestre, @Param("idInstituicao") Integer idInstituicao);
+
 	@Query(value = """
 			SELECT d.*
 			FROM disponibilidade d
