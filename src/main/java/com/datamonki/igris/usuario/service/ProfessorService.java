@@ -14,4 +14,6 @@ public interface ProfessorService {
 	UsuarioProfessorCompletoDto getUsuarioProfessorCompleto(Integer idUsuario, Integer idInstituicao);
 	
 	List<UsuarioOverViewDto> getAllUsuariosProfessorInativo(Integer idInstituicao);
+	
+	Void atualizarStatusProfessor(String login, Integer idInstituicao, Boolean status);
 }
