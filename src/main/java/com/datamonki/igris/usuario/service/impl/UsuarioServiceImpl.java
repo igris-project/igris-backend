@@ -14,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.datamonki.igris.common.exception.ValidationException;
+import com.datamonki.igris.common.infra.Util;
 import com.datamonki.igris.common.link.InformacoesTokenDto;
 import com.datamonki.igris.common.link.Link;
 import com.datamonki.igris.common.link.LinkRepository;
@@ -79,28 +80,44 @@ public class UsuarioServiceImpl implements UsuarioService {
 	private void verificarUsuario(Object usuarioDto) {
 		List<String> messages = new ArrayList<>();
 
-		if (usuarioDto instanceof UsuarioDto) {
-			UsuarioDto dto = (UsuarioDto) usuarioDto;
+		if (usuarioDto instanceof UsuarioDto dto) {
 
-			if (dto.login().isBlank()) {
-				messages.add("O campo email está vazio");
-			} else if (dto.senha().isBlank()) {
+			// LOGIN
+			if (dto.login() == null || dto.login().isBlank()) {
+				messages.add("O campo login está vazio");
+			} else {
+				if (!Util.validarString(dto.login())) {
+					messages.add("Login contendo caracteres especiais ou espaços vazios");
+				}
+				if (usuarioRepository.findByLogin(dto.login()).isPresent()) {
+					messages.add("Login já cadastrado");
+				}
+			}
+
+			// SENHA
+			if (dto.senha() == null || dto.senha().isBlank()) {
 				messages.add("O campo senha está vazio");
-			} else if (usuarioRepository.findByLogin(dto.login()).isPresent()) {
-				messages.add("Email já cadastrado");
 			} else if (dto.senha().length() < 5) {
 				messages.add("A senha precisa ter mais de 5 caracteres");
 			}
 
-		} else if (usuarioDto instanceof UsuarioComEmailDto) {
-			UsuarioComEmailDto dto = (UsuarioComEmailDto) usuarioDto;
+		} else if (usuarioDto instanceof UsuarioComEmailDto dto) {
 
-			if (dto.login().isBlank()) {
+			// EMAIL
+			if (dto.login() == null || dto.login().isBlank()) {
 				messages.add("O campo email está vazio");
-			} else if (dto.senha().isBlank()) {
+			} else {
+				if (!Util.validarString(dto.login())) {
+					messages.add("Email contendo caracteres especiais ou espaços vazios");
+				}
+				if (usuarioRepository.findByLogin(dto.login()).isPresent()) {
+					messages.add("Email já cadastrado");
+				}
+			}
+
+			// SENHA
+			if (dto.senha() == null || dto.senha().isBlank()) {
 				messages.add("O campo senha está vazio");
-			} else if (usuarioRepository.findByLogin(dto.login()).isPresent()) {
-				messages.add("Email já cadastrado");
 			} else if (dto.senha().length() < 5) {
 				messages.add("A senha precisa ter mais de 5 caracteres");
 			}
@@ -326,7 +343,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 			return false;
 		}
 	}
-	
+
 	public Boolean validarTokenDeTrocarSenha(String token) {
 		if (geradorDeLinkService.validarLink(token)) {
 			InformacoesTokenDto informacoesTokenDto = geradorDeLinkService.extrairInformacoesDoToken(token);
@@ -340,6 +357,5 @@ public class UsuarioServiceImpl implements UsuarioService {
 			return false;
 		}
 	}
-	
 
 }
