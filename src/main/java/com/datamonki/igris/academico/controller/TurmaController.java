@@ -126,16 +126,10 @@ public class TurmaController {
 	@GetMapping("/coordenacao/coordenadores")
 	public ResponseEntity<Object> getByCoordenadorLogado() {
 		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
-		Optional<Coordenacao> coordenacao = coordenacaoService
-				.getCoordenacaoByCoordenadorAndInstituicao(usuarioLogado.getId(), usuarioLogado.getIdInstituicao());
-		if (coordenacao.isEmpty()) {
-		      ApiErrorResponse.Builder errorBuilder = new ApiErrorResponse.Builder(
-		                HttpStatus.NOT_FOUND.value(),
-		                "Nenhuma coordenação encontrada para este usuário"
-		        );
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorBuilder);
-		}
-		List<Turma> turmas = turmaService.getByIdCoordenacao(coordenacao.get().getIdCoordenacao());
+		Coordenacao coordenacao = coordenacaoService
+				.getCoordenacaoByIdUsuarioAndInstituicao(usuarioLogado.getId(), usuarioLogado.getIdInstituicao());
+		
+		List<Turma> turmas = turmaService.getByIdCoordenacao(coordenacao.getIdCoordenacao());
 
 		ApiResponse<List<Turma>> response = ApiResponse.successForList("Turmas encontradas com sucesso", turmas);
 

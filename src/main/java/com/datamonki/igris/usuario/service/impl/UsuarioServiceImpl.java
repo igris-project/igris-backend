@@ -263,7 +263,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 		String endPoint = tipoLink.getEndpoint();
 
 		Optional<Coordenacao> coordenacaoOpt = coordenacaoRepository
-				.findCoordenacaoByCoordenadorAndInstituicao(usuarioLogado.getId(), usuarioLogado.getIdInstituicao());
+				.findCoordenacaoByIdUsuarioAndInstituicao(usuarioLogado.getId(), usuarioLogado.getIdInstituicao());
 
 		Coordenacao coordenacao = coordenacaoOpt.orElseThrow(
 				() -> new RuntimeException("Nenhuma coordenação encontrada para o usuário na instituição"));
