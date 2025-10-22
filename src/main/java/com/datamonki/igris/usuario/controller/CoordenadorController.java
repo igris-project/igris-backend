@@ -16,6 +16,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.datamonki.igris.academico.dto.DisponibilidadeDto;
+import com.datamonki.igris.academico.model.Curso;
+import com.datamonki.igris.academico.model.Disponibilidade;
+import com.datamonki.igris.academico.model.Turma;
+import com.datamonki.igris.academico.service.CursoService;
+import com.datamonki.igris.academico.service.DisponibilidadeService;
+import com.datamonki.igris.academico.service.TurmaService;
 import com.datamonki.igris.common.response.ApiResponse;
 import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.instituicao.service.CoordenacaoService;
@@ -42,6 +49,15 @@ public class CoordenadorController {
 
 	@Autowired
 	private CoordenacaoService coordenacaoService;
+
+	@Autowired
+	private CursoService cursoService;
+
+	@Autowired
+	private DisponibilidadeService disponibilidadeService;
+
+	@Autowired
+	private TurmaService turmaService;
 
 	private static final Logger logger = LoggerFactory.getLogger(ProfessorController.class);
 
@@ -119,8 +135,56 @@ public class CoordenadorController {
 		UsuarioSecurityDto usuario = usuarioLogado();
 		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(usuario.getId(),
 				usuario.getIdInstituicao());
-		ApiResponse<Coordenacao> response = ApiResponse
-				.success("Coordenacao do usuario retornada com sucesso", coordenacao);
+		ApiResponse<Coordenacao> response = ApiResponse.success("Coordenacao do usuario retornada com sucesso",
+				coordenacao);
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
+	@GetMapping("/coordenacao/curso")
+	public ResponseEntity<Object> getCursoByPropriaInstituicaoCoordenacao() {
+		UsuarioSecurityDto usuario = usuarioLogado();
+		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(usuario.getId(),
+				usuario.getIdInstituicao());
+		List<Curso> cursos = cursoService.getByIdInstituicaoCoordenacao(coordenacao.getIdCoordenacao(),
+				usuario.getIdInstituicao());
+
+		ApiResponse<List<Curso>> response = ApiResponse.success("Cursos encontrados com sucesso", cursos);
+
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
+	@GetMapping("/coordenacao/turma")
+	public ResponseEntity<Object> getByCoordenadorLogado() {
+		UsuarioSecurityDto usuarioLogado = usuarioLogado();
+		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(usuarioLogado.getId(),
+				usuarioLogado.getIdInstituicao());
+		List<Turma> turmas = turmaService.getByIdCoordenacao(coordenacao.getIdCoordenacao());
+		ApiResponse<List<Turma>> response = ApiResponse.successForList("Turmas encontradas com sucesso", turmas);
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
+	@PostMapping("/disponibilidade/lista")
+	public ResponseEntity<ApiResponse<List<Disponibilidade>>> saveDisponibilidadeByCoordenador(
+			@RequestBody List<DisponibilidadeDto> disponibilidadesDto) {
+		List<Disponibilidade> disponibilidades = disponibilidadeService.createAllByCoordenador(disponibilidadesDto);
+		ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(
+				HttpStatus.CREATED.value(), "Disponibilidades criadas com sucesso").data(disponibilidades).build();
+
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
+
+	
+	 
+	@GetMapping("/disponibilidade")
+	public ResponseEntity<ApiResponse<List<Disponibilidade>>> getAllByAnoSemestreInstituicao(
+			@RequestParam Integer semestre, @RequestParam Integer ano) {
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+		List<Disponibilidade> disponibilidades = disponibilidadeService.getAllByAnoSemestreInstituicao(semestre, ano,
+				usuarioLogado.getIdInstituicao());
+
+		ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(
+				HttpStatus.OK.value(), "Disponibilidades encontradas com sucesso").data(disponibilidades).build();
+
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
