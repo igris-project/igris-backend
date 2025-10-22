@@ -264,7 +264,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
 	public List<Disponibilidade> getAllByAnoSemestreInstituicaoCoordenacao(Integer semestre, Integer ano,
 			Integer idInstituicao, Integer idCoordenacao) {
 		List<Disponibilidade> disponibilidades = disponibilidadeRepository
-				.findDisponibilidadeByAnoSemestreInstituicao(ano, semestre, idInstituicao);
+				.findDisponibilidadeByAnoSemestreInstituicaoCoordenacao(ano, semestre, idInstituicao, idCoordenacao);
 		return disponibilidades;
 	}
 

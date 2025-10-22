@@ -173,9 +173,23 @@ public class CoordenadorController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 
-	
-	 
-	@GetMapping("/disponibilidade")
+	@GetMapping("/disponibilidade/coordenacao")
+	public ResponseEntity<ApiResponse<List<Disponibilidade>>> getAllPorCoordenacaoDoUsuarioLogado(
+			@RequestParam Integer semestre, @RequestParam Integer ano) {
+		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(usuarioLogado.getId(),
+				usuarioLogado.getIdInstituicao());
+
+		List<Disponibilidade> disponibilidades = disponibilidadeService.getAllByAnoSemestreInstituicaoCoordenacao(ano,
+				semestre, usuarioLogado.getIdInstituicao(), coordenacao.getIdCoordenacao());
+
+		ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(
+				HttpStatus.OK.value(), "Disponibilidades encontradas com sucesso").data(disponibilidades).build();
+
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
+	@GetMapping("/disponibilidade/instituicao")
 	public ResponseEntity<ApiResponse<List<Disponibilidade>>> getAllByAnoSemestreInstituicao(
 			@RequestParam Integer semestre, @RequestParam Integer ano) {
 		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
