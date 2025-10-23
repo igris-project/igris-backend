@@ -14,12 +14,12 @@ public interface CoordenacaoRepository extends JpaRepository<Coordenacao, Intege
 		    FROM coordenacao c
 		    INNER JOIN coordenador_curso_instituicao cci
 		        ON cci.id_coordenacao = c.id_coordenacao
-		    WHERE cci.id_usuario = :idCoordenador
+		    WHERE cci.id_usuario = :idUsuario
 		      AND cci.id_instituicao = :idInstituicao
 		    LIMIT 1
 		""", nativeQuery = true)
-		Optional<Coordenacao> findCoordenacaoByCoordenadorAndInstituicao(
-		        @Param("idCoordenador") Integer idCoordenador,
+		Optional<Coordenacao> findCoordenacaoByIdUsuarioAndInstituicao(
+		        @Param("idUsuario") Integer idUsuario,
 		        @Param("idInstituicao") Integer idInstituicao
 		);
 

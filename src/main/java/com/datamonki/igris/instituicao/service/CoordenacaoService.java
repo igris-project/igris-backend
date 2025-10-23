@@ -26,7 +26,7 @@ public interface CoordenacaoService {
     //Deletar todas as coordenacoes
     List<Coordenacao> deleteAll();
     
-    Optional<Coordenacao> getCoordenacaoByCoordenadorAndInstituicao(Integer idCoordenador, Integer idInstituicao);
+    Coordenacao getCoordenacaoByIdUsuarioAndInstituicao(Integer idCoordenador, Integer idInstituicao);
     
     
 }

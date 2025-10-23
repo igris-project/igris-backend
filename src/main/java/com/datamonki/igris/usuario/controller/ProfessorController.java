@@ -54,68 +54,15 @@ public class ProfessorController {
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
-	@PreAuthorize("hasRole('ACESSO_ADMIN') or hasRole('ACESSO_COORDENADOR')")
-	@GetMapping
-	public ResponseEntity<Object> getAllProfessorForOwnInstitution() {
-		UsuarioSecurityDto usuario = usuarioLogado();
-		logger.info(usuario.getPerfilAtivo());
-		List<UsuarioOverViewDto> usuarios = professorService.getAllUsuariosProfessor(usuario.getIdInstituicao());
-		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse.successForList("Usuários encontrados com sucesso",
-				usuarios);
+	
 
-		return ResponseEntity.status(HttpStatus.OK).body(response);
-	}
+	
+	
 
-	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
-	@PostMapping
-	public ResponseEntity<Object> saveProfessorForOwnInstitution(@RequestBody UsuarioComEmailDto usuarioDto) {
-		UsuarioSecurityDto usuarioLogado = usuarioLogado();
+	
 
-		Usuario usuario = usuarioService.saveComPerfil(usuarioDto, PerfilEnum.ACESSO_PROFESSOR,
-				usuarioLogado.getIdInstituicao());
-		ApiResponse<Usuario> response = ApiResponse.success("Usuário criado com sucesso", usuario);
+	
 
-		return ResponseEntity.status(HttpStatus.CREATED).body(response);
-	}
-
-	@PreAuthorize("hasRole('ACESSO_ADMIN') or hasRole('ACESSO_COORDENADOR')")
-	@GetMapping("completo/{idUsuario}")
-	public ResponseEntity<Object> getProfessorCompletoByIdUsuario(@PathVariable Integer idUsuario) {
-		UsuarioSecurityDto usuarioLogado = usuarioLogado();
-		logger.info(usuarioLogado.getPerfilAtivo());
-		UsuarioProfessorCompletoDto usuario = professorService.getUsuarioProfessorCompleto(idUsuario,
-				usuarioLogado.getIdInstituicao());
-		ApiResponse<UsuarioProfessorCompletoDto> response = ApiResponse.success("Usuários encontrados com sucesso",
-				usuario);
-
-		return ResponseEntity.status(HttpStatus.OK).body(response);
-	}
-
-	@GetMapping("/link-cadastro/professores")
-	public ResponseEntity<ApiResponse<String>> getLinkCadastroProfessores() {
-		String link = usuarioService.gerarLinkCadastroProfessores();
-		ApiResponse<String> response = new ApiResponse.Builder<String>(HttpStatus.OK.value(),
-				"Usuários encontrados com sucesso").data(link).build();
-		return ResponseEntity.status(HttpStatus.OK).body(response);
-	}
-
-	@PreAuthorize("hasRole('ACESSO_COORDENADOR')")
-	@GetMapping("/inativos")
-	public ResponseEntity<Object> getAllProfessoresInativosDaPropriaInstituicao() {
-		UsuarioSecurityDto usuario = usuarioLogado();
-		List<UsuarioOverViewDto> usuarios = professorService.getAllUsuariosProfessorInativo(usuario.getIdInstituicao());
-		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse
-				.successForList("professores com perfil inativo na instituicão encontrados com sucesso", usuarios);
-		return ResponseEntity.status(HttpStatus.OK).body(response);
-	}
-
-	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
-	@PostMapping("/ativar")
-	public ResponseEntity<Object> ativarPerfilDoProfessorDaPropriaInstituicao(@RequestParam String login) {
-		UsuarioSecurityDto usuarioLogado = usuarioLogado();
-		professorService.atualizarStatusProfessor(login, usuarioLogado.getIdInstituicao(), true);
-		ApiResponse<Void> response = ApiResponse.success("Perfil do usuário ativado com sucesso");
-		return ResponseEntity.status(HttpStatus.CREATED).body(response);
-	}
+	
 
 }

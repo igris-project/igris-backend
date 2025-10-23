@@ -19,4 +19,6 @@ public interface DisciplinaRepository extends JpaRepository<Disciplina, Integer>
 			    WHERE ud.usuario.id = :idUsuario
 			""")
 	List<Disciplina> findAllByUsuarioId(@Param("idUsuario") Integer idUsuario);
+
+
 }

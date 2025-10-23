@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.datamonki.igris.common.link.InformacoesTokenDto;
 import com.datamonki.igris.common.link.ValidacaoLinkDto;
+import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.usuario.dto.SenhaDto;
 import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
 import com.datamonki.igris.usuario.dto.UsuarioDto;
@@ -43,7 +44,7 @@ public interface UsuarioService {
 	InformacoesTokenDto validarTokenCadastrarUserProfessor(String token, UsuarioComEmailDto usuarioProfessor);
 
 	Boolean validarTokenDeCadastroProfessor(String token);
-	
-	public Boolean validarTokenDeTrocarSenha(String token);
-	
+
+	Boolean validarTokenDeTrocarSenha(String token);
+
 }

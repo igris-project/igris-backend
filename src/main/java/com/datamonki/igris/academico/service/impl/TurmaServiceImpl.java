@@ -14,7 +14,9 @@ import com.datamonki.igris.academico.repository.TurnoRepository;
 import com.datamonki.igris.academico.service.TurmaService;
 import com.datamonki.igris.common.exception.IdNotFoundException;
 import com.datamonki.igris.common.exception.ValidationException;
+import com.datamonki.igris.instituicao.model.Instituicao;
 import com.datamonki.igris.instituicao.repository.CoordenacaoRepository;
+import com.datamonki.igris.instituicao.repository.InstituicaoRepository;
 
 import jakarta.transaction.Transactional;
 
@@ -33,6 +35,8 @@ public class TurmaServiceImpl implements TurmaService {
 	@Autowired
 	private CoordenacaoRepository coordenacaoRepository;
 	
+	@Autowired
+	private InstituicaoRepository instituicaoRepository;
 	
 	private void verificar(TurmaDto turmaDto) {
 		List<String> messages = new ArrayList<>();
@@ -77,6 +81,13 @@ public class TurmaServiceImpl implements TurmaService {
 		}
 	}
 	
+	private void verificarIdInstituicao(Integer id) {
+		if (!instituicaoRepository.existsById(id)) {
+			throw new IdNotFoundException(
+					"Não foi possivel encontrar instituicao com o Id '" + id + "', verifique e tente novamente");
+		}
+	}
+	
 	private void verificarCoordenacao(Integer id) {
 		if (!coordenacaoRepository.existsById(id)) {
 			throw new IdNotFoundException(
@@ -87,7 +98,7 @@ public class TurmaServiceImpl implements TurmaService {
 
 	@Override
 	@Transactional
-	public Turma create(TurmaDto turmaDto) {
+	public Turma save(TurmaDto turmaDto) {
 		verificarIdCurso(turmaDto.idCurso());
 		verificarIdTurno(turmaDto.idTurno());
 		verificar(turmaDto);
@@ -102,6 +113,26 @@ public class TurmaServiceImpl implements TurmaService {
 		turmaRepository.save(turma);
 		return turma;
 	}
+	
+	public Turma saveComIdInstituicao(TurmaDto turmaDto, Integer idInstituicao) {
+		verificarIdCurso(turmaDto.idCurso());
+		verificarIdTurno(turmaDto.idTurno());
+		verificarIdInstituicao(idInstituicao);
+		verificar(turmaDto);
+
+		Turma turma = new Turma();
+		turma.setNome(turmaDto.nome());
+		turma.setSemestre(turmaDto.semestre());
+		turma.setAno(turmaDto.ano());
+		turma.setCurso(cursoRepository.findById(turmaDto.idCurso()).get());
+		turma.setTurno(turnoRepository.findById(turmaDto.idTurno()).get());
+		turma.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
+
+		turmaRepository.save(turma);
+		return turma;
+		
+	};
+	
 
 	@Override
 	public List<Turma> getAll() {
