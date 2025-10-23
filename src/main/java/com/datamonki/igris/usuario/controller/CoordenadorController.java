@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.datamonki.igris.academico.dto.DisponibilidadeDto;
+import com.datamonki.igris.academico.dto.TurmaDto;
 import com.datamonki.igris.academico.model.Curso;
 import com.datamonki.igris.academico.model.Disponibilidade;
 import com.datamonki.igris.academico.model.Turma;
@@ -140,7 +141,7 @@ public class CoordenadorController {
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
-	@GetMapping("/coordenacao/curso")
+	@GetMapping("/curso")
 	public ResponseEntity<Object> getCursoByPropriaInstituicaoCoordenacao() {
 		UsuarioSecurityDto usuario = usuarioLogado();
 		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(usuario.getId(),
@@ -153,7 +154,7 @@ public class CoordenadorController {
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
-	@GetMapping("/coordenacao/turma")
+	@GetMapping("/turma")
 	public ResponseEntity<Object> getByCoordenadorLogado() {
 		UsuarioSecurityDto usuarioLogado = usuarioLogado();
 		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(usuarioLogado.getId(),
@@ -163,6 +164,15 @@ public class CoordenadorController {
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
+	@PostMapping("/turma")
+	public ResponseEntity<Object> saveTurma(@RequestBody TurmaDto turmaDto) {
+		UsuarioSecurityDto usuarioLogado = usuarioLogado();
+		Turma turma = turmaService.saveComIdInstituicao(turmaDto, usuarioLogado.getIdInstituicao());
+		ApiResponse<Turma> response = ApiResponse.success("Turma criada com sucesso", turma);
+
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
+	
 	@PostMapping("/disponibilidade/lista")
 	public ResponseEntity<ApiResponse<List<Disponibilidade>>> saveDisponibilidadeByCoordenador(
 			@RequestBody List<DisponibilidadeDto> disponibilidadesDto) {

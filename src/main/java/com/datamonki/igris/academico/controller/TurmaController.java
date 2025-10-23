@@ -39,7 +39,7 @@ public class TurmaController {
 	@PostMapping
 	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
 	public ResponseEntity<Object> create(@RequestBody TurmaDto turmaDto) {
-		Turma turma = turmaService.create(turmaDto);
+		Turma turma = turmaService.save(turmaDto);
 		ApiResponse<Turma> response = ApiResponse.success("Turma criada com sucesso", turma);
 
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);

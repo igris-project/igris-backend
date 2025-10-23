@@ -8,7 +8,9 @@ import com.datamonki.igris.academico.model.Turma;
 public interface TurmaService {
 
 	// Criar turma
-	Turma create(TurmaDto turmaDto);
+	Turma save(TurmaDto turmaDto);
+
+	Turma saveComIdInstituicao(TurmaDto turmaDto, Integer idInstituicao);
 
 	// Listar todas as turmas
 	List<Turma> getAll();
