@@ -26,14 +26,11 @@ import com.datamonki.igris.usuario.dto.UsuarioProfessorCompletoDto;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
 import com.datamonki.igris.usuario.model.PerfilEnum;
 import com.datamonki.igris.usuario.model.Usuario;
-import com.datamonki.igris.usuario.service.ProfessorService;
 import com.datamonki.igris.usuario.service.UsuarioService;
 
 @RestController
 @RequestMapping("/professor")
 public class ProfessorController {
-	@Autowired
-	private ProfessorService professorService;
 
 	@Autowired
 	private UsuarioService usuarioService;
@@ -44,25 +41,17 @@ public class ProfessorController {
 		return CustomUserDetailService.getAuthenticatedUser();
 	}
 
-	@GetMapping("/{idInstituicao}")
-	@PreAuthorize("hasRole('ACESSO_ADMIN')")
-	public ResponseEntity<Object> getAllProfessorForAnyInstitution(@PathVariable Integer idInstituicao) {
-		List<UsuarioOverViewDto> usuarios = professorService.getAllUsuariosProfessor(idInstituicao);
-		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse.successForList("Usuários encontrados com sucesso",
-				usuarios);
-
-		return ResponseEntity.status(HttpStatus.OK).body(response);
-	}
-
-	
-
-	
-	
-
-	
-
-	
-
-	
-
+	/*
+	 * @GetMapping("/{idInstituicao}")
+	 * 
+	 * @PreAuthorize("hasRole('ACESSO_ADMIN')") public ResponseEntity<Object>
+	 * getAllProfessorForAnyInstitution(@PathVariable Integer idInstituicao) {
+	 * List<UsuarioOverViewDto> usuarios =
+	 * professorService.getAllUsuariosProfessor(idInstituicao);
+	 * ApiResponse<List<UsuarioOverViewDto>> response =
+	 * ApiResponse.successForList("Usuários encontrados com sucesso", usuarios);
+	 * 
+	 * return ResponseEntity.status(HttpStatus.OK).body(response); }
+	 * 
+	 */
 }

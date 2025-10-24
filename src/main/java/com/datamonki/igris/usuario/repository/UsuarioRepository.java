@@ -88,4 +88,36 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
 			""")
 	Optional<Usuario> findByEmailInUsuarioPerfil(@Param("email") String email);
 
+	@Query("""
+			SELECT DISTINCT u
+			FROM Usuario u
+			JOIN u.perfis up
+			JOIN up.perfil p
+			JOIN CoordenacaoVinculo cv ON cv.usuario.idUsuario = u.idUsuario
+			JOIN cv.coordenacao c
+			JOIN cv.instituicao i
+			WHERE p.nome = 'ACESSO_PROFESSOR'
+			AND up.ativo = true
+			AND c.idCoordenacao = :idCoordenacao
+			AND i.idInstituicao = :idInstituicao
+			""")
+	List<Usuario> findProfessoresByCoordenacaoAndInstituicao(@Param("idInstituicao") Integer idInstituicao,
+			@Param("idCoordenacao") Integer idCoordenacao);
+
+	@Query("""
+			SELECT DISTINCT u
+			FROM Usuario u
+			JOIN u.perfis up
+			JOIN up.perfil p
+			JOIN CoordenacaoVinculo cv ON cv.usuario.idUsuario = u.idUsuario
+			JOIN cv.coordenacao c
+			JOIN cv.instituicao i
+			WHERE p.nome = 'ACESSO_PROFESSOR'
+			AND up.ativo = true
+			AND c.idCoordenacao IN :idsCoordenacao
+			AND i.idInstituicao = :idInstituicao
+			""")
+	List<Usuario> findProfessoresByCoordenacoesAndInstituicao(@Param("idsCoordenacao") List<Integer> idsCoordenacao,
+			@Param("idInstituicao") Integer idInstituicao);
+
 }

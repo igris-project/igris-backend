@@ -9,6 +9,7 @@ import com.datamonki.igris.usuario.dto.SenhaDto;
 import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
 import com.datamonki.igris.usuario.dto.UsuarioDto;
 import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
+import com.datamonki.igris.usuario.dto.UsuarioProfessorCompletoDto;
 import com.datamonki.igris.usuario.dto.UsuarioTrocaSenhaDto;
 import com.datamonki.igris.usuario.model.PerfilEnum;
 import com.datamonki.igris.usuario.model.Usuario;
@@ -46,5 +47,18 @@ public interface UsuarioService {
 	Boolean validarTokenDeCadastroProfessor(String token);
 
 	Boolean validarTokenDeTrocarSenha(String token);
+
+	List<UsuarioOverViewDto> getAllUsuariosProfessor(Integer idInstituicao);
+
+	List<UsuarioOverViewDto> getAllUsuariosProfessorPelaInstituicaoCoordenacao(Integer idInstituicao,
+			Integer idCoordenacao);
+
+	UsuarioProfessorCompletoDto getUsuarioProfessorCompleto(Integer idUsuario, Integer idInstituicao);
+
+	List<UsuarioOverViewDto> getAllUsuariosProfessorInativo(Integer idInstituicao);
+
+	Void atualizarStatusProfessor(String login, Integer idInstituicao, Boolean status);
+	
+	
 
 }
