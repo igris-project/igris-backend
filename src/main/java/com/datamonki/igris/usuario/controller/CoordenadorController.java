@@ -34,16 +34,12 @@ import com.datamonki.igris.usuario.dto.UsuarioProfessorCompletoDto;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
 import com.datamonki.igris.usuario.model.PerfilEnum;
 import com.datamonki.igris.usuario.model.Usuario;
-import com.datamonki.igris.usuario.service.ProfessorService;
 import com.datamonki.igris.usuario.service.UsuarioService;
 
 @RestController
 @PreAuthorize("hasRole('ACESSO_COORDENADOR')")
 @RequestMapping("/coordenador")
 public class CoordenadorController {
-
-	@Autowired
-	private ProfessorService professorService;
 
 	@Autowired
 	private UsuarioService usuarioService;
@@ -66,10 +62,22 @@ public class CoordenadorController {
 		return CustomUserDetailService.getAuthenticatedUser();
 	}
 
-	@GetMapping("/professor")
+	@GetMapping("/professor-instituicao")
 	public ResponseEntity<Object> getAllProfessorDaPropriaInstituicao() {
 		UsuarioSecurityDto usuario = usuarioLogado();
-		List<UsuarioOverViewDto> usuarios = professorService.getAllUsuariosProfessor(usuario.getIdInstituicao());
+		List<UsuarioOverViewDto> usuarios = usuarioService.getAllUsuariosProfessor(usuario.getIdInstituicao());
+		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse.successForList("Usuários encontrados com sucesso",
+				usuarios);
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
+	@GetMapping("/professor-coordenacao")
+	public ResponseEntity<Object> getAllProfessorDaCoordenacao() {
+		UsuarioSecurityDto usuario = usuarioLogado();
+		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(usuario.getId(),
+				usuario.getIdInstituicao());
+		List<UsuarioOverViewDto> usuarios = usuarioService.getAllUsuariosProfessorPelaInstituicaoCoordenacao(
+				usuario.getIdInstituicao(), coordenacao.getIdCoordenacao());
 		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse.successForList("Usuários encontrados com sucesso",
 				usuarios);
 		return ResponseEntity.status(HttpStatus.OK).body(response);
@@ -79,7 +87,7 @@ public class CoordenadorController {
 	public ResponseEntity<Object> getProfessorCompletoByIdUsuario(@PathVariable Integer idUsuario) {
 		UsuarioSecurityDto usuarioLogado = usuarioLogado();
 		logger.info(usuarioLogado.getPerfilAtivo());
-		UsuarioProfessorCompletoDto usuario = professorService.getUsuarioProfessorCompleto(idUsuario,
+		UsuarioProfessorCompletoDto usuario = usuarioService.getUsuarioProfessorCompleto(idUsuario,
 				usuarioLogado.getIdInstituicao());
 		ApiResponse<UsuarioProfessorCompletoDto> response = ApiResponse.success("Usuários encontrados com sucesso",
 				usuario);
@@ -109,7 +117,7 @@ public class CoordenadorController {
 	@GetMapping("/professor/inativos")
 	public ResponseEntity<Object> getAllProfessoresInativosDaPropriaInstituicao() {
 		UsuarioSecurityDto usuario = usuarioLogado();
-		List<UsuarioOverViewDto> usuarios = professorService.getAllUsuariosProfessorInativo(usuario.getIdInstituicao());
+		List<UsuarioOverViewDto> usuarios = usuarioService.getAllUsuariosProfessorInativo(usuario.getIdInstituicao());
 		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse
 				.successForList("professores com perfil inativo na instituicão encontrados com sucesso", usuarios);
 		return ResponseEntity.status(HttpStatus.OK).body(response);
@@ -118,7 +126,7 @@ public class CoordenadorController {
 	@PostMapping("professor/ativar")
 	public ResponseEntity<Object> ativarPerfilDoProfessorDaPropriaInstituicao(@RequestParam String login) {
 		UsuarioSecurityDto usuarioLogado = usuarioLogado();
-		professorService.atualizarStatusProfessor(login, usuarioLogado.getIdInstituicao(), true);
+		usuarioService.atualizarStatusProfessor(login, usuarioLogado.getIdInstituicao(), true);
 		ApiResponse<Void> response = ApiResponse.success("Perfil do usuário ativado com sucesso");
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
@@ -126,7 +134,7 @@ public class CoordenadorController {
 	@PostMapping("professor/desativar")
 	public ResponseEntity<Object> desativarPerfilDoProfessorDaPropriaInstituicao(@RequestParam String login) {
 		UsuarioSecurityDto usuarioLogado = usuarioLogado();
-		professorService.atualizarStatusProfessor(login, usuarioLogado.getIdInstituicao(), false);
+		usuarioService.atualizarStatusProfessor(login, usuarioLogado.getIdInstituicao(), false);
 		ApiResponse<Void> response = ApiResponse.success("Perfil do usuário ativado com sucesso");
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
@@ -172,7 +180,7 @@ public class CoordenadorController {
 
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
-	
+
 	@PostMapping("/disponibilidade/lista")
 	public ResponseEntity<ApiResponse<List<Disponibilidade>>> saveDisponibilidadeByCoordenador(
 			@RequestBody List<DisponibilidadeDto> disponibilidadesDto) {
