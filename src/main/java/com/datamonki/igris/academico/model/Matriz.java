@@ -26,7 +26,7 @@ public class Matriz {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_matriz")
     private Integer idMatriz;
-   
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_turma", nullable = false)
     private Turma turma;
@@ -34,5 +34,5 @@ public class Matriz {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_disciplina", nullable = false)
     private Disciplina disciplina;
-    
+
 }

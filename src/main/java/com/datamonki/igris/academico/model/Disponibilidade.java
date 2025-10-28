@@ -20,7 +20,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-
 @Entity
 @Table(name = "disponibilidade")
 @AllArgsConstructor
@@ -28,18 +27,18 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Disponibilidade {
-	
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-   @Column(name="id_disponibilidade")
+    @Column(name = "id_disponibilidade")
     private Integer idDisponibilidade;
-    
-    @Column(name="semestre")
+
+    @Column(name = "semestre")
     @Min(1)
     @Max(2)
     private Integer semestre;
-    
-    @Column(name="ano")
+
+    @Column(name = "ano")
     private Integer ano;
 
     @ManyToOne(fetch = FetchType.EAGER)
@@ -47,17 +46,16 @@ public class Disponibilidade {
     private DiaSemana diaSemana;
 
     @ManyToOne
-    @JoinColumn(name="id_turno")
+    @JoinColumn(name = "id_turno")
     private Turno turno;
 
     @ManyToOne
     @JoinColumn(name = "id_usuario", referencedColumnName = "id_usuario", nullable = false)
     @JsonInclude(Include.NON_NULL)
-    private Usuario usuarioProfessor;
+    private Usuario usuario;
 
     @ManyToOne
     @JoinColumn(name = "id_instituicao")
     @JsonInclude(Include.NON_NULL)
     private Instituicao instituicao;
-
 }

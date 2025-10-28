@@ -26,16 +26,19 @@ public class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name="id_usuario")
-    private Integer idUsuario;
+    private Long idUsuario; 
+    
     @Column(name="nome")
     private String nome;
+    
+    @Column(name="senha") 
     @JsonIgnore
     private String senha;
-    @Column(name="login")
+    
+    @Column(name="login", unique = true)
     private String login;
     
-    // Relacionamento com a tabela intermediária UsuarioPerfil
-    @OneToMany(mappedBy = "usuario", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "usuario", fetch = FetchType.LAZY)
     @JsonIgnore
     private Set<UsuarioPerfil> perfis;
 

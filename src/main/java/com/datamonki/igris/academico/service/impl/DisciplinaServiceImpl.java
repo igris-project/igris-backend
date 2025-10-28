@@ -21,6 +21,7 @@ public class DisciplinaServiceImpl implements DisciplinaService {
     @Autowired
     private DisciplinaRepository disciplinaRepository;
 
+    // Valida os dados de entrada do DTO
     private void verificar(DisciplinaDto disciplinaDto) {
         List<String> messages = new ArrayList<>();
         if (disciplinaDto.nome().isBlank()) {
@@ -33,6 +34,7 @@ public class DisciplinaServiceImpl implements DisciplinaService {
         }
     }
 
+    // Verifica se a disciplina com o ID fornecido existe no banco
     private void verificarId(Integer id) {
         if (!disciplinaRepository.existsById(id)) {
             throw new IdNotFoundException(
@@ -42,62 +44,53 @@ public class DisciplinaServiceImpl implements DisciplinaService {
 
     @Override
     @Transactional
-    public Disciplina create(DisciplinaDto disciplinaDto) {
+    public Disciplina createDisciplina(DisciplinaDto disciplinaDto) {
         verificar(disciplinaDto);
 
         Disciplina disciplina = new Disciplina();
         disciplina.setNome(disciplinaDto.nome());
 
-        disciplinaRepository.save(disciplina);
-
-        return disciplina;
+        return disciplinaRepository.save(disciplina);
     }
 
     @Override
-    public List<Disciplina> getAll() {
-        List<Disciplina> disciplinas = disciplinaRepository.findAll();
-
-        return disciplinas;
+    public List<Disciplina> getAllDisciplinas() {
+        return disciplinaRepository.findAll();
     }
 
     @Override
-    public Disciplina getById(Integer idDisciplina) {
+    public Disciplina getDisciplinaById(Integer idDisciplina) {
         verificarId(idDisciplina);
+        return disciplinaRepository.findById(idDisciplina).get();
+    }
 
-        Disciplina disciplina = disciplinaRepository.findById(idDisciplina).get();
+    @Override
+    @Transactional
+    public Disciplina updateDisciplina(Integer idDisciplina, DisciplinaDto disciplinaDto) {
+        verificar(disciplinaDto);
+        
+        // Busca a entidade existente para garantir que estamos atualizando
+        Disciplina disciplina = getDisciplinaById(idDisciplina); 
 
+        disciplina.setNome(disciplinaDto.nome());
+        
+        return disciplinaRepository.save(disciplina);
+    }
+
+    @Override
+    @Transactional
+    public Disciplina deleteDisciplinaById(Integer idDisciplina) {
+        // Busca a disciplina antes de deletar para poder retorná-la
+        Disciplina disciplina = getDisciplinaById(idDisciplina); 
+        disciplinaRepository.deleteById(idDisciplina);
         return disciplina;
     }
 
     @Override
     @Transactional
-    public Disciplina update(Integer idDisciplina, DisciplinaDto disciplinaDto) {
-        verificar(disciplinaDto);
-        verificarId(idDisciplina);
-
-        Disciplina disciplina = new Disciplina();
-        disciplina.setIdDisciplina(idDisciplina);
-        disciplina.setNome(disciplinaDto.nome());
-        disciplinaRepository.save(disciplina);
-
-        return disciplina;
-    }
-
-    @Override
-    public Disciplina deleteById(Integer idDisciplina) {
-        verificarId(idDisciplina);
-
-        Disciplina disciplina = disciplinaRepository.findById(idDisciplina).get();
-        disciplinaRepository.deleteById(idDisciplina);
-
-        return disciplina;
-    }
-
-    @Override
-    public List<Disciplina> deleteAll() {
+    public List<Disciplina> deleteAllDisciplinas() {
         List<Disciplina> disciplinas = disciplinaRepository.findAll();
         disciplinaRepository.deleteAll();
-
         return disciplinas;
     }
 }

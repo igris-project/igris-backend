@@ -5,117 +5,192 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import com.datamonki.igris.common.response.ApiResponse;
 import com.datamonki.igris.usuario.dto.UsuarioDisciplinaDto;
+import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
 import com.datamonki.igris.usuario.model.UsuarioDisciplina;
 import com.datamonki.igris.usuario.service.UsuarioDisciplinaService;
 
+/**
+ * Controller responsável pelas operações na entidade de associação UsuarioDisciplina.
+ * Define endpoints para criar, listar e deletar vínculos entre usuários (professores) e disciplinas.
+ */
 @RestController
 @RequestMapping("/usuario-disciplina")
 public class UsuarioDisciplinaController {
 
+    private final UsuarioDisciplinaService usuarioDisciplinaService;
+
     @Autowired
-    private UsuarioDisciplinaService usuarioDisciplinaService;
+    public UsuarioDisciplinaController(UsuarioDisciplinaService usuarioDisciplinaService) {
+        this.usuarioDisciplinaService = usuarioDisciplinaService;
+    }
 
-    // Criar relação usuário-disciplina (um único registro)
-    @PostMapping("/coordenador")
-    public ResponseEntity<ApiResponse<UsuarioDisciplina>> create(@RequestBody UsuarioDisciplinaDto dto) {
-        UsuarioDisciplina usuarioDisciplina = usuarioDisciplinaService.create(dto);
-        
-        ApiResponse<UsuarioDisciplina> response = new ApiResponse.Builder<UsuarioDisciplina>(HttpStatus.CREATED.value(), "Relação usuário-disciplina criada com sucesso").data(usuarioDisciplina).build();
-
+    /**
+     * Cria um vínculo usuário-disciplina. Acessível por Coordenador ou Admin.
+     * @param dto DTO contendo idUsuario (Long) e idDisciplina (Integer).
+     * @return ResponseEntity com o vínculo criado.
+     */
+    @PostMapping("/admin-coordenador") // Endpoint específico para criação por admin/coordenador
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    public ResponseEntity<ApiResponse<UsuarioDisciplina>> createVinculo(@RequestBody UsuarioDisciplinaDto dto) {
+        UsuarioDisciplina usuarioDisciplina = usuarioDisciplinaService.createVinculo(dto);
+        ApiResponse<UsuarioDisciplina> response = new ApiResponse.Builder<UsuarioDisciplina>(HttpStatus.CREATED.value(), "Vínculo usuário-disciplina criado com sucesso").data(usuarioDisciplina).build();
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    /**
+     * Cria um vínculo entre o professor logado e uma disciplina. Acessível apenas por Professor.
+     * O idUsuario no DTO é ignorado, usa-se o do usuário logado.
+     * @param dto DTO contendo idDisciplina (Integer).
+     * @param usuarioLogado Usuário autenticado injetado.
+     * @return ResponseEntity com o vínculo criado.
+     */
     @PostMapping("/professor")
-    public ResponseEntity<ApiResponse<UsuarioDisciplina>> createByUsuarioProfessor(@RequestBody UsuarioDisciplinaDto dto) {
-        UsuarioDisciplina usuarioDisciplina = usuarioDisciplinaService.createByUsuarioProfessor(dto);
-
-        ApiResponse<UsuarioDisciplina> response = new ApiResponse.Builder<UsuarioDisciplina>(HttpStatus.CREATED.value(), "Relação usuário-disciplina criada com sucesso").data(usuarioDisciplina).build();
-
+    @PreAuthorize("hasAuthority('ACESSO_PROFESSOR')")
+    public ResponseEntity<ApiResponse<UsuarioDisciplina>> createMeuVinculo(@RequestBody UsuarioDisciplinaDto dto, @AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+        UsuarioDisciplinaDto dtoCorrigido = new UsuarioDisciplinaDto(usuarioLogado.getId(), dto.idDisciplina());
+        UsuarioDisciplina usuarioDisciplina = usuarioDisciplinaService.createVinculoByProfessorLogado(dtoCorrigido); // Usa o método de professor
+        ApiResponse<UsuarioDisciplina> response = new ApiResponse.Builder<UsuarioDisciplina>(HttpStatus.CREATED.value(), "Vínculo de preferência criado com sucesso").data(usuarioDisciplina).build();
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-        
-    // Criar várias relações usuário-disciplina (lista)
+    /**
+     * Cria/Atualiza todos os vínculos (preferências) do professor logado. Acessível apenas por Professor.
+     * Remove vínculos antigos e salva os novos.
+     * @param dtos Lista de DTOs contendo idDisciplina (Integer).
+     * @param usuarioLogado Usuário autenticado injetado.
+     * @return ResponseEntity com a lista de vínculos criados.
+     */
     @PostMapping("/professor/lista")
-    public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> createAllByUsuarioProfessor(@RequestBody List<UsuarioDisciplinaDto> dtos) {
-        List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.createAllByUsuarioProfessor(dtos);
-
-        ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.CREATED.value(), "Relações usuário-disciplina criadas com sucesso").data(usuarioDisciplinas).build();
-
+    @PreAuthorize("hasAuthority('ACESSO_PROFESSOR')")
+    public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> createOrUpdateMeusVinculos(@RequestBody List<UsuarioDisciplinaDto> dtos, @AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+         List<UsuarioDisciplinaDto> dtosCorrigidos = dtos.stream()
+            .map(dto -> new UsuarioDisciplinaDto(usuarioLogado.getId(), dto.idDisciplina()))
+            .toList();
+        List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.createAllVinculosByProfessorLogado(dtosCorrigidos);
+        ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.CREATED.value(), "Preferências de disciplina salvas com sucesso").data(usuarioDisciplinas).build();
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // Buscar todas as relações
+    /**
+     * Busca todos os vínculos usuário-disciplina. Acessível por Admin/Coordenador.
+     * @return ResponseEntity com a lista de todos os vínculos.
+     */
     @GetMapping
-    public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> getAll() {
-        List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.getAll();
-
-        ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Relações usuário-disciplina encontradas com sucesso").data(usuarioDisciplinas).build();
-
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> getAllVinculos() {
+        List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.getAllVinculos();
+        ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Vínculos encontrados com sucesso").data(usuarioDisciplinas).build();
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    // Buscar relação pelo id
+    /**
+     * Busca um vínculo específico pelo seu ID. Acessível por Admin/Coordenador.
+     * @param id ID do vínculo (Integer).
+     * @return ResponseEntity com o vínculo encontrado.
+     */
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<UsuarioDisciplina>> getById(@PathVariable Integer id) {
-        UsuarioDisciplina usuarioDisciplina = usuarioDisciplinaService.getById(id);
-
-        ApiResponse<UsuarioDisciplina> response = new ApiResponse.Builder<UsuarioDisciplina>(HttpStatus.OK.value(), "Relação usuário-disciplina encontrada com sucesso").data(usuarioDisciplina).build();
-
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    public ResponseEntity<ApiResponse<UsuarioDisciplina>> getVinculoById(@PathVariable Integer id) {
+        UsuarioDisciplina usuarioDisciplina = usuarioDisciplinaService.getVinculoById(id);
+        ApiResponse<UsuarioDisciplina> response = new ApiResponse.Builder<UsuarioDisciplina>(HttpStatus.OK.value(), "Vínculo encontrado com sucesso").data(usuarioDisciplina).build();
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    // Buscar relações por id de usuário
-    @GetMapping("/usuario/{idUsuario}")
-    public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> getByUsuarioId(@PathVariable Integer idUsuario) {
-        List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.getByUsuarioId(idUsuario);
-
-        ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Relações usuário-disciplina encontradas com sucesso").data(usuarioDisciplinas).build();
-
+    /**
+     * Busca todos os vínculos de um usuário específico. Acessível por Admin/Coordenador.
+     * @param idUsuario ID do usuário (Long).
+     * @return ResponseEntity com a lista de vínculos do usuário.
+     */
+    @GetMapping("/by-usuario")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> getVinculosByUsuarioId(@RequestParam Long idUsuario) {
+        List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.getVinculosByUsuarioId(idUsuario);
+        ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Vínculos encontrados para o usuário").data(usuarioDisciplinas).build();
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    // Deletar todas as relações
+     /**
+     * Busca os vínculos (preferências) do professor logado. Acessível por Professor.
+     * @param usuarioLogado Usuário autenticado injetado.
+     * @return ResponseEntity com a lista de vínculos do professor logado.
+     */
+    @GetMapping("/minhas")
+    @PreAuthorize("hasAuthority('ACESSO_PROFESSOR')")
+    public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> getMeusVinculos(@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+        List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.getVinculosByUsuarioId(usuarioLogado.getId());
+        ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Suas preferências de disciplina").data(usuarioDisciplinas).build();
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    /**
+     * Deleta todos os vínculos usuário-disciplina. Acessível apenas por Admin.
+     * @return ResponseEntity com a lista de vínculos deletados.
+     */
     @DeleteMapping
-    public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> deleteAll() {
-        List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.deleteAll();
-
-        ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Relações usuário-disciplina deletadas com sucesso").data(usuarioDisciplinas).build();
-
+    @PreAuthorize("hasAuthority('ACESSO_ADMIN')")
+    public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> deleteAllVinculos() {
+        List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.deleteAllVinculos();
+        ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Todos os vínculos usuário-disciplina foram deletados").data(usuarioDisciplinas).build();
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    // Deletar relação pelo id
+    /**
+     * Deleta um vínculo específico pelo seu ID. Acessível por Admin/Coordenador.
+     * @param id ID do vínculo (Integer).
+     * @return ResponseEntity com o vínculo deletado.
+     */
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<UsuarioDisciplina>> deleteById(@PathVariable Integer id) {
-        UsuarioDisciplina usuarioDisciplina = usuarioDisciplinaService.deleteById(id);
-
-        ApiResponse<UsuarioDisciplina> response = new ApiResponse.Builder<UsuarioDisciplina>(HttpStatus.OK.value(), "Relação usuário-disciplina deletada com sucesso").data(usuarioDisciplina).build();
-
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    public ResponseEntity<ApiResponse<UsuarioDisciplina>> deleteVinculoById(@PathVariable Integer id) {
+        UsuarioDisciplina usuarioDisciplina = usuarioDisciplinaService.deleteVinculoById(id);
+        ApiResponse<UsuarioDisciplina> response = new ApiResponse.Builder<UsuarioDisciplina>(HttpStatus.OK.value(), "Vínculo deletado com sucesso").data(usuarioDisciplina).build();
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    // Deletar todas relações por usuário
-    @DeleteMapping("/usuario/{idUsuario}")
-    public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> deleteByUsuarioId(@PathVariable Integer idUsuario) {
-        List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.deleteByUsuarioId(idUsuario);
-
-        ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Relações usuário-disciplina deletadas com sucesso").data(usuarioDisciplinas).build();
-
+     /**
+     * Deleta um vínculo específico do professor logado com uma disciplina. Acessível por Professor.
+     * @param idDisciplina ID da disciplina (Integer).
+     * @param usuarioLogado Usuário autenticado injetado.
+     * @return ResponseEntity indicando sucesso.
+     */
+    @DeleteMapping("/minha-preferencia")
+    @PreAuthorize("hasAuthority('ACESSO_PROFESSOR')")
+    public ResponseEntity<ApiResponse<Void>> deleteMinhaPreferencia(@RequestParam Integer idDisciplina, @AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+        usuarioDisciplinaService.deleteVinculoByUsuarioIdAndDisciplinaId(usuarioLogado.getId(), idDisciplina);
+        ApiResponse<Void> response = new ApiResponse.Builder<Void>(HttpStatus.OK.value(), "Preferência de disciplina removida com sucesso").build();
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    // Deletar todas relações por disciplina
-    @DeleteMapping("/disciplina/{idDisciplina}")
-    public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> deleteByDisciplinaId(@PathVariable Integer idDisciplina) {
-        List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.deleteByDisciplinaId(idDisciplina);
 
-        ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Relações usuário-disciplina deletadas com sucesso").data(usuarioDisciplinas).build();
+    /**
+     * Deleta todos os vínculos de um usuário específico. Acessível por Admin/Coordenador.
+     * @param idUsuario ID do usuário (Long).
+     * @return ResponseEntity com a lista de vínculos deletados.
+     */
+    @DeleteMapping("/usuario")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> deleteVinculosByUsuarioId(@RequestParam Long idUsuario) {
+        List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.deleteVinculosByUsuarioId(idUsuario);
+        ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Vínculos do usuário deletados com sucesso").data(usuarioDisciplinas).build();
+        return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
 
+    /**
+     * Deleta todos os vínculos associados a uma disciplina específica. Acessível por Admin/Coordenador.
+     * @param idDisciplina ID da disciplina (Integer).
+     * @return ResponseEntity com a lista de vínculos deletados.
+     */
+    @DeleteMapping("/disciplina")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> deleteVinculosByDisciplinaId(@RequestParam Integer idDisciplina) {
+        List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.deleteVinculosByDisciplinaId(idDisciplina);
+        ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Vínculos da disciplina deletados com sucesso").data(usuarioDisciplinas).build();
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

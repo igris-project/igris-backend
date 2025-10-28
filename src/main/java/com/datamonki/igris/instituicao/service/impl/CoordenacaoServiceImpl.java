@@ -2,7 +2,6 @@ package com.datamonki.igris.instituicao.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -12,6 +11,7 @@ import com.datamonki.igris.common.exception.ValidationException;
 import com.datamonki.igris.instituicao.dto.CoordenacaoDto;
 import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.instituicao.repository.CoordenacaoRepository;
+import com.datamonki.igris.instituicao.repository.InstituicaoRepository; // Adicionado para validação
 import com.datamonki.igris.instituicao.service.CoordenacaoService;
 
 import jakarta.transaction.Transactional;
@@ -22,103 +22,107 @@ public class CoordenacaoServiceImpl implements CoordenacaoService {
 	@Autowired
 	private CoordenacaoRepository coordenacaoRepository;
 
-	// @Autowired
-	// private InstituicaoRepository instituicaoRepository; // Supondo que você
-	// tenha um serviço para Instituicao.
+	@Autowired
+	private InstituicaoRepository instituicaoRepository; 
 
-	private void verificar(CoordenacaoDto coordenacaoDto) {
+	/**
+	 * Valida os dados do DTO de Coordenação.
+	 */
+	private void verificarDto(CoordenacaoDto coordenacaoDto) {
 		List<String> messages = new ArrayList<>();
 		if (coordenacaoDto.nome().isBlank()) {
 			messages.add("A coluna nome está vazia");
 		} else if (coordenacaoDto.nome().length() < 3 || coordenacaoDto.nome().length() > 255) {
 			messages.add("A coluna nome deve estar entre 3 a 255 caracteres");
 		}
+		if (coordenacaoDto.ativo() == null) {
+		    messages.add("O status 'ativo' não pode ser nulo.");
+		}
 		if (!messages.isEmpty()) {
 			throw new ValidationException(messages);
 		}
 	}
 
-	private void verificarId(Integer id) {
+	/**
+	 * Verifica se uma Coordenação com o ID especificado existe.
+	 */
+	private void verificarIdCoordenacao(Integer id) {
 		if (!coordenacaoRepository.existsById(id)) {
 			throw new IdNotFoundException(
 					"Não foi possível encontrar a coordenação com o Id '" + id + "', verifique e tente novamente");
 		}
 	}
+	
+	/**
+	 * Verifica se uma Instituição com o ID especificado existe.
+	 */
+	private void verificarIdInstituicao(Integer idInstituicao) {
+	    if (!instituicaoRepository.existsById(idInstituicao)) {
+	        throw new IdNotFoundException("Instituição com o ID " + idInstituicao + " não encontrada");
+	    }
+	}
+
 
 	@Override
 	@Transactional
-	public Coordenacao create(CoordenacaoDto coordenacaoDto, Integer idInstituicao) {
-		verificar(coordenacaoDto);
-
-		// Recupera a instituição associada de forma segura
-		// Instituicao instituicao = instituicaoRepository.findById(idInstituicao)
-		// .orElseThrow(() -> new IdNotFoundException("Instituição com o ID " +
-		// idInstituicao + " não encontrada"));
+	public Coordenacao createCoordenacao(CoordenacaoDto coordenacaoDto, Integer idInstituicao) {
+		verificarDto(coordenacaoDto);
+		verificarIdInstituicao(idInstituicao); // Valida a instituição
 
 		Coordenacao coordenacao = new Coordenacao();
 		coordenacao.setNome(coordenacaoDto.nome());
 		coordenacao.setAtivo(coordenacaoDto.ativo());
-		coordenacaoRepository.save(coordenacao);
-		return coordenacao;
+		
+		return coordenacaoRepository.save(coordenacao);
 	}
 
 	@Override
-	public List<Coordenacao> getAll() {
+	public List<Coordenacao> getAllCoordenacoes() {
 		return coordenacaoRepository.findAll();
 	}
 
 	@Override
-	public Coordenacao getById(Integer idCoordenacao) {
-		verificarId(idCoordenacao);
-
+	public Coordenacao getCoordenacaoById(Integer idCoordenacao) {
+		verificarIdCoordenacao(idCoordenacao);
 		return coordenacaoRepository.findById(idCoordenacao).get();
 	}
 
 	@Override
 	@Transactional
-	public Coordenacao update(Integer idCoordenacao, CoordenacaoDto coordenacaoDto, Integer idInstituicao) {
-		verificar(coordenacaoDto);
-		verificarId(idCoordenacao);
-
-		// Recupera a instituição associada
-		// Instituicao instituicao = instituicaoRepository.findById(idInstituicao)
-		// .orElseThrow(() -> new IdNotFoundException("Instituição com o ID " +
-		// idInstituicao + " não encontrada"));
-
-		// Recupera a coordenacao e lança exceção caso não seja encontrada
-		Coordenacao coordenacao = coordenacaoRepository.findById(idCoordenacao).orElseThrow(
-				() -> new IdNotFoundException("Coordenação com o ID " + idCoordenacao + " não encontrada"));
+	public Coordenacao updateCoordenacao(Integer idCoordenacao, CoordenacaoDto coordenacaoDto, Integer idInstituicao) {
+		verificarDto(coordenacaoDto);
+		verificarIdInstituicao(idInstituicao);
+		
+		// Busca a coordenação existente
+		Coordenacao coordenacao = getCoordenacaoById(idCoordenacao); 
 
 		coordenacao.setNome(coordenacaoDto.nome());
 		coordenacao.setAtivo(coordenacaoDto.ativo());
 
-		coordenacaoRepository.save(coordenacao);
-		return coordenacao;
+		return coordenacaoRepository.save(coordenacao);
 	}
 
 	@Override
 	@Transactional
-	public Coordenacao deleteById(Integer idCoordenacao) {
-		verificarId(idCoordenacao);
-
-		Coordenacao coordenacao = coordenacaoRepository.findById(idCoordenacao).get();
+	public Coordenacao deleteCoordenacaoById(Integer idCoordenacao) {
+		Coordenacao coordenacao = getCoordenacaoById(idCoordenacao);
 		coordenacaoRepository.deleteById(idCoordenacao);
 		return coordenacao;
 	}
 
 	@Override
-	public List<Coordenacao> deleteAll() {
+	@Transactional
+	public List<Coordenacao> deleteAllCoordenacoes() {
 		List<Coordenacao> coordenacoes = coordenacaoRepository.findAll();
 		coordenacaoRepository.deleteAll();
 		return coordenacoes;
 	}
 
 	@Override
-	public Coordenacao getCoordenacaoByIdUsuarioAndInstituicao(Integer idUsuario, Integer idInstituicao) {
+	public Coordenacao getCoordenacaoByIdUsuarioAndInstituicao(Long idUsuario, Integer idInstituicao) {
 		return coordenacaoRepository.findCoordenacaoByIdUsuarioAndInstituicao(idUsuario, idInstituicao)
-				.orElseThrow(() -> new RuntimeException(
+				.orElseThrow(() -> new IdNotFoundException(
 						String.format("Nenhuma coordenação encontrada para o usuário %d na instituição %d", idUsuario,
 								idInstituicao)));
 	}
-
 }

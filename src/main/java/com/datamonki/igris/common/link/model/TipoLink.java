@@ -1,8 +1,5 @@
-package com.datamonki.igris.common.link;
+package com.datamonki.igris.common.link.model;
 
-import org.springframework.boot.autoconfigure.web.WebProperties.Resources.Chain.Strategy;
-
-import jakarta.annotation.Generated;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -32,4 +29,3 @@ public class TipoLink {
 	@Column(name = "endpoint")
 	private String endpoint;
 }
-

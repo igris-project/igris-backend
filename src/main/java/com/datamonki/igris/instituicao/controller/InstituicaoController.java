@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam; // Importado
 import org.springframework.web.bind.annotation.RestController;
 
 import com.datamonki.igris.common.response.ApiResponse;
@@ -20,87 +21,99 @@ import com.datamonki.igris.instituicao.dto.InstituicaoDto;
 import com.datamonki.igris.instituicao.model.Instituicao;
 import com.datamonki.igris.instituicao.service.InstituicaoService;
 
+/**
+ * Controller para gerenciar entidades Instituicao.
+ * Operações de escrita requerem ACESSO_ADMIN.
+ * Operações de leitura requerem autenticação.
+ */
 @RestController
 @RequestMapping("/instituicao")
 public class InstituicaoController {
 
-    @Autowired
-    private InstituicaoService instituicaoService;
+    private final InstituicaoService instituicaoService;
 
-    // Endpoint para criar uma nova instituição
+    @Autowired // Injeção via construtor
+    public InstituicaoController(InstituicaoService instituicaoService) {
+        this.instituicaoService = instituicaoService;
+    }
+
+    /**
+     * Cria uma nova instituição.
+     * @param instituicaoDto DTO com os dados da instituição.
+     * @return ResponseEntity com a instituição criada.
+     */
     @PostMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> create(@RequestBody InstituicaoDto instituicaoDto) {
-        Instituicao instituicao = instituicaoService.create(instituicaoDto);
-
+    @PreAuthorize("hasAuthority('ACESSO_ADMIN')")
+    public ResponseEntity<ApiResponse<Instituicao>> createInstituicao(@RequestBody InstituicaoDto instituicaoDto) {
+        Instituicao instituicao = instituicaoService.createInstituicao(instituicaoDto);
         ApiResponse<Instituicao> response = ApiResponse.success("Instituição criada com sucesso", instituicao);
-
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // Endpoint para obter uma instituição pelo ID
+    /**
+     * Obtém uma instituição pelo seu ID.
+     * @param id O ID da instituição.
+     * @return ResponseEntity com a instituição encontrada.
+     */
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> getById(@PathVariable Integer id) {
-        Instituicao instituicao = instituicaoService.getById(id);
-
+    @PreAuthorize("isAuthenticated()") // Qualquer usuário autenticado pode ver
+    public ResponseEntity<ApiResponse<Instituicao>> getInstituicaoById(@PathVariable Integer id) {
+        Instituicao instituicao = instituicaoService.getInstituicaoById(id);
         ApiResponse<Instituicao> response = ApiResponse.success("Instituição encontrada com sucesso", instituicao);
-
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+        return ResponseEntity.ok(response);
     }
 
-    // Endpoint para obter todas as instituições
+    /**
+     * Lista todas as instituições cadastradas.
+     * @return ResponseEntity com a lista de instituições.
+     */
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> getAll() {
-        List<Instituicao> instituicaos = instituicaoService.getAll();
-
-        ApiResponse<List<Instituicao>> response = ApiResponse.successForList("Instituições encontradas com sucesso", instituicaos);
-
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-    }
-
-    // Endpoint para obter instituição pelo nome
-    @GetMapping("/nome/{nome}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-        public ResponseEntity<Object> getByNome(@PathVariable String nome) { 
-        List<Instituicao> instituicoes = instituicaoService.getByNome(nome);
-
+    @PreAuthorize("isAuthenticated()") // Qualquer usuário autenticado pode ver
+    public ResponseEntity<ApiResponse<List<Instituicao>>> getAllInstituicoes() {
+        List<Instituicao> instituicoes = instituicaoService.getAllInstituicoes(); // Nome do método corrigido
         ApiResponse<List<Instituicao>> response = ApiResponse.successForList("Instituições encontradas com sucesso", instituicoes);
-
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+        return ResponseEntity.ok(response);
     }
 
-    // Endpoint para atualizar uma instituição existente
+    // Endpoint getInstituicaoByNome REMOVIDO
+
+    /**
+     * Atualiza uma instituição existente.
+     * @param id O ID da instituição a ser atualizada.
+     * @param instituicaoDto DTO com os novos dados.
+     * @return ResponseEntity com a instituição atualizada.
+     */
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> update(@PathVariable Integer id, @RequestBody InstituicaoDto instituicaoDto) {
-        Instituicao instituicao = instituicaoService.update(id, instituicaoDto);
-
+    @PreAuthorize("hasAuthority('ACESSO_ADMIN')")
+    public ResponseEntity<ApiResponse<Instituicao>> updateInstituicao(@PathVariable Integer id, @RequestBody InstituicaoDto instituicaoDto) {
+        Instituicao instituicao = instituicaoService.updateInstituicao(id, instituicaoDto);
         ApiResponse<Instituicao> response = ApiResponse.success("Instituição atualizada com sucesso", instituicao);
-
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+        return ResponseEntity.ok(response);
     }
 
-    // Endpoint para deletar uma instituição pelo ID
+    /**
+     * Deleta uma instituição pelo seu ID.
+     * @param id O ID da instituição a ser deletada.
+     * @return ResponseEntity com a instituição deletada.
+     */
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> deleteById(@PathVariable Integer id) {
-        Instituicao instituicao = instituicaoService.deleteById(id);
-
+    @PreAuthorize("hasAuthority('ACESSO_ADMIN')")
+    public ResponseEntity<ApiResponse<Instituicao>> deleteInstituicaoById(@PathVariable Integer id) { // Nome do método corrigido
+        Instituicao instituicao = instituicaoService.deleteInstituicaoById(id); // Nome do método corrigido
         ApiResponse<Instituicao> response = ApiResponse.success("Instituição deletada com sucesso", instituicao);
-
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+        return ResponseEntity.ok(response);
     }
 
-    // Endpoint para deletar todas as instituições
+    /**
+     * Deleta todas as instituições.
+     * @return ResponseEntity com a lista das instituições deletadas.
+     */
     @DeleteMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")    
-    public ResponseEntity<Object> deleteAll() {
-        List<Instituicao> instituicaos = instituicaoService.deleteAll();
-
-        ApiResponse<List<Instituicao>> response = ApiResponse.successForList("Instituições deletadas com sucesso", instituicaos);
-
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+    @PreAuthorize("hasAuthority('ACESSO_ADMIN')")
+    public ResponseEntity<ApiResponse<List<Instituicao>>> deleteAllInstituicoes() { // Nome do método corrigido
+        List<Instituicao> instituicoes = instituicaoService.deleteAllInstituicoes(); // Nome do método corrigido
+        ApiResponse<List<Instituicao>> response = ApiResponse.successForList("Instituições deletadas com sucesso", instituicoes);
+        return ResponseEntity.ok(response);
     }
 }
+

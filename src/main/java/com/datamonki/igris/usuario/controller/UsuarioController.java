@@ -1,60 +1,66 @@
 package com.datamonki.igris.usuario.controller;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.stereotype.Controller;
+import org.springframework.security.core.annotation.AuthenticationPrincipal; // Importado
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController; // Usar @RestController
 
 import com.datamonki.igris.common.response.ApiResponse;
-import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
-import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
+import com.datamonki.igris.usuario.dto.CurrentUserDto;      // DTO para dados do usuário logado
+import com.datamonki.igris.usuario.dto.UsuarioSecurityDto; // Para @AuthenticationPrincipal
 import com.datamonki.igris.usuario.dto.UsuarioTrocaSenhaDto;
-import com.datamonki.igris.usuario.model.PerfilEnum;
-import com.datamonki.igris.usuario.model.Usuario;
 import com.datamonki.igris.usuario.service.UsuarioService;
 
-@Controller
+/**
+ * Controller para endpoints relacionados às ações do próprio usuário autenticado.
+ */
+@RestController 
 @RequestMapping("/usuario")
 public class UsuarioController {
 
+	private final UsuarioService usuarioService;
+
 	@Autowired
-	private UsuarioService usuarioService;
-
-	@GetMapping
-	public ResponseEntity<ApiResponse<List<UsuarioOverViewDto>>> getAll() {
-		List<UsuarioOverViewDto> usuarios = usuarioService.getAllUsuariosSimples();
-		ApiResponse<List<UsuarioOverViewDto>> response = new ApiResponse.Builder<List<UsuarioOverViewDto>>(
-				HttpStatus.OK.value(), "Usuários encontrados com sucesso").data(usuarios).build();
-		return ResponseEntity.status(HttpStatus.OK).body(response);
+	public UsuarioController(UsuarioService usuarioService) {
+		this.usuarioService = usuarioService;
 	}
 
-	@PostMapping("/cadastrar-admin")
-	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-	public ResponseEntity<ApiResponse<Usuario>> saveAdmin(@RequestBody UsuarioComEmailDto usuarioDto) {
-		Usuario usuario = usuarioService.saveComPerfil(usuarioDto, PerfilEnum.ACESSO_ADMIN, 1);
-		ApiResponse<Usuario> response = new ApiResponse.Builder<Usuario>(HttpStatus.CREATED.value(),
-				"Usuário criado com sucesso").data(usuario).build();
-		return ResponseEntity.status(HttpStatus.CREATED).body(response);
-	}
-
-	@PostMapping("/trocar-senha")
-	public ResponseEntity<ApiResponse<Void>> updateSeha(@RequestBody UsuarioTrocaSenhaDto dto) {
-		usuarioService.updateSenha(dto);
+	/**
+	 * Endpoint para o usuário logado atualizar sua própria senha.
+	 * Requer que o usuário esteja autenticado.
+	 * @param dto DTO contendo a senha antiga, a nova senha e a confirmação.
+	 * @return ResponseEntity indicando sucesso.
+	 */
+	@PostMapping("/minha-senha")
+	@PreAuthorize("isAuthenticated()")
+	public ResponseEntity<ApiResponse<Void>> updateMinhaSenha(@RequestBody UsuarioTrocaSenhaDto dto) {
+		usuarioService.updateMinhaSenha(dto);
 		ApiResponse<Void> response = new ApiResponse.Builder<Void>(HttpStatus.OK.value(),
 				"Senha atualizada com sucesso").build();
-		return ResponseEntity.status(HttpStatus.OK).body(response);
+		return ResponseEntity.ok(response); // Retorna 200 OK
 	}
 
-	
-
-	
-	
+	/**
+	 * Endpoint para o usuário logado obter suas informações básicas atuais
+	 * (baseado no token JWT ativo).
+	 * @param usuarioLogado O objeto UsuarioSecurityDto injetado pelo Spring Security.
+	 * @return ResponseEntity com os dados do usuário encapsulados em CurrentUserDto.
+	 */
+	@GetMapping("/me")
+	@PreAuthorize("isAuthenticated()")
+	public ResponseEntity<ApiResponse<CurrentUserDto>> getMeuPerfil(
+			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+		CurrentUserDto currentUser = new CurrentUserDto(usuarioLogado);
+		ApiResponse<CurrentUserDto> response = new ApiResponse.Builder<CurrentUserDto>(HttpStatus.OK.value(),
+				"Dados do usuário recuperados com sucesso").data(currentUser).build();
+		return ResponseEntity.ok(response);
+	}
 
 }
+

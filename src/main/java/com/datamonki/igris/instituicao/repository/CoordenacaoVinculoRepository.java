@@ -14,11 +14,10 @@ public interface CoordenacaoVinculoRepository extends JpaRepository<CoordenacaoV
 
     /**
      * Busca todos os vínculos de coordenação para um determinado usuário.
-     * Isso é usado para identificar de quais coordenações um usuário específico é responsável.
-     * * @param idUsuario O ID do usuário (coordenador)
+     * @param idUsuario O ID do usuário (coordenador) - Tipo Long.
      * @return Uma lista de entidades CoordenacaoVinculo associadas ao usuário.
      */
     @Query(value = "SELECT * FROM coordenacao_vinculo WHERE id_usuario = :idUsuario", nativeQuery = true)
-    List<CoordenacaoVinculo> findByIdUsuario(@Param("idUsuario") Integer idUsuario);
+    List<CoordenacaoVinculo> findByIdUsuario(@Param("idUsuario") Long idUsuario);
 
 }

@@ -18,12 +18,15 @@ import lombok.Setter;
 @AllArgsConstructor
 @Table(name = "perfil")
 public class Perfil {
+	
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "id_perfil")
 	private Integer idPerfil;
+	
 	@Column(name = "nome")
 	private String nome;
+	
 	@Column(name = "descricao")
 	private String descricao;
 	

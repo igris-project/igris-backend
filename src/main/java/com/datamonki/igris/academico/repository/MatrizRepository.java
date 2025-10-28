@@ -22,20 +22,20 @@ public interface MatrizRepository extends JpaRepository<Matriz, Integer> {
     @Modifying
     @Transactional
     @Query(value = "DELETE FROM matriz WHERE id_turma = :id_turma", nativeQuery = true)
-    void deleteByTurmaId(Integer idTurma);
+    void deleteByTurmaId(@Param("id_turma") Integer idTurma);
 
     @Modifying
     @Transactional
     @Query(value = "DELETE FROM matriz WHERE id_disciplina = :id_disciplina", nativeQuery = true)
-    void deleteByDisciplinaId(Integer idDisciplina);
+    void deleteByDisciplinaId(@Param("id_disciplina") Integer idDisciplina);
 
     @Query(value = """
-                SELECT m.* FROM matriz m
-                JOIN turma t ON m.id_turma = t.id_turma
-                JOIN coordenador_curso_instituicao cci ON t.id_curso = cci.id_curso
-                WHERE cci.id_coordenacao IN :idsCoordenacao
-                AND t.ano = :ano AND t.semestre = :semestre AND t.id_instituicao = :idInstituicao
-            """, nativeQuery = true)
+                  SELECT m.* FROM matriz m
+                  JOIN turma t ON m.id_turma = t.id_turma
+                  JOIN coordenador_curso_instituicao cci ON t.id_curso = cci.id_curso
+                  WHERE cci.id_coordenacao IN :idsCoordenacao
+                  AND t.ano = :ano AND t.semestre = :semestre AND t.id_instituicao = :idInstituicao
+                """, nativeQuery = true)
     List<Matriz> findByCoordenacoesAnoSemestreInstituicao(@Param("idsCoordenacao") List<Integer> idsCoordenacao,
             @Param("ano") Integer ano, @Param("semestre") Integer semestre,
             @Param("idInstituicao") Integer idInstituicao);
@@ -44,6 +44,6 @@ public interface MatrizRepository extends JpaRepository<Matriz, Integer> {
             "JOIN FETCH m.turma t " +
             "JOIN FETCH m.disciplina d")
     @Override
-	@NonNull
+    @NonNull
     List<Matriz> findAll();
 }

@@ -18,21 +18,22 @@ import lombok.Setter;
 @NoArgsConstructor
 public class UsuarioSecurityDto implements UserDetails {
 
-	private Integer id;
+	private Long id;
     private String login;
     private String nome;
     private String senha;
-    private String perfilAtivo; 
-    private String instituicaoAtiva;  
+    private String perfilAtivo;
+    private String instituicaoAtiva;
     private Integer idInstituicao;
     private String email;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        if (this.perfilAtivo != null) {
-            return List.of(new SimpleGrantedAuthority(this.perfilAtivo)); // Mapeia o perfil para ROLE_
+        // Retorna a role/authority ativa para controle de acesso
+        if (this.perfilAtivo != null && !this.perfilAtivo.isBlank()) {
+             return List.of(new SimpleGrantedAuthority(this.perfilAtivo)); // Usando hasAuthority
         }
-        return List.of();
+        return List.of(); // Sem perfil ativo, sem authorities
     }
 
     @Override
@@ -65,3 +66,4 @@ public class UsuarioSecurityDto implements UserDetails {
         return true;
     }
 }
+

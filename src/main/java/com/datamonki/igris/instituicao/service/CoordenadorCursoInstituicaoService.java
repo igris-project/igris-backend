@@ -7,18 +7,37 @@ import com.datamonki.igris.instituicao.model.CoordenadorCursoInstituicao;
 
 public interface CoordenadorCursoInstituicaoService {
 
-    //Criar coordenador-curso-instituicao
-    CoordenadorCursoInstituicao create(CoordenadorCursoInstituicaoDto dto);
+    /**
+     * Cria um novo vínculo Coordenador-Curso-Instituicao.
+     * @param dto DTO com os IDs e status.
+     * @return A entidade CoordenadorCursoInstituicao criada.
+     */
+    CoordenadorCursoInstituicao createVinculo(CoordenadorCursoInstituicaoDto dto);
 
-    //Criar todos os coordenadores-cursos-instituicoes
-    List<CoordenadorCursoInstituicao> createAll(List<CoordenadorCursoInstituicaoDto> dtos);
+    /**
+     * Cria múltiplos vínculos Coordenador-Curso-Instituicao.
+     * @param dtos Lista de DTOs.
+     * @return Lista das entidades criadas.
+     */
+    List<CoordenadorCursoInstituicao> createAllVinculos(List<CoordenadorCursoInstituicaoDto> dtos);
 
-    //Listar todos os coordenadores-cursos-instituicoes
-    List<CoordenadorCursoInstituicao> getAll();
+    /**
+     * Lista todos os vínculos existentes.
+     * @return Lista de entidades CoordenadorCursoInstituicao.
+     */
+    List<CoordenadorCursoInstituicao> getAllVinculos();
 
-    //Listar coordenadores-cursos-instituicoes por instituicao
-    List<CoordenadorCursoInstituicao> getByInstituicaoId(Integer instituicaoId);
+    /**
+     * Lista vínculos filtrando por ID da instituição.
+     * @param idInstituicao ID da instituição.
+     * @return Lista de entidades CoordenadorCursoInstituicao.
+     */
+    List<CoordenadorCursoInstituicao> getVinculosByInstituicaoId(Integer idInstituicao);
 
-    //Deletar coordenador-curso-instituicao por id
-    CoordenadorCursoInstituicao deleteById(Integer id);
+    /**
+     * Deleta um vínculo pelo seu ID.
+     * @param id ID do vínculo.
+     * @return A entidade CoordenadorCursoInstituicao que foi deletada.
+     */
+    CoordenadorCursoInstituicao deleteVinculoById(Integer id);
 }

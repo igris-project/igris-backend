@@ -2,43 +2,72 @@ package com.datamonki.igris.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.access.PermissionEvaluator;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-import org.springframework.web.filter.CorsFilter;
+
 
 @Configuration
-@EnableMethodSecurity // Habilita o uso de @PreAuthorize
+@EnableWebSecurity
+@EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
 
-    private final JwtAuthenticationFilter jwtFilter;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtFilter) {
-        this.jwtFilter = jwtFilter;
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Adiciona suporte a CORS
-                .csrf(csrf -> csrf.disable()) // Desativa CSRF para APIs REST
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/public/**").permitAll() // Endpoints públicos
-                        .requestMatchers("/api/auth/**").permitAll() // Permitir acesso aos endpoints de autenticação
-                        .requestMatchers("/auth/**").permitAll() // Permitir acesso aos endpoints de autenticação
-                        .requestMatchers("/admin/**").hasAuthority("ACESSO_ADMIN") // Apenas para admins
-                        .requestMatchers("/user/**").hasAnyAuthority("ACESSO_ADMIN", "ACESSO_COORDENADOR", "ACESSO_PROFESSOR") // Para usuários
-                        .anyRequest().authenticated() // Qualquer outra rota requer autenticação
-                )
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class); // Adiciona o filtro JWT
+            // 1. Configuração CORS usando a fonte definida no bean corsConfigurationSource()
+            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+
+            // 2. Desabilitar CSRF (comum para APIs stateless)
+            .csrf(csrf -> csrf.disable())
+
+            // 3. Configurar gerenciamento de sessão como STATELESS (JWT não depende de sessão HTTP)
+             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+            // 4. Configurar autorização de requisições HTTP
+            .authorizeHttpRequests(authz -> authz
+                // Endpoints Públicos (não requerem autenticação)
+                .requestMatchers("/public/**").permitAll() // Inclui /public/auth/** e /public/usuarios/**
+                // .requestMatchers("/auth/**").permitAll() // AuthController requer autenticação (exceto logout talvez?) - Ver endpoints específicos
+
+                // Endpoints que requerem autenticação mas podem ser acessados por qualquer usuário logado
+                 .requestMatchers(HttpMethod.POST, "/auth/logout").authenticated() // Logout requer estar logado
+                 .requestMatchers(HttpMethod.POST, "/auth/trocar-perfil").authenticated()
+                 .requestMatchers(HttpMethod.GET, "/auth/me").authenticated()
+                 .requestMatchers(HttpMethod.GET, "/auth/perfis-disponiveis").authenticated()
+                 .requestMatchers(HttpMethod.POST,"/usuario/trocar-senha").authenticated() // Usuário trocando a própria senha
+
+                // Endpoints específicos por Autoridade (Perfil) - @PreAuthorize nos controllers é preferível para granularidade
+                 // .requestMatchers("/admin/**").hasAuthority("ACESSO_ADMIN")
+                 // .requestMatchers("/coordenador/**").hasAuthority("ACESSO_COORDENADOR")
+                 // .requestMatchers("/professor/**").hasAuthority("ACESSO_PROFESSOR")
+                 // .requestMatchers("/usuario/**").authenticated() // Ações genéricas do usuário
+
+                // Qualquer outra requisição DEVE ser autenticada
+                .anyRequest().authenticated()
+            )
+
+            // 5. Adicionar o filtro JWT ANTES do filtro padrão de autenticação por usuário/senha
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
         return http.build();
     }
 
@@ -48,35 +77,29 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-        return config.getAuthenticationManager();
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+        return authenticationConfiguration.getAuthenticationManager();
     }
 
-    // Configuração de CORS
+    /**
+     * Define a configuração de CORS para a aplicação.
+     * Permite requisições do front-end local (localhost:3000).
+     * @return A fonte de configuração CORS.
+     */
     @Bean
-    public CorsFilter corsFilter() {
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        CorsConfiguration config = new CorsConfiguration();
-        config.addAllowedOrigin("http://localhost:3000"); // Permite o front-end local
-        config.addAllowedHeader("*"); // Permite todos os cabeçalhos
-        config.addAllowedMethod("*"); // Permite todos os métodos (GET, POST, etc.)
-        config.setAllowCredentials(true); // Permite envio de cookies/credenciais
-        source.registerCorsConfiguration("/**", config);
-        return new CorsFilter(source);
-    }
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.addAllowedOrigin("http://localhost:3000"); // Permitir origem do seu front-end
+        configuration.addAllowedMethod("*"); // Permitir todos os métodos HTTP (GET, POST, PUT, DELETE, etc.)
+        configuration.addAllowedHeader("*"); // Permitir todos os cabeçalhos
+        configuration.setAllowCredentials(true); // Permitir envio de cookies (importante para o JWT HttpOnly)
+        // configuration.setMaxAge(3600L); // Opcional: Tempo de cache da resposta pre-flight OPTIONS
 
-    private UrlBasedCorsConfigurationSource corsConfigurationSource() {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        CorsConfiguration config = new CorsConfiguration();
-        config.addAllowedOrigin("http://localhost:3000"); // Permite o front-end local
-        config.addAllowedHeader("*"); // Permite todos os cabeçalhos
-        config.addAllowedMethod("*"); // Permite todos os métodos
-        config.setAllowCredentials(true); // Permite o envio de cookies
-        source.registerCorsConfiguration("/**", config);
+        source.registerCorsConfiguration("/**", configuration); // Aplicar a configuração a todos os paths (/**)
         return source;
     }
 
-    // Registrar o PermissionEvaluator customizado
     @Bean
     public PermissionEvaluator permissionEvaluator() {
         return new CustomPermissionEvaluator();
