@@ -40,12 +40,12 @@ public class Turma {
     private Integer ano;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_curso", nullable = false)
+    @JoinColumn(name = "id_curso")
     @JsonIgnoreProperties({"disciplinas"})
     private Curso curso;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_turno", nullable = false)
+    @JoinColumn(name = "id_turno")
     private Turno turno;
 
     @ManyToOne(fetch = FetchType.EAGER)

@@ -54,6 +54,9 @@ public class CoordenadorController {
 
 	private static final Logger logger = LoggerFactory.getLogger(CoordenadorController.class);
 
+
+
+	
 	// =========== Professor ===========
 
 	/**
@@ -155,6 +158,9 @@ public class CoordenadorController {
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
+
+
+
 	// =========== Coordenacao ===========
 
 	/**
@@ -209,6 +215,9 @@ public class CoordenadorController {
 		ApiResponse<Turma> response = ApiResponse.success("Turma criada com sucesso", turma);
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
+
+
+
 
 	// =========== Disponibilidade ===========
 

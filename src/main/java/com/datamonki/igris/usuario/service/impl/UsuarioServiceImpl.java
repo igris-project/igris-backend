@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.security.access.AccessDeniedException; // Importado para erros de token
+import org.springframework.security.access.AccessDeniedException;
 
 import com.datamonki.igris.academico.model.DiaSemana;
 import com.datamonki.igris.academico.model.Disciplina;
@@ -20,8 +20,8 @@ import com.datamonki.igris.common.exception.IdNotFoundException;
 import com.datamonki.igris.common.exception.ValidationException;
 import com.datamonki.igris.common.infra.Util;
 import com.datamonki.igris.common.link.dto.InformacoesTokenDto;
-import com.datamonki.igris.common.link.model.UrlLink; // Importado UrlLink
-import com.datamonki.igris.common.link.service.GeradorDeLinkService; // Interface importada
+import com.datamonki.igris.common.link.model.UrlLink;
+import com.datamonki.igris.common.link.service.GeradorDeLinkService;
 import com.datamonki.igris.common.notification.model.EmailRecuperacao;
 import com.datamonki.igris.common.notification.service.EnviarEmailService;
 import com.datamonki.igris.instituicao.model.Coordenacao;
@@ -64,9 +64,6 @@ public class UsuarioServiceImpl implements UsuarioService {
 	private final CoordenacaoRepository coordenacaoRepository;
 	private final CoordenacaoVinculoRepository coordenacaoVinculoRepository;
 
-	/**
-	 * Injeção de dependência via construtor.
-	 */
 	@Autowired
 	public UsuarioServiceImpl(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
 			EnviarEmailService emailService, GeradorDeLinkService geradorDeLinkService,

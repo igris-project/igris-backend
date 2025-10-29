@@ -20,10 +20,10 @@ import com.datamonki.igris.academico.dto.DisponibilidadeLimitadaDto;
 import com.datamonki.igris.academico.model.Disponibilidade;
 import com.datamonki.igris.academico.service.DisponibilidadeService;
 import com.datamonki.igris.common.response.ApiResponse;
-import com.datamonki.igris.usuario.dto.UsuarioDisciplinaDto; // Importado
+import com.datamonki.igris.usuario.dto.UsuarioDisciplinaDto;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
-import com.datamonki.igris.usuario.model.UsuarioDisciplina; // Importado
-import com.datamonki.igris.usuario.service.UsuarioDisciplinaService; // Importado
+import com.datamonki.igris.usuario.model.UsuarioDisciplina;
+import com.datamonki.igris.usuario.service.UsuarioDisciplinaService;
 import com.datamonki.igris.usuario.service.UsuarioService;
 
 @RestController
@@ -43,6 +43,9 @@ public class ProfessorController {
 		this.usuarioDisciplinaService = usuarioDisciplinaService;
 		this.usuarioService = usuarioService;
 	}
+
+
+
 
 	// ================== Disponibilidade ==================
 
@@ -85,6 +88,9 @@ public class ProfessorController {
 	    return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
+
+
+	
 	// ================== Disciplinas de Preferência ==================
 
 	/**

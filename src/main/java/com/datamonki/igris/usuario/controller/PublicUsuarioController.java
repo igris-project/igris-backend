@@ -3,14 +3,12 @@ package com.datamonki.igris.usuario.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*; // Usar wildcard para imports do web
+import org.springframework.web.bind.annotation.*;
 
 import com.datamonki.igris.common.link.dto.InformacoesTokenDto;
-// import com.datamonki.igris.common.link.dto.ValidacaoLinkDto; // Não usado diretamente aqui
 import com.datamonki.igris.common.response.ApiResponse;
 import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
 import com.datamonki.igris.usuario.dto.UsuarioDto;
-// import com.datamonki.igris.usuario.dto.UsuarioSecurityDto; // Não usado aqui
 import com.datamonki.igris.usuario.model.Usuario;
 import com.datamonki.igris.usuario.service.UsuarioService;
 
@@ -63,7 +61,7 @@ public class PublicUsuarioController {
 	 * @param token O token JWT recebido no link.
 	 * @return ResponseEntity indicando se o token é válido ou não.
 	 */
-	@PostMapping("/link/validar-token-professor/{token}") // Usar POST é mais semântico para validação que pode ter "efeitos" (embora aqui não tenha)
+	@PostMapping("/link/validar-token-professor/{token}")
 	public ResponseEntity<ApiResponse<Boolean>> validarTokenCadastroProfessor(@PathVariable String token) {
 		boolean resultado = usuarioService.isTokenCadastroProfessorValido(token);
 		String mensagem = resultado ? "Token válido para cadastro de professor." : "Token inválido ou expirado.";

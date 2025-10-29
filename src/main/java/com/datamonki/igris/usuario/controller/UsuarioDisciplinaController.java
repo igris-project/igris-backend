@@ -35,7 +35,7 @@ public class UsuarioDisciplinaController {
      * @param dto DTO contendo idUsuario (Long) e idDisciplina (Integer).
      * @return ResponseEntity com o vínculo criado.
      */
-    @PostMapping("/admin-coordenador") // Endpoint específico para criação por admin/coordenador
+    @PostMapping("/admin-coordenador")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse<UsuarioDisciplina>> createVinculo(@RequestBody UsuarioDisciplinaDto dto) {
         UsuarioDisciplina usuarioDisciplina = usuarioDisciplinaService.createVinculo(dto);
@@ -107,7 +107,7 @@ public class UsuarioDisciplinaController {
      * @param idUsuario ID do usuário (Long).
      * @return ResponseEntity com a lista de vínculos do usuário.
      */
-    @GetMapping("/by-usuario")
+    @GetMapping("/usuario")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> getVinculosByUsuarioId(@RequestParam Long idUsuario) {
         List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.getVinculosByUsuarioId(idUsuario);

@@ -112,7 +112,7 @@ public class PublicAuthController {
 	@PostMapping("/esqueci-senha")
 	public ResponseEntity<Object> solicitarRecuperacaoSenha(@RequestParam String email){
 		try {
-			usuarioService.solicitarRecuperacaoSenha(email); // Chama o método renomeado
+			usuarioService.solicitarRecuperacaoSenha(email);
 			ApiResponse<Void> response = ApiResponse.success("Se o email estiver cadastrado, um link para redefinição de senha foi enviado.");
 			return ResponseEntity.status(HttpStatus.OK).body(response);
 		} catch (RuntimeException e) {
@@ -128,7 +128,7 @@ public class PublicAuthController {
      * @param senhaDto DTO contendo a nova senha e a confirmação.
      * @return ResponseEntity indicando sucesso ou falha na redefinição.
      */
-	@PostMapping("/redefinir-senha/{token}") // Usar POST para alterar a senha
+	@PostMapping("/redefinir-senha/{token}")
 	public ResponseEntity<Object> redefinirSenhaComToken(@PathVariable String token, @RequestBody SenhaDto senhaDto) {
 		try {
 			usuarioService.validarTokenEAtualizarSenha(token, senhaDto);
@@ -158,7 +158,7 @@ public class PublicAuthController {
      * @param token O token JWT do link.
      * @return ResponseEntity indicando se o token é válido.
      */
-	@PostMapping("/link/validar-token/troca-senha/{token}") // Usar POST para validação
+	@PostMapping("/link/validar-token/troca-senha/{token}")
 	public ResponseEntity<ApiResponse<Boolean>> validarTokenDeTrocaSenha(@PathVariable String token) {
 		boolean resultado = usuarioService.isTokenTrocaSenhaValido(token);
 		String mensagem = resultado ? "Token válido para troca de senha." : "Token inválido ou expirado.";

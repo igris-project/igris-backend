@@ -27,11 +27,11 @@ public class DisciplinaCurso {
     private Integer idDisciplinaCurso;
 
     @ManyToOne
-    @JoinColumn(name = "id_curso", nullable = false)
+    @JoinColumn(name = "id_curso")
     private Curso curso;
 
     @ManyToOne
-    @JoinColumn(name = "id_disciplina", nullable = false)
+    @JoinColumn(name = "id_disciplina")
     private Disciplina disciplina;
     
 }

@@ -20,7 +20,7 @@ public class InstituicaoServiceImpl implements InstituicaoService {
 
 	private final InstituicaoRepository instituicaoRepository;
 
-	@Autowired // Injeção via construtor
+	@Autowired
 	public InstituicaoServiceImpl(InstituicaoRepository instituicaoRepository) {
 		this.instituicaoRepository = instituicaoRepository;
 	}
@@ -38,7 +38,6 @@ public class InstituicaoServiceImpl implements InstituicaoService {
 		} else if (instituicaoDto.nome().length() < 3 || instituicaoDto.nome().length() > 255) {
 			messages.add("O nome da instituição deve ter entre 3 e 255 caracteres.");
 		}
-        // Validação do campo 'ativo' (não pode ser nulo no update)
         if (instituicaoDto.ativo() == null) {
              messages.add("O status 'ativo' da instituição não pode ser nulo.");
         }
@@ -60,56 +59,35 @@ public class InstituicaoServiceImpl implements InstituicaoService {
 		}
 	}
 
-	// Método verificarNome REMOVIDO
-
 	@Override
 	@Transactional
 	public Instituicao createInstituicao(InstituicaoDto instituicaoDto) {
-		verificarDto(instituicaoDto); // Valida DTO (ignora 'ativo' aqui)
-
-		// Opcional: Verificar duplicidade de nome antes de salvar (método findByNome removido do repo, usar existsByName talvez?)
-        // Se precisar dessa validação, precisaria adicionar um método `existsByNomeIgnoreCase` no repositório.
-        // instituicaoRepository.findByNome(instituicaoDto.nome()).ifPresent(existing -> {
-        //     throw new ValidationException(List.of("Já existe uma instituição com o nome: " + instituicaoDto.nome()));
-        // });
-
+		verificarDto(instituicaoDto);
 		Instituicao instituicao = new Instituicao();
 		instituicao.setNome(instituicaoDto.nome());
-		instituicao.setAtivo(true); // Novas instituições nascem ativas por padrão
+		instituicao.setAtivo(true);
 		return instituicaoRepository.save(instituicao);
 	}
 
 	@Override
 	public List<Instituicao> getAllInstituicoes() {
-		// Retorna ordenado por nome por padrão (método removido do repo, findAll agora não ordena por padrão)
-		// Se a ordenação for importante, adicionar de volta `findByOrderByNomeAsc` ou usar `findAll(Sort.by("nome"))`
 		return instituicaoRepository.findAll();
 	}
 
 	@Override
 	public Instituicao getInstituicaoById(Integer idInstituicao) {
 		verificarId(idInstituicao);
-		// .get() é seguro devido ao verificarId
 		return instituicaoRepository.findById(idInstituicao).get();
 	}
-
-	// Método getInstituicaoByNome REMOVIDO
 
 	@Override
 	@Transactional
 	public Instituicao updateInstituicao(Integer idInstituicao, InstituicaoDto instituicaoDto) {
-		verificarDto(instituicaoDto); // Valida DTO (incluindo 'ativo' não nulo)
+		verificarDto(instituicaoDto);
 
 		Instituicao instituicao = getInstituicaoById(idInstituicao); // Reutiliza getById que já faz a verificação do ID
-
-        // Opcional: Verificar se o NOVO nome já existe em OUTRA instituição
-        // if (!instituicao.getNome().equalsIgnoreCase(instituicaoDto.nome())) {
-             // Precisaria de um método findByNomeIgnoreCaseAndIdInstituicaoNot no repo
-        // }
-
-		// Atualiza os campos
 		instituicao.setNome(instituicaoDto.nome());
-        instituicao.setAtivo(instituicaoDto.ativo()); // Atualiza o status ativo
+        instituicao.setAtivo(instituicaoDto.ativo());
 
 		return instituicaoRepository.save(instituicao);
 	}
@@ -117,7 +95,7 @@ public class InstituicaoServiceImpl implements InstituicaoService {
 	@Override
 	@Transactional // Adicionado Transactional
 	public Instituicao deleteInstituicaoById(Integer idInstituicao) {
-		Instituicao instituicao = getInstituicaoById(idInstituicao); // Busca para retornar e garantir existência
+		Instituicao instituicao = getInstituicaoById(idInstituicao);
 		instituicaoRepository.deleteById(idInstituicao);
 		return instituicao;
 	}
@@ -126,7 +104,7 @@ public class InstituicaoServiceImpl implements InstituicaoService {
 	@Transactional // Adicionado Transactional
 	public List<Instituicao> deleteAllInstituicoes() {
 		List<Instituicao> instituicoes = instituicaoRepository.findAll();
-		if (!instituicoes.isEmpty()) { // Só deleta se houver algo
+		if (!instituicoes.isEmpty()) {
 		    instituicaoRepository.deleteAll();
 		}
 		return instituicoes;

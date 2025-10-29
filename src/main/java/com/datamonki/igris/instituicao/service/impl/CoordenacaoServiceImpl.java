@@ -11,7 +11,7 @@ import com.datamonki.igris.common.exception.ValidationException;
 import com.datamonki.igris.instituicao.dto.CoordenacaoDto;
 import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.instituicao.repository.CoordenacaoRepository;
-import com.datamonki.igris.instituicao.repository.InstituicaoRepository; // Adicionado para validação
+import com.datamonki.igris.instituicao.repository.InstituicaoRepository;
 import com.datamonki.igris.instituicao.service.CoordenacaoService;
 
 import jakarta.transaction.Transactional;

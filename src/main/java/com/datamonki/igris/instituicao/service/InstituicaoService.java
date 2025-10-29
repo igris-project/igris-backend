@@ -31,8 +31,6 @@ public interface InstituicaoService {
      */
     Instituicao getInstituicaoById(Integer idInstituicao);
 
-    // Método getInstituicaoByNome(String nome) REMOVIDO
-
     /**
      * Atualiza uma instituição existente.
      * @param idInstituicao O ID da instituição a ser atualizada.

@@ -44,9 +44,8 @@ public class SecurityConfig {
 
             // 4. Configurar autorização de requisições HTTP
             .authorizeHttpRequests(authz -> authz
-                // Endpoints Públicos (não requerem autenticação)
-                .requestMatchers("/public/**").permitAll() // Inclui /public/auth/** e /public/usuarios/**
-                // .requestMatchers("/auth/**").permitAll() // AuthController requer autenticação (exceto logout talvez?) - Ver endpoints específicos
+                // Endpoints Públicos
+                .requestMatchers("/public/**").permitAll()
 
                 // Endpoints que requerem autenticação mas podem ser acessados por qualquer usuário logado
                  .requestMatchers(HttpMethod.POST, "/auth/logout").authenticated() // Logout requer estar logado
@@ -89,11 +88,10 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.addAllowedOrigin("http://localhost:3000"); // Permitir origem do seu front-end
-        configuration.addAllowedMethod("*"); // Permitir todos os métodos HTTP (GET, POST, PUT, DELETE, etc.)
+        configuration.addAllowedOrigin("http://localhost:3000"); // Permitir origem do front-end
+        configuration.addAllowedMethod("*"); // Permitir todos os métodos HTTP
         configuration.addAllowedHeader("*"); // Permitir todos os cabeçalhos
-        configuration.setAllowCredentials(true); // Permitir envio de cookies (importante para o JWT HttpOnly)
-        // configuration.setMaxAge(3600L); // Opcional: Tempo de cache da resposta pre-flight OPTIONS
+        configuration.setAllowCredentials(true); // Permitir envio de cookies
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration); // Aplicar a configuração a todos os paths (/**)

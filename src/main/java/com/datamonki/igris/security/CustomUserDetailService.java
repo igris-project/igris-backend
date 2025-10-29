@@ -1,5 +1,9 @@
 package com.datamonki.igris.security;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,17 +11,14 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException; // Usar enum para comparação segura
 import org.springframework.stereotype.Service;
 
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
-import com.datamonki.igris.usuario.model.PerfilEnum; // Usar enum para comparação segura
+import com.datamonki.igris.usuario.model.PerfilEnum;
 import com.datamonki.igris.usuario.model.Usuario;
 import com.datamonki.igris.usuario.model.UsuarioPerfil;
 import com.datamonki.igris.usuario.repository.UsuarioRepository;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * Serviço responsável por carregar os detalhes do usuário durante o processo de autenticação (login).
@@ -56,7 +57,6 @@ public class CustomUserDetailService implements UserDetailsService {
              throw new UsernameNotFoundException("Usuário encontrado, mas sem perfil associado.");
         }
 
-        // --- LÓGICA DE SELEÇÃO DE PERFIL INICIAL (Prioriza ACESSO_COMUM ativo) ---
         List<UsuarioPerfil> perfisAtivos = usuario.getPerfis().stream()
                                              .filter(up -> up.getAtivo() != null && up.getAtivo()) // Considera apenas perfis marcados como ativos
                                              .collect(Collectors.toList());
@@ -64,26 +64,21 @@ public class CustomUserDetailService implements UserDetailsService {
         UsuarioPerfil perfilInicialSelecionado = null;
 
         if (!perfisAtivos.isEmpty()) {
-            // Tenta encontrar o perfil ACESSO_COMUM ATIVO primeiro
             Optional<UsuarioPerfil> perfilComumAtivo = perfisAtivos.stream()
                 .filter(up -> PerfilEnum.ACESSO_COMUM.getNome().equals(up.getPerfil().getNome()))
                 .findFirst();
 
             if (perfilComumAtivo.isPresent()) {
-                // Usa o ACESSO_COMUM ativo como inicial
                 perfilInicialSelecionado = perfilComumAtivo.get();
                 logger.info("Usuário {} logando com perfil inicial padrão (ACESSO_COMUM): {} na instituição {}",
                              login, perfilInicialSelecionado.getPerfil().getNome(), perfilInicialSelecionado.getInstituicao().getNome());
             } else {
-                // Se ACESSO_COMUM não está ativo , usa o PRIMEIRO perfil ATIVO encontrado
                 perfilInicialSelecionado = perfisAtivos.get(0);
                  logger.info("Usuário {} logando com o primeiro perfil ativo encontrado (não é ACESSO_COMUM): {} na instituição {}",
                              login, perfilInicialSelecionado.getPerfil().getNome(), perfilInicialSelecionado.getInstituicao().getNome());
             }
         } else {
-            // Se NÃO HÁ perfis ativos, pega o primeiro perfil da lista (inativo)
-            // Um usuário sem perfil ativo não deveria conseguir logar, mas mantemos um fallback.
-            perfilInicialSelecionado = usuario.getPerfis().stream().findFirst().get(); // Pega o primeiro perfil qualquer
+            perfilInicialSelecionado = usuario.getPerfis().stream().findFirst().get();
              logger.warn("Usuário {} não possui perfis ativos. Logando com o primeiro perfil encontrado (inativo): {} na instituição {}",
                              login, perfilInicialSelecionado.getPerfil().getNome(), perfilInicialSelecionado.getInstituicao().getNome());
         }

@@ -138,7 +138,6 @@ public class UsuarioDisciplinaServiceImpl implements UsuarioDisciplinaService {
         for (UsuarioDisciplinaDto dto : dtos) {
             Integer idDisciplina = dto.idDisciplina();
 
-            // Verifica se a disciplina já foi adicionada nesta chamada (evita duplicidade na lista de entrada)
             if (!disciplinasNaLista.add(idDisciplina)) {
                  erros.add("Disciplina com ID " + idDisciplina + " duplicada na lista fornecida.");
                  continue;
@@ -224,12 +223,11 @@ public class UsuarioDisciplinaServiceImpl implements UsuarioDisciplinaService {
 
     @Override
     @Transactional
-    public void deleteVinculoByUsuarioIdAndDisciplinaId(Long idUsuario, Integer idDisciplina) { // ID Long
+    public void deleteVinculoByUsuarioIdAndDisciplinaId(Long idUsuario, Integer idDisciplina) {
         verificarIdUsuario(idUsuario);
         verificarIdDisciplina(idDisciplina);
         Optional<UsuarioDisciplina> vinculoOpt = usuarioDisciplinaRepository.findByUsuarioIdUsuarioAndDisciplinaIdDisciplina(idUsuario, idDisciplina);
         vinculoOpt.ifPresent(usuarioDisciplinaRepository::delete);
-        // Não lança erro se não existir, tornando a operação idempotente (seguro chamar várias vezes)
     }
 }
 

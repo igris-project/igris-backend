@@ -29,11 +29,10 @@ public class UsuarioSecurityDto implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // Retorna a role/authority ativa para controle de acesso
         if (this.perfilAtivo != null && !this.perfilAtivo.isBlank()) {
-             return List.of(new SimpleGrantedAuthority(this.perfilAtivo)); // Usando hasAuthority
+             return List.of(new SimpleGrantedAuthority(this.perfilAtivo));
         }
-        return List.of(); // Sem perfil ativo, sem authorities
+        return List.of();
     }
 
     @Override

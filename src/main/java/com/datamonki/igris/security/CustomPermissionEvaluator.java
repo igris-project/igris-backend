@@ -17,7 +17,6 @@ public class CustomPermissionEvaluator implements PermissionEvaluator {
 		if (authentication == null || !authentication.isAuthenticated() || permission == null) {
 			return false;
 		}
-		// Verifica se a lista de authorities do usuário contém a permissão (String)
 		return authentication.getAuthorities().contains(new SimpleGrantedAuthority(permission.toString().toUpperCase()));
 	}
 

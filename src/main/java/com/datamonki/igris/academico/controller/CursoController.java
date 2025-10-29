@@ -85,7 +85,7 @@ public class CursoController {
     }
 
     // Endpoint para ADMIN filtrar cursos por qualquer instituição
-    @GetMapping("/by-instituicao")
+    @GetMapping("/instituicao")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<Object> getCursosByInstituicao(@RequestParam Integer idInstituicao) {
         List<Curso> cursos = cursoService.getByIdInstituicao(idInstituicao);

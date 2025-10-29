@@ -59,7 +59,7 @@ public class MatrizController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @GetMapping("/by-turma")
+    @GetMapping("/turma")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR', 'ACESSO_PROFESSOR', 'ACESSO_COMUM')")
     public ResponseEntity<Object> getMatrizesByIdTurma(@RequestParam Integer idTurma) {
         List<Matriz> matrizes = matrizService.getMatrizesByIdTurma(idTurma);
@@ -67,7 +67,7 @@ public class MatrizController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @GetMapping("/by-disciplina")
+    @GetMapping("/disciplina")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR', 'ACESSO_PROFESSOR', 'ACESSO_COMUM')")
     public ResponseEntity<Object> getMatrizesByIdDisciplina(@RequestParam Integer idDisciplina) {
         List<Matriz> matrizes = matrizService.getMatrizesByIdDisciplina(idDisciplina);
@@ -103,7 +103,7 @@ public class MatrizController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @DeleteMapping("/by-turma")
+    @DeleteMapping("/turma")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
     public ResponseEntity<Object> deleteMatrizesByIdTurma(@RequestParam Integer idTurma,
             @AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
@@ -115,7 +115,7 @@ public class MatrizController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @DeleteMapping("/by-disciplina")
+    @DeleteMapping("/disciplina")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')") // Apenas ADMIN pode deletar por disciplina
     public ResponseEntity<Object> deleteMatrizesByIdDisciplina(@RequestParam Integer idDisciplina) {
         List<Matriz> matrizes = matrizService.deleteMatrizesByIdDisciplina(idDisciplina);

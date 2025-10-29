@@ -55,12 +55,10 @@ public class UsuarioPerfilServiceImpl implements UsuarioPerfilService {
 	    if (dto.idInstituicao() == null) {
 	        messages.add("O campo idInstituicao está vazio.");
 	    }
-	    // O campo email pode ser opcional dependendo da lógica, mas se presente, deve ser válido
 	    if (dto.email() != null && dto.email().isBlank()) {
 	        messages.add("O campo email não pode ser vazio se fornecido.");
 	    }
 
-	    // Verifica existência apenas se os campos básicos são válidos
 	    if (messages.isEmpty()) {
 	        if (usuarioRepository.findByLogin(dto.login()).isEmpty()) {
 	            messages.add("Usuário com login '" + dto.login() + "' não cadastrado.");
@@ -78,13 +76,12 @@ public class UsuarioPerfilServiceImpl implements UsuarioPerfilService {
 	    }
 	}
 
-
 	@Override
 	@Transactional
 	public UsuarioPerfil adicionarPerfilAoUsuario(UsuarioPerfilDto dto) {
-	    verificarDtoEEntidades(dto); // Valida DTO e existência
+	    verificarDtoEEntidades(dto);
 
-	    Usuario usuario = usuarioRepository.findByLogin(dto.login()).get(); // Seguro pelo verificar
+	    Usuario usuario = usuarioRepository.findByLogin(dto.login()).get();
 	    Perfil perfil = perfilRepository.findById(dto.idPerfil()).get();
 	    Instituicao instituicao = instituicaoRepository.findById(dto.idInstituicao()).get();
 
@@ -100,18 +97,14 @@ public class UsuarioPerfilServiceImpl implements UsuarioPerfilService {
 	    usuarioPerfil.setPerfil(perfil);
 	    usuarioPerfil.setInstituicao(instituicao);
 	    usuarioPerfil.setEmailUsuario(dto.email() != null ? dto.email() : dto.login());
-	    usuarioPerfil.setAtivo(true); // Assume que adicionar sempre ativa
+	    usuarioPerfil.setAtivo(true);
 
 	    return usuarioPerfilRepository.save(usuarioPerfil);
 	}
 
-
 	@Override
 	@Transactional
     public String removerPerfilDoUsuario(UsuarioPerfilDto dto) {
-		// A validação de DTO/Entidades pode ser menos rigorosa aqui,
-		// pois a busca pelo vínculo já garante a existência se encontrado.
-		// Apenas valida campos essenciais para a busca.
 		if (dto.login() == null || dto.login().isBlank() || dto.idPerfil() == null || dto.idInstituicao() == null) {
 		    throw new ValidationException(List.of("Login, ID do Perfil e ID da Instituição são obrigatórios para remover o perfil."));
 		}

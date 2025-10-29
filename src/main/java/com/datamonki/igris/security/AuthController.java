@@ -4,16 +4,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors; // Importado
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,7 +24,7 @@ import com.datamonki.igris.security.dto.TrocaPerfilRequestDto;
 import com.datamonki.igris.usuario.dto.CurrentUserDto;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
 import com.datamonki.igris.usuario.model.UsuarioPerfil;
-import com.datamonki.igris.usuario.repository.UsuarioPerfilRepository; // Corrigido para Repository
+import com.datamonki.igris.usuario.repository.UsuarioPerfilRepository;
 
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.http.Cookie;
@@ -152,7 +149,6 @@ public class AuthController {
         }
 
         try {
-            // Extrai as claims do token
             String login = jwtUtil.extractUsername(token);
             String nome = jwtUtil.extractClaim(token, "nome", String.class);
             String perfil = jwtUtil.extractClaim(token, "perfil", String.class);
@@ -165,12 +161,6 @@ public class AuthController {
 
             // Cria o DTO de segurança com os dados do token
             UsuarioSecurityDto user = new UsuarioSecurityDto(id, login, nome, "", perfil, instituicao, idInstituicao, email);
-
-            // Cria um objeto Authentication (opcional, mas bom para consistência se precisar no futuro)
-            // Não seta no SecurityContextHolder aqui, pois o filtro já deve ter feito isso.
-            // Apenas usamos os dados extraídos para retornar ao front-end.
-            // Authentication authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
-            // SecurityContextHolder.getContext().setAuthentication(authentication);
 
             // Cria o DTO específico para a resposta /me
             CurrentUserDto currentUserDto = new CurrentUserDto(user);

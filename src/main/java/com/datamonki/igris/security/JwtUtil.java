@@ -3,7 +3,7 @@ package com.datamonki.igris.security;
 import java.security.Key;
 import java.util.Base64;
 import java.util.Date;
-import java.util.function.Function; // Importado
+import java.util.function.Function;
 
 import javax.annotation.PostConstruct;
 
@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.JwtException; // Importado
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
@@ -29,7 +29,7 @@ public class JwtUtil {
 
     @PostConstruct
     public void init() {
-        // Decodifica a chave Base64 (se for Base64) ou usa diretamente
+        // Decodifica a chave Base64 ou usa diretamente
         try {
              byte[] decodedKey = Base64.getDecoder().decode(secret);
              this.secretKey = Keys.hmacShaKeyFor(decodedKey);

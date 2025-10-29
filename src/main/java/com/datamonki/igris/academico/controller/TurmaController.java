@@ -106,7 +106,7 @@ public class TurmaController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @GetMapping("/by-curso")
+    @GetMapping("/curso")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
     public ResponseEntity<Object> getTurmasByIdCurso(@RequestParam Integer idCurso) {
         List<Turma> turmas = turmaService.getTurmasByIdCurso(idCurso);
@@ -114,7 +114,7 @@ public class TurmaController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @DeleteMapping("/by-curso")
+    @DeleteMapping("/curso")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<Object> deleteTurmasByIdCurso(@RequestParam Integer idCurso) {
         List<Turma> turmas = turmaService.deleteTurmasByIdCurso(idCurso);
@@ -122,7 +122,7 @@ public class TurmaController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @GetMapping("/by-coordenacao")
+    @GetMapping("/coordenacao")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<Object> getTurmasByIdCoordenacao(@RequestParam Integer idCoordenacao) {
         List<Turma> turmas = turmaService.getTurmasByIdCoordenacao(idCoordenacao);
@@ -142,7 +142,7 @@ public class TurmaController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @GetMapping("/by-turno")
+    @GetMapping("/turno")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
     public ResponseEntity<Object> getTurmasByIdTurno(@RequestParam Integer idTurno) {
         List<Turma> turmas = turmaService.getTurmasByIdTurno(idTurno);

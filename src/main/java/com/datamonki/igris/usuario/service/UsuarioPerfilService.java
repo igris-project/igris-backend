@@ -3,7 +3,6 @@ package com.datamonki.igris.usuario.service;
 import com.datamonki.igris.usuario.dto.UsuarioPerfilDto;
 import com.datamonki.igris.usuario.model.UsuarioPerfil;
 
-// Interface mantida, implementação corrigida para usar Long idUsuario internamente
 public interface UsuarioPerfilService {
 
 	/**
