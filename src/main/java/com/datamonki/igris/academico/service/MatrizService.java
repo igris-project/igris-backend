@@ -1,39 +1,83 @@
 package com.datamonki.igris.academico.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.datamonki.igris.academico.dto.MatrizDto;
-import com.datamonki.igris.academico.model.Matriz; 
+import com.datamonki.igris.academico.model.Matriz;
 
 public interface MatrizService {
-    
-    //Criar matriz
-    Matriz create(MatrizDto matrizDto);
 
-    //Listar todas as matrizes
-    List<Matriz> getAll();
+    /**
+     * Cria uma nova associação matriz (turma-disciplina).
+     * @param matrizDto DTO com IDs de turma e disciplina.
+     * @param idCoordenacao ID da coordenação (se o usuário for Coordenador), para validação de acesso.
+     * @return A entidade Matriz salva.
+     */
+    Matriz createMatriz(MatrizDto matrizDto, Optional<Integer> idCoordenacao);
 
-    //Listar matriz por id
-    Matriz getById(Integer idMatriz);
+    /**
+     * Lista todas as matrizes.
+     * @return Lista de entidades Matriz.
+     */
+    List<Matriz> getAllMatrizes();
 
-    //Listar matrizes por turma
-    List<Matriz> getByIdTurma(Integer idTurma);
+    /**
+     * Busca uma matriz pelo ID.
+     * @param idMatriz ID da matriz.
+     * @return A entidade Matriz.
+     */
+    Matriz getMatrizById(Integer idMatriz);
 
-    //Listar matrizes por disciplina
-    List<Matriz> getByIdDisciplina(Integer idDisciplina);
-    
-    //Atualizar matriz
-    Matriz update(Integer idMatriz, MatrizDto matrizDto);
+    /**
+     * Lista matrizes filtrando pelo ID da turma.
+     * @param idTurma ID da turma.
+     * @return Lista de matrizes.
+     */
+    List<Matriz> getMatrizesByIdTurma(Integer idTurma);
 
-    //Deletar todas as matrizes
-    List<Matriz> deleteAll();
+    /**
+     * Lista matrizes filtrando pelo ID da disciplina.
+     * @param idDisciplina ID da disciplina.
+     * @return Lista de matrizes.
+     */
+    List<Matriz> getMatrizesByIdDisciplina(Integer idDisciplina);
 
-    //Deletar matriz por id
-    Matriz deleteById(Integer idMatriz);
+    /**
+     * Atualiza uma matriz.
+     * @param idMatriz ID da matriz a ser atualizada.
+     * @param matrizDto DTO com os novos IDs.
+     * @param idCoordenacao ID da coordenação (se Coordenador), para validar acesso à turma antiga e nova.
+     * @return A entidade Matriz atualizada.
+     */
+    Matriz updateMatriz(Integer idMatriz, MatrizDto matrizDto, Optional<Integer> idCoordenacao);
 
-    //Deletar matrizes por turma
-    List<Matriz> deleteByIdTurma(Integer idTurma);
+    /**
+     * Deleta todas as matrizes (Somente ADMIN).
+     * @return Lista de matrizes deletadas.
+     */
+    List<Matriz> deleteAllMatrizes();
 
-    //Deletar matrizes por disciplina
-    List<Matriz> deleteByIdDisciplina(Integer idDisciplina);
+    /**
+     * Deleta uma matriz pelo ID.
+     * @param idMatriz ID da matriz.
+     * @param idCoordenacao ID da coordenação (se Coordenador), para validar acesso.
+     * @return A entidade Matriz deletada.
+     */
+    Matriz deleteMatrizById(Integer idMatriz, Optional<Integer> idCoordenacao);
+
+    /**
+     * Deleta matrizes por ID da turma.
+     * @param idTurma ID da turma.
+     * @param idCoordenacao ID da coordenação (se Coordenador), para validar acesso.
+     * @return Lista de matrizes deletadas.
+     */
+    List<Matriz> deleteMatrizesByIdTurma(Integer idTurma, Optional<Integer> idCoordenacao);
+
+    /**
+     * Deleta matrizes por ID da disciplina (Somente ADMIN).
+     * @param idDisciplina ID da disciplina.
+     * @return Lista de matrizes deletadas.
+     */
+    List<Matriz> deleteMatrizesByIdDisciplina(Integer idDisciplina);
 }

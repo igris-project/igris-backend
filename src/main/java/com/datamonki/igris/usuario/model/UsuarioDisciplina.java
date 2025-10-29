@@ -1,7 +1,8 @@
 package com.datamonki.igris.usuario.model; 
 
-import com.datamonki.igris.academico.model.Disciplina; 
+import com.datamonki.igris.academico.model.Disciplina;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -24,6 +25,7 @@ public class UsuarioDisciplina {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "id_usuario_disciplina")
 	private Integer idUsuarioDisciplina;
 	
 	@ManyToOne

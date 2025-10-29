@@ -20,7 +20,7 @@ import com.datamonki.igris.usuario.repository.UsuarioRepository;
 import jakarta.transaction.Transactional;
 
 @Service
-public class CoordenadorCursoInstituicaoServiceImpl implements CoordenadorCursoInstituicaoService { 
+public class CoordenadorCursoInstituicaoServiceImpl implements CoordenadorCursoInstituicaoService {
 
     @Autowired
     private CoordenadorCursoInstituicaoRepository coordenadorCursoInstituicaoRepository;
@@ -37,14 +37,9 @@ public class CoordenadorCursoInstituicaoServiceImpl implements CoordenadorCursoI
     @Autowired
     private InstituicaoRepository instituicaoRepository;
 
-    // Método para verificar se o coordenador existe
-    // private void verificarCoordenador(Integer idCoordenador) {
-    //     if (!usuarioRepository.existsById(idCoordenador)) {
-    //         throw new IdNotFoundException("Não há coordenador registrado com o id: " + idCoordenador + ". Verifique e tente novamente.");
-    //     }
-    // }
-
-    // Método para verificar se a coordenação, curso e instituição existem
+    /**
+     * Verifica se as entidades referenciadas pelo DTO existem no banco.
+     */
     private void verificarRelacionamentos(CoordenadorCursoInstituicaoDto dto) {
         List<String> messages = new ArrayList<>();
 
@@ -57,71 +52,72 @@ public class CoordenadorCursoInstituicaoServiceImpl implements CoordenadorCursoI
         if (!instituicaoRepository.existsById(dto.idInstituicao())) {
             messages.add("Não há instituição registrada com o id: " + dto.idInstituicao() + ". Verifique e tente novamente.");
         }
-        if (!usuarioRepository.existsById(dto.idUsuario())) {
-            messages.add("Não há coordenador registrado com o id: " + dto.idUsuario() + ". Verifique e tente novamente.");
+        // CORRIGIDO: Usa Long para verificar idUsuario
+        if (!usuarioRepository.existsById(dto.idUsuario())) { 
+            messages.add("Não há usuário registrado com o id: " + dto.idUsuario() + ". Verifique e tente novamente.");
+        }
+        if (dto.ativo() == null) {
+            messages.add("O status 'ativo' não pode ser nulo.");
         }
 
         if (!messages.isEmpty()) {
             throw new ValidationException(messages);
         }
     }
+    
+    /**
+     * Verifica se um vínculo com o ID especificado existe.
+     */
+     private void verificarIdVinculo(Integer id) {
+         if (!coordenadorCursoInstituicaoRepository.existsById(id)) {
+             throw new IdNotFoundException("Não foi possível encontrar o vínculo com o id: " + id);
+         }
+     }
 
     @Override
     @Transactional
-    public CoordenadorCursoInstituicao create(CoordenadorCursoInstituicaoDto dto) {
-        // Verifica os relacionamentos e a existência dos dados
+    public CoordenadorCursoInstituicao createVinculo(CoordenadorCursoInstituicaoDto dto) {
         verificarRelacionamentos(dto);
 
-        CoordenadorCursoInstituicao coordenadorCursoInstituicao = new CoordenadorCursoInstituicao();
-        coordenadorCursoInstituicao.setCoordenacao(coordenacaoRepository.findById(dto.idCoordenacao()).get());
-        coordenadorCursoInstituicao.setCurso(cursoRepository.findById(dto.idCurso()).get());
-        coordenadorCursoInstituicao.setInstituicao(instituicaoRepository.findById(dto.idInstituicao()).get());
-        coordenadorCursoInstituicao.setUsuarioCoordenador(usuarioRepository.findById(dto.idUsuario()).get());
-        coordenadorCursoInstituicao.setAtivo(dto.ativo());
+        CoordenadorCursoInstituicao vinculo = new CoordenadorCursoInstituicao();
+        vinculo.setCoordenacao(coordenacaoRepository.findById(dto.idCoordenacao()).get());
+        vinculo.setCurso(cursoRepository.findById(dto.idCurso()).get());
+        vinculo.setInstituicao(instituicaoRepository.findById(dto.idInstituicao()).get());
+        vinculo.setUsuario(usuarioRepository.findById(dto.idUsuario()).get()); 
+        vinculo.setAtivo(dto.ativo());
 
-        coordenadorCursoInstituicaoRepository.save(coordenadorCursoInstituicao);
-
-        return coordenadorCursoInstituicao;
+        return coordenadorCursoInstituicaoRepository.save(vinculo);
     }
 
     @Override
     @Transactional
-    public List<CoordenadorCursoInstituicao> createAll(List<CoordenadorCursoInstituicaoDto> dtos) {
-        List<CoordenadorCursoInstituicao> coordenadores = new ArrayList<>();
+    public List<CoordenadorCursoInstituicao> createAllVinculos(List<CoordenadorCursoInstituicaoDto> dtos) {
+        List<CoordenadorCursoInstituicao> vinculos = new ArrayList<>();
         for (CoordenadorCursoInstituicaoDto dto : dtos) {
-            verificarRelacionamentos(dto);
-            CoordenadorCursoInstituicao coordenadorCursoInstituicao = new CoordenadorCursoInstituicao();
-            coordenadorCursoInstituicao.setCoordenacao(coordenacaoRepository.findById(dto.idCoordenacao()).get());
-            coordenadorCursoInstituicao.setCurso(cursoRepository.findById(dto.idCurso()).get());
-            coordenadorCursoInstituicao.setInstituicao(instituicaoRepository.findById(dto.idInstituicao()).get());
-            coordenadorCursoInstituicao.setUsuarioCoordenador(usuarioRepository.findById(dto.idUsuario()).get());
-            coordenadorCursoInstituicao.setAtivo(dto.ativo());
-            coordenadores.add(coordenadorCursoInstituicao);
+            vinculos.add(createVinculo(dto)); 
         }
-        coordenadorCursoInstituicaoRepository.saveAll(coordenadores);
-
-        return coordenadores;
+        return vinculos;
     }
 
     @Override
-    public List<CoordenadorCursoInstituicao> getAll() {
+    public List<CoordenadorCursoInstituicao> getAllVinculos() {
         return coordenadorCursoInstituicaoRepository.findAll();
     }
 
     @Override
-    public List<CoordenadorCursoInstituicao> getByInstituicaoId(Integer instituicaoId) {
-        return coordenadorCursoInstituicaoRepository.findByInstituicaoId(instituicaoId);
+    public List<CoordenadorCursoInstituicao> getVinculosByInstituicaoId(Integer idInstituicao) {
+        if (!instituicaoRepository.existsById(idInstituicao)) {
+             throw new IdNotFoundException("Instituição com o ID " + idInstituicao + " não encontrada");
+        }
+        return coordenadorCursoInstituicaoRepository.findByInstituicaoId(idInstituicao);
     }
 
     @Override
     @Transactional
-    public CoordenadorCursoInstituicao deleteById(Integer id) {
-        // Verificar se o registro existe antes de deletar
-        CoordenadorCursoInstituicao coordenador = coordenadorCursoInstituicaoRepository.findById(id)
-            .orElseThrow(() -> new IdNotFoundException("Não foi possível encontrar o coordenador com o id: " + id));
-            
-        coordenadorCursoInstituicaoRepository.deleteById(id);
-        return coordenador;
+    public CoordenadorCursoInstituicao deleteVinculoById(Integer id) {
+         verificarIdVinculo(id);
+         CoordenadorCursoInstituicao vinculo = coordenadorCursoInstituicaoRepository.findById(id).get();
+         coordenadorCursoInstituicaoRepository.deleteById(id);
+         return vinculo;
     }
 }
-    

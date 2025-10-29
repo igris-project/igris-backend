@@ -12,7 +12,6 @@ public enum PerfilEnum {
 	
 	private final String nome;
 	
-    // Construtor que define a descrição de cada valor
     PerfilEnum(String nome) {
         this.nome = nome;
     }

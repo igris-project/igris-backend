@@ -7,26 +7,60 @@ import com.datamonki.igris.academico.model.Curso;
 
 public interface CursoService {
 
-    //Criar curso
-    Curso create(CursoDto cursoDto);
+    /**
+     * Cria um novo curso.
+     * @param cursoDto DTO com os dados do curso.
+     * @return A entidade Curso salva.
+     */
+    Curso createCurso(CursoDto cursoDto);
 
-    //Listar todos os cursos
-    List<Curso> getAll();
+    /**
+     * Lista todos os cursos cadastrados.
+     * @return Lista de entidades Curso.
+     */
+    List<Curso> getAllCursos();
 
-    //Listar curso por id
-    Curso getById(Integer idCurso);
+    /**
+     * Busca um curso específico pelo ID.
+     * @param idCurso O ID do curso.
+     * @return A entidade Curso encontrada.
+     * @throws IdNotFoundException Se o curso não for encontrado.
+     */
+    Curso getCursoById(Integer idCurso);
 
-    //Atualizar curso
-    Curso update(Integer idCurso, CursoDto cursoDto);
+    /**
+     * Atualiza um curso existente.
+     * @param idCurso O ID do curso a ser atualizado.
+     * @param cursoDto DTO com os novos dados.
+     * @return A entidade Curso atualizada.
+     */
+    Curso updateCurso(Integer idCurso, CursoDto cursoDto);
 
-    //Deletar curso por id
-    Curso deleteById(Integer idCurso);
+    /**
+     * Deleta um curso pelo ID.
+     * @param idCurso O ID do curso a ser deletado.
+     * @return A entidade Curso que foi deletada.
+     */
+    Curso deleteCursoById(Integer idCurso);
 
-    //Deletar todos os cursos
-    List<Curso> deleteAll();
-    
-    //Listar cursos por instituição
+    /**
+     * Deleta todos os cursos.
+     * @return Lista dos cursos que foram deletados.
+     */
+    List<Curso> deleteAllCursos();
+
+    /**
+     * Lista cursos filtrando por ID da instituição.
+     * @param idInstituicao ID da instituição.
+     * @return Lista de Cursos da instituição.
+     */
     List<Curso> getByIdInstituicao(Integer idInstituicao);
 
+    /**
+     * Lista cursos filtrando por ID da coordenação e ID da instituição.
+     * @param idCoordenacao ID da coordenação.
+     * @param idInstituicao ID da instituição.
+     * @return Lista de Cursos da coordenação e instituição.
+     */
     List<Curso> getByIdInstituicaoCoordenacao(Integer idCoordenacao, Integer idInstituicao);
 }

@@ -29,60 +29,51 @@ public class DisciplinaController {
 
     @PostMapping
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> create(@RequestBody DisciplinaDto disciplinaDto) {
-        Disciplina disciplina = disciplinaService.create(disciplinaDto);
-
+    public ResponseEntity<Object> createDisciplina(@RequestBody DisciplinaDto disciplinaDto) {
+        Disciplina disciplina = disciplinaService.createDisciplina(disciplinaDto);
         ApiResponse<Disciplina> response = ApiResponse.success("Disciplina criada com sucesso", disciplina);
-
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Object> getById(@PathVariable Integer id) {
-        Disciplina disciplina = disciplinaService.getById(id);
-
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR', 'ACESSO_PROFESSOR', 'ACESSO_COMUM')")
+    public ResponseEntity<Object> getDisciplinaById(@PathVariable Integer id) {
+        Disciplina disciplina = disciplinaService.getDisciplinaById(id);
         ApiResponse<Disciplina> response = ApiResponse.success("Disciplina encontrada com sucesso", disciplina);
-
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @GetMapping
-    public ResponseEntity<Object> getAll() {
-        List<Disciplina> disciplinas = disciplinaService.getAll();
-
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR', 'ACESSO_PROFESSOR', 'ACESSO_COMUM')")
+    public ResponseEntity<Object> getAllDisciplinas() {
+        List<Disciplina> disciplinas = disciplinaService.getAllDisciplinas();
         ApiResponse<List<Disciplina>> response = ApiResponse.successForList("Disciplinas encontradas com sucesso",
                 disciplinas);
-
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> delete(@PathVariable Integer id) {
-        Disciplina disciplina = disciplinaService.deleteById(id);
-
+    public ResponseEntity<Object> deleteDisciplinaById(@PathVariable Integer id) {
+        Disciplina disciplina = disciplinaService.deleteDisciplinaById(id);
         ApiResponse<Disciplina> response = ApiResponse.success("Disciplina deletada com sucesso", disciplina);
-
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @DeleteMapping
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> delete() {
-        List<Disciplina> disciplinas = disciplinaService.deleteAll();
-
-        ApiResponse<List<Disciplina>> response = ApiResponse.success("Disciplinas deletadas com sucesso", disciplinas);
-
+    public ResponseEntity<Object> deleteAllDisciplinas() {
+        List<Disciplina> disciplinas = disciplinaService.deleteAllDisciplinas();
+        // Corrigido para usar 'successForList', assumindo que é o correto para listas
+        ApiResponse<List<Disciplina>> response = ApiResponse.successForList("Disciplinas deletadas com sucesso", disciplinas);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> update(@PathVariable Integer id, @RequestBody DisciplinaDto disciplinaDto) {
-        Disciplina disciplina = disciplinaService.update(id, disciplinaDto);
-
+    public ResponseEntity<Object> updateDisciplina(@PathVariable Integer id, @RequestBody DisciplinaDto disciplinaDto) {
+        Disciplina disciplina = disciplinaService.updateDisciplina(id, disciplinaDto);
         ApiResponse<Disciplina> response = ApiResponse.success("Disciplina atualizada com sucesso", disciplina);
-
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

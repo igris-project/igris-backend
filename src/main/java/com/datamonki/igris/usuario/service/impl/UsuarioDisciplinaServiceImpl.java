@@ -1,16 +1,21 @@
 package com.datamonki.igris.usuario.service.impl;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.datamonki.igris.academico.repository.DisciplinaRepository;
 import com.datamonki.igris.common.exception.IdNotFoundException;
+import com.datamonki.igris.common.exception.ValidationException;
 import com.datamonki.igris.security.CustomUserDetailService;
 import com.datamonki.igris.usuario.dto.UsuarioDisciplinaDto;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
+import com.datamonki.igris.usuario.model.Usuario;
 import com.datamonki.igris.usuario.model.UsuarioDisciplina;
 import com.datamonki.igris.usuario.repository.UsuarioDisciplinaRepository;
 import com.datamonki.igris.usuario.repository.UsuarioRepository;
@@ -21,130 +26,208 @@ import jakarta.transaction.Transactional;
 @Service
 public class UsuarioDisciplinaServiceImpl implements UsuarioDisciplinaService {
 
-    @Autowired
-    private UsuarioDisciplinaRepository usuarioDisciplinaRepository;
+    private final UsuarioDisciplinaRepository usuarioDisciplinaRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final DisciplinaRepository disciplinaRepository;
 
     @Autowired
-    private UsuarioRepository usuarioRepository;
+    public UsuarioDisciplinaServiceImpl(UsuarioDisciplinaRepository usuarioDisciplinaRepository,
+                                       UsuarioRepository usuarioRepository,
+                                       DisciplinaRepository disciplinaRepository) {
+        this.usuarioDisciplinaRepository = usuarioDisciplinaRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.disciplinaRepository = disciplinaRepository;
+    }
 
-    @Autowired
-    private DisciplinaRepository disciplinaRepository;
-
+    /**
+     * Verifica se um vínculo UsuarioDisciplina existe pelo ID.
+     * @param id O ID do vínculo (Integer).
+     * @throws IdNotFoundException Se o vínculo não for encontrado.
+     */
     private void verificarIdUsuarioDisciplina(Integer id) {
-        if (!usuarioDisciplinaRepository.existsById(id)) {
+        if (id == null || !usuarioDisciplinaRepository.existsById(id)) {
             throw new IdNotFoundException(
-                    "Não foi possível encontrar UsuarioDisciplina com o Id '" + id + "', verifique e tente novamente");
+                    "Não foi possível encontrar Vínculo Usuário-Disciplina com o Id '" + id + "'.");
         }
     }
 
-    private void verificarIdUsuario(Integer id) {
-        if (!usuarioRepository.existsById(id)) {
+    /**
+     * Verifica se um Usuário existe pelo ID.
+     * @param id O ID do usuário (Long).
+     * @throws IdNotFoundException Se o usuário não for encontrado.
+     */
+    private void verificarIdUsuario(Long id) {
+        if (id == null || !usuarioRepository.existsById(id)) {
             throw new IdNotFoundException(
-                    "Não foi possível encontrar usuário com o Id '" + id + "', verifique e tente novamente");
+                    "Não foi possível encontrar usuário com o Id '" + id + "'.");
         }
     }
 
+    /**
+     * Verifica se uma Disciplina existe pelo ID.
+     * @param id O ID da disciplina (Integer).
+     * @throws IdNotFoundException Se a disciplina não for encontrada.
+     */
     private void verificarIdDisciplina(Integer id) {
-        if (!disciplinaRepository.existsById(id)) {
+        if (id == null || !disciplinaRepository.existsById(id)) {
             throw new IdNotFoundException(
-                    "Não foi possível encontrar disciplina com o Id '" + id + "', verifique e tente novamente");
+                    "Não foi possível encontrar disciplina com o Id '" + id + "'.");
+        }
+    }
+
+    /**
+     * Valida se a combinação usuário + disciplina já existe no banco.
+     * @param idUsuario ID do usuário (Long).
+     * @param idDisciplina ID da disciplina (Integer).
+     * @throws ValidationException Se o vínculo já existir.
+     */
+    private void verificarDuplicidadeBanco(Long idUsuario, Integer idDisciplina) {
+        Optional<UsuarioDisciplina> existente = usuarioDisciplinaRepository.findByUsuarioIdUsuarioAndDisciplinaIdDisciplina(idUsuario, idDisciplina);
+        if (existente.isPresent()) {
+            throw new ValidationException(List.of("Este vínculo entre usuário ("+idUsuario+") e disciplina ("+idDisciplina+") já existe."));
         }
     }
 
     @Override
     @Transactional
-    public UsuarioDisciplina create(UsuarioDisciplinaDto dto) {
+    public UsuarioDisciplina createVinculo(UsuarioDisciplinaDto dto) {
         verificarIdUsuario(dto.idUsuario());
         verificarIdDisciplina(dto.idDisciplina());
+        verificarDuplicidadeBanco(dto.idUsuario(), dto.idDisciplina());
 
         UsuarioDisciplina usuarioDisciplina = new UsuarioDisciplina();
-        usuarioDisciplina.setUsuario(usuarioRepository.findById(dto.idUsuario()).get());
-        usuarioDisciplina.setDisciplina(disciplinaRepository.findById(dto.idDisciplina()).get());
-        usuarioDisciplinaRepository.save(usuarioDisciplina);
-        return usuarioDisciplina;
+        usuarioDisciplina.setUsuario(usuarioRepository.getReferenceById(dto.idUsuario()));
+        usuarioDisciplina.setDisciplina(disciplinaRepository.getReferenceById(dto.idDisciplina()));
+        return usuarioDisciplinaRepository.save(usuarioDisciplina);
     }
 
     @Override
     @Transactional
-    public UsuarioDisciplina createByUsuarioProfessor(UsuarioDisciplinaDto dto) {
+    public UsuarioDisciplina createVinculoByProfessorLogado(UsuarioDisciplinaDto dto) {
         UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
-        verificarIdDisciplina(dto.idDisciplina());
+        Long idUsuarioLogado = usuarioLogado.getId();
+        Integer idDisciplina = dto.idDisciplina();
+
+        verificarIdUsuario(idUsuarioLogado);
+        verificarIdDisciplina(idDisciplina);
+        verificarDuplicidadeBanco(idUsuarioLogado, idDisciplina);
 
         UsuarioDisciplina usuarioDisciplina = new UsuarioDisciplina();
-        usuarioDisciplina.setUsuario(usuarioRepository.findById(usuarioLogado.getId()).get());
-        usuarioDisciplina.setDisciplina(disciplinaRepository.findById(dto.idDisciplina()).get());
-        usuarioDisciplinaRepository.save(usuarioDisciplina);
-        return usuarioDisciplina;
+        usuarioDisciplina.setUsuario(usuarioRepository.getReferenceById(idUsuarioLogado));
+        usuarioDisciplina.setDisciplina(disciplinaRepository.getReferenceById(idDisciplina));
+        return usuarioDisciplinaRepository.save(usuarioDisciplina);
     }
 
     @Override
     @Transactional
-    public List<UsuarioDisciplina> createAllByUsuarioProfessor(
-            List<UsuarioDisciplinaDto> dtos) {
+    public List<UsuarioDisciplina> createAllVinculosByProfessorLogado(List<UsuarioDisciplinaDto> dtos) {
         UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+        Long idUsuarioLogado = usuarioLogado.getId();
+        verificarIdUsuario(idUsuarioLogado);
 
-        List<UsuarioDisciplina> usuarioDisciplinas = new ArrayList<>();
+        // 1. Deleta todos os vínculos anteriores deste usuário
+        deleteVinculosByUsuarioId(idUsuarioLogado);
+
+        // 2. Cria os novos vínculos
+        List<UsuarioDisciplina> novosVinculos = new ArrayList<>();
+        List<String> erros = new ArrayList<>();
+        Set<Integer> disciplinasNaLista = new HashSet<>();
+
+        Usuario usuarioRef = usuarioRepository.getReferenceById(idUsuarioLogado);
+
         for (UsuarioDisciplinaDto dto : dtos) {
-            verificarIdDisciplina(dto.idDisciplina());
+            Integer idDisciplina = dto.idDisciplina();
 
-            UsuarioDisciplina usuarioDisciplina = new UsuarioDisciplina();
-            usuarioDisciplina.setUsuario(usuarioRepository.findById(usuarioLogado.getId()).get());
-            usuarioDisciplina.setDisciplina(disciplinaRepository.findById(dto.idDisciplina()).get());
-            usuarioDisciplinas.add(usuarioDisciplina);
+            if (!disciplinasNaLista.add(idDisciplina)) {
+                 erros.add("Disciplina com ID " + idDisciplina + " duplicada na lista fornecida.");
+                 continue;
+            }
+
+            try {
+                verificarIdDisciplina(idDisciplina);
+
+                UsuarioDisciplina vinculo = new UsuarioDisciplina();
+                vinculo.setUsuario(usuarioRef);
+                vinculo.setDisciplina(disciplinaRepository.getReferenceById(idDisciplina));
+                novosVinculos.add(vinculo);
+
+            } catch (IdNotFoundException e) {
+                erros.add(e.getMessage());
+            }
         }
-        usuarioDisciplinaRepository.saveAll(usuarioDisciplinas);
-        return usuarioDisciplinas;
+
+        if (!erros.isEmpty()) {
+            throw new ValidationException(erros);
+        }
+
+        return usuarioDisciplinaRepository.saveAll(novosVinculos);
+    }
+
+
+    @Override
+    public List<UsuarioDisciplina> getAllVinculos() {
+        return usuarioDisciplinaRepository.findAll();
     }
 
     @Override
-    public List<UsuarioDisciplina> getAll() { 
-        List<UsuarioDisciplina> lista = usuarioDisciplinaRepository.findAll();
-        return lista;
-    }
-
-    @Override
-    public UsuarioDisciplina getById(Integer id) {
+    public UsuarioDisciplina getVinculoById(Integer id) {
         verificarIdUsuarioDisciplina(id);
-        UsuarioDisciplina ud = usuarioDisciplinaRepository.findById(id).get();
-        return ud;
+        return usuarioDisciplinaRepository.findById(id).get();
     }
 
     @Override
-    public List<UsuarioDisciplina> getByUsuarioId(Integer idUsuario) {
+    public List<UsuarioDisciplina> getVinculosByUsuarioId(Long idUsuario) {
         verificarIdUsuario(idUsuario);
-        List<UsuarioDisciplina> lista = usuarioDisciplinaRepository.findByUsuarioIdUsuario(idUsuario);
-        return lista;
+        return usuarioDisciplinaRepository.findByUsuarioIdUsuario(idUsuario);
     }
 
     @Override
-    public List<UsuarioDisciplina> deleteAll() {
+    @Transactional
+    public List<UsuarioDisciplina> deleteAllVinculos() {
         List<UsuarioDisciplina> lista = usuarioDisciplinaRepository.findAll();
-        usuarioDisciplinaRepository.deleteAll();
+        if (!lista.isEmpty()) {
+            usuarioDisciplinaRepository.deleteAll();
+        }
         return lista;
     }
 
     @Override
-    public UsuarioDisciplina deleteById(Integer id) {
-        verificarIdUsuarioDisciplina(id);
-        UsuarioDisciplina ud = usuarioDisciplinaRepository.findById(id).get();
+    @Transactional
+    public UsuarioDisciplina deleteVinculoById(Integer id) {
+        UsuarioDisciplina ud = getVinculoById(id);
         usuarioDisciplinaRepository.deleteById(id);
         return ud;
     }
 
     @Override
-    public List<UsuarioDisciplina> deleteByUsuarioId(Integer idUsuario) {
+    @Transactional
+    public List<UsuarioDisciplina> deleteVinculosByUsuarioId(Long idUsuario) {
         verificarIdUsuario(idUsuario);
         List<UsuarioDisciplina> lista = usuarioDisciplinaRepository.findByUsuarioIdUsuario(idUsuario);
-        usuarioDisciplinaRepository.deleteAll(lista);
+        if (!lista.isEmpty()) {
+            usuarioDisciplinaRepository.deleteAll(lista);
+        }
         return lista;
     }
 
     @Override
-    public List<UsuarioDisciplina> deleteByDisciplinaId(Integer idDisciplina) {
+    @Transactional
+    public List<UsuarioDisciplina> deleteVinculosByDisciplinaId(Integer idDisciplina) {
         verificarIdDisciplina(idDisciplina);
-        // Criar método no repository para buscar por idDisciplina se necessário
         List<UsuarioDisciplina> lista = usuarioDisciplinaRepository.findByDisciplinaIdDisciplina(idDisciplina);
-        usuarioDisciplinaRepository.deleteAll(lista);
+         if (!lista.isEmpty()) {
+            usuarioDisciplinaRepository.deleteAll(lista);
+        }
         return lista;
     }
+
+    @Override
+    @Transactional
+    public void deleteVinculoByUsuarioIdAndDisciplinaId(Long idUsuario, Integer idDisciplina) {
+        verificarIdUsuario(idUsuario);
+        verificarIdDisciplina(idDisciplina);
+        Optional<UsuarioDisciplina> vinculoOpt = usuarioDisciplinaRepository.findByUsuarioIdUsuarioAndDisciplinaIdDisciplina(idUsuario, idDisciplina);
+        vinculoOpt.ifPresent(usuarioDisciplinaRepository::delete);
+    }
 }
+

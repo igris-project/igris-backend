@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.datamonki.igris.common.response.ApiResponse;
@@ -20,7 +21,6 @@ import com.datamonki.igris.instituicao.dto.CoordenacaoDto;
 import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.instituicao.service.CoordenacaoService;
 
-// Classe que representa o controller, responsável pelas requisições de coordenação para a API
 @RestController
 @RequestMapping("/coordenacao")
 public class CoordenacaoController {
@@ -31,65 +31,58 @@ public class CoordenacaoController {
     // Endpoint para criar uma coordenação
     @PostMapping
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> create(@RequestBody CoordenacaoDto coordenacaoDto, @RequestBody Integer idInstituicao) {
-        Coordenacao coordenacao = coordenacaoService.create(coordenacaoDto, idInstituicao);
-
+    public ResponseEntity<Object> createCoordenacao(@RequestBody CoordenacaoDto coordenacaoDto,
+            @RequestParam Integer idInstituicao) { // CORRIGIDO: idInstituicao como @RequestParam
+        Coordenacao coordenacao = coordenacaoService.createCoordenacao(coordenacaoDto, idInstituicao);
         ApiResponse<Coordenacao> response = ApiResponse.success("Coordenação criada com sucesso", coordenacao);
-
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     // Endpoint para buscar uma coordenação por ID
     @GetMapping("/{id}")
-    public ResponseEntity<Object> getById(@PathVariable Integer id) {
-        Coordenacao coordenacao = coordenacaoService.getById(id);
-
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    public ResponseEntity<Object> getCoordenacaoById(@PathVariable Integer id) {
+        Coordenacao coordenacao = coordenacaoService.getCoordenacaoById(id);
         ApiResponse<Coordenacao> response = ApiResponse.success("Coordenação encontrada com sucesso", coordenacao);
-
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     // Endpoint para listar todas as coordenações
     @GetMapping
-    public ResponseEntity<Object> getAll() {
-        List<Coordenacao> coordenacoes = coordenacaoService.getAll();
-
-        ApiResponse<List<Coordenacao>> response = ApiResponse.successForList("Coordenações encontradas com sucesso", coordenacoes);
-
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    public ResponseEntity<Object> getAllCoordenacoes() {
+        List<Coordenacao> coordenacoes = coordenacaoService.getAllCoordenacoes();
+        ApiResponse<List<Coordenacao>> response = ApiResponse.successForList("Coordenações encontradas com sucesso",
+                coordenacoes);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
-
 
     // Endpoint para atualizar uma coordenação
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> update(@PathVariable Integer id, @RequestBody CoordenacaoDto coordenacaoDto, @RequestBody Integer idInstituicao) {
-        Coordenacao coordenacao = coordenacaoService.update(id, coordenacaoDto, idInstituicao);
-
+    public ResponseEntity<Object> updateCoordenacao(@PathVariable Integer id, @RequestBody CoordenacaoDto coordenacaoDto,
+            @RequestParam Integer idInstituicao) {
+        Coordenacao coordenacao = coordenacaoService.updateCoordenacao(id, coordenacaoDto, idInstituicao);
         ApiResponse<Coordenacao> response = ApiResponse.success("Coordenação atualizada com sucesso", coordenacao);
-
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     // Endpoint para deletar uma coordenação pelo ID
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> delete(@PathVariable Integer id) {
-        Coordenacao coordenacao = coordenacaoService.deleteById(id);
-
+    public ResponseEntity<Object> deleteCoordenacaoById(@PathVariable Integer id) {
+        Coordenacao coordenacao = coordenacaoService.deleteCoordenacaoById(id);
         ApiResponse<Coordenacao> response = ApiResponse.success("Coordenação deletada com sucesso", coordenacao);
-
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    // Endpoint para deletar todas as coordenações (em caso de limpeza de dados, por exemplo)
+    // Endpoint para deletar todas as coordenações
     @DeleteMapping
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> deleteAll() {
-        List<Coordenacao> coordenacoes = coordenacaoService.deleteAll();
-
-        ApiResponse<List<Coordenacao>> response = ApiResponse.successForList("Coordenações deletadas com sucesso", coordenacoes);
-
+    public ResponseEntity<Object> deleteAllCoordenacoes() {
+        List<Coordenacao> coordenacoes = coordenacaoService.deleteAllCoordenacoes();
+        ApiResponse<List<Coordenacao>> response = ApiResponse.successForList("Coordenações deletadas com sucesso",
+                coordenacoes);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }

@@ -1,5 +1,9 @@
 package com.datamonki.igris.instituicao.dto;
 
-public record  InstituicaoDto (String nome) {
+public record InstituicaoDto(
+    String nome,
+    Boolean ativo
+) {
 
 }
+

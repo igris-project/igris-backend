@@ -1,10 +1,11 @@
 package com.datamonki.igris.usuario.dto;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+/**
+ * DTO para retornar informações básicas do usuário logado.
+ */
 @Getter
-@AllArgsConstructor
 public class CurrentUserDto {
 
     private final String login;
@@ -15,7 +16,7 @@ public class CurrentUserDto {
     private final String email;
 
     public CurrentUserDto(UsuarioSecurityDto usuario) {
-        this.login = usuario.getLogin();
+        this.login = usuario.getUsername();
         this.nome = usuario.getNome();
         this.perfilAtivo = usuario.getPerfilAtivo();
         this.idInstituicaoAtiva = usuario.getIdInstituicao();

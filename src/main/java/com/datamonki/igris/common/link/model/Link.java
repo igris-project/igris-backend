@@ -1,8 +1,6 @@
-package com.datamonki.igris.common.link;
+package com.datamonki.igris.common.link.model;
 
 import java.sql.Timestamp;
-
-import org.hibernate.annotations.ManyToAny;
 
 import com.datamonki.igris.usuario.model.Usuario;
 

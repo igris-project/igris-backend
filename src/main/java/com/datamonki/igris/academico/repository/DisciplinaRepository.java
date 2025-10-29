@@ -11,7 +11,7 @@ import com.datamonki.igris.academico.model.Disciplina;
 
 @Repository
 public interface DisciplinaRepository extends JpaRepository<Disciplina, Integer> {
-
+	
 	@Query("""
 			    SELECT d
 			    FROM Disciplina d

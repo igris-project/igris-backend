@@ -21,6 +21,7 @@ public class CursoServiceImpl implements CursoService {
     @Autowired
     private CursoRepository cursoRepository;
 
+    // Valida os dados de entrada do DTO
     private void verificar(CursoDto cursoDto) {
         List<String> messages = new ArrayList<>();
 
@@ -34,6 +35,7 @@ public class CursoServiceImpl implements CursoService {
         }
     }
 
+    // Verifica se o curso com o ID fornecido existe no banco
     private void verificarId(Integer id) {
         if (!cursoRepository.existsById(id)) {
             throw new IdNotFoundException(
@@ -43,78 +45,65 @@ public class CursoServiceImpl implements CursoService {
 
     @Override
     @Transactional
-    public Curso create(CursoDto cursoDto) {
+    public Curso createCurso(CursoDto cursoDto) {
         verificar(cursoDto);
 
         Curso curso = new Curso();
         curso.setNome(cursoDto.nome());
 
-        cursoRepository.save(curso);
-
-        return curso;
+        return cursoRepository.save(curso);
     }
 
     @Override
-    public List<Curso> getAll() {
-        List<Curso> cursos = cursoRepository.findAll();
-
-        return cursos;
+    public List<Curso> getAllCursos() {
+        return cursoRepository.findAll();
     }
 
     @Override
-    public Curso getById(Integer idCurso) {
+    public Curso getCursoById(Integer idCurso) {
         verificarId(idCurso);
+        // .get() é seguro pois verificarId() já tratou a exceção
+        return cursoRepository.findById(idCurso).get();
+    }
 
-        Curso curso = cursoRepository.findById(idCurso).get();
+    @Override
+    @Transactional
+    public Curso updateCurso(Integer idCurso, CursoDto cursoDto) {
+        verificar(cursoDto);
+        
+        // Busca a entidade existente antes de atualizar
+        Curso curso = getCursoById(idCurso);
 
+        curso.setNome(cursoDto.nome());
+        
+        return cursoRepository.save(curso);
+    }
+
+    @Override
+    @Transactional
+    public Curso deleteCursoById(Integer idCurso) {
+        // Busca o curso antes de deletar para poder retorná-lo
+        Curso curso = getCursoById(idCurso);
+        cursoRepository.deleteById(idCurso);
         return curso;
     }
 
     @Override
     @Transactional
-    public Curso update(Integer idCurso, CursoDto cursoDto) {
-        verificar(cursoDto);
-        verificarId(idCurso);
-
-        Curso curso = new Curso();
-        curso.setIdCurso(idCurso);
-        curso.setNome(cursoDto.nome());
-        cursoRepository.save(curso);
-
-        return curso;
-    }
-
-    @Override
-    public Curso deleteById(Integer idCurso) {
-        verificarId(idCurso);
-
-        Curso curso = cursoRepository.findById(idCurso).get();
-
-        cursoRepository.deleteById(idCurso);
-
-        return curso;
-    }
-
-    @Override
-    public List<Curso> deleteAll() {
+    public List<Curso> deleteAllCursos() {
         List<Curso> cursos = cursoRepository.findAll();
         cursoRepository.deleteAll();
-
         return cursos;
     }
 
     @Override
     public List<Curso> getByIdInstituicao(Integer idInstituicao) {
-        List<Curso> cursos = cursoRepository.findCursosByInstituicaoId(idInstituicao);
-
-        return cursos;
+        return cursoRepository.findCursosByInstituicaoId(idInstituicao);
     }
-    
+
     @Override
     public List<Curso> getByIdInstituicaoCoordenacao(Integer idCoordenacao, Integer idInstituicao) {
-        List<Curso> cursos = cursoRepository.findCursosPeloIdCoordenacaoEInstituicao(idCoordenacao, idInstituicao);
-
-        return cursos;
+        return cursoRepository.findCursosPeloIdCoordenacaoEInstituicao(idCoordenacao, idInstituicao);
     }
 
 }

@@ -11,21 +11,17 @@ import com.datamonki.igris.academico.model.Curso;
 @Repository
 public interface CursoRepository extends JpaRepository<Curso, Integer> {
 
-	// Ajuste a consulta para a nova estrutura
-	@Query("SELECT c FROM Curso c " + "JOIN CoordenadorCursoInstituicao cci ON cci.curso = c "
-			+ "WHERE cci.instituicao.id = :instituicaoId")
-	List<Curso> findCursosByInstituicaoId(Integer instituicaoId);
+    @Query("SELECT c FROM Curso c " + "JOIN CoordenadorCursoInstituicao cci ON cci.curso = c "
+            + "WHERE cci.instituicao.id = :instituicaoId")
+    List<Curso> findCursosByInstituicaoId(Integer instituicaoId);
 
-	
-	@Query("""
-		    SELECT c 
-		    FROM Curso c
-		    JOIN CoordenadorCursoInstituicao cci ON cci.curso.idCurso = c.idCurso
-		    WHERE cci.coordenacao.idCoordenacao = :idCoordenacao
-		    AND cci.instituicao.idInstituicao = :idInstituicao
-		""")
-		List<Curso> findCursosPeloIdCoordenacaoEInstituicao(Integer idCoordenacao, Integer idInstituicao);
-
-
-	
+    
+    @Query("""
+              SELECT c 
+              FROM Curso c
+              JOIN CoordenadorCursoInstituicao cci ON cci.curso.idCurso = c.idCurso
+              WHERE cci.coordenacao.idCoordenacao = :idCoordenacao
+              AND cci.instituicao.idInstituicao = :idInstituicao
+            """)
+        List<Curso> findCursosPeloIdCoordenacaoEInstituicao(Integer idCoordenacao, Integer idInstituicao);
 }

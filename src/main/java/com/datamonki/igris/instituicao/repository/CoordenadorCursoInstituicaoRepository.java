@@ -14,10 +14,16 @@ import com.datamonki.igris.instituicao.model.CoordenadorCursoInstituicao;
 @Repository
 public interface CoordenadorCursoInstituicaoRepository extends JpaRepository<CoordenadorCursoInstituicao, Integer>{
 	
-	@Query("SELECT cci FROM CoordenadorCursoInstituicao cci WHERE cci.instituicao.id = :instituicaoId")
-    List<CoordenadorCursoInstituicao> findByInstituicaoId(Integer instituicaoId);
+	/**
+	 * Busca todos os vínculos CoordenadorCursoInstituicao por ID da instituição.
+	 */
+	@Query("SELECT cci FROM CoordenadorCursoInstituicao cci WHERE cci.instituicao.idInstituicao = :idInstituicao")
+    List<CoordenadorCursoInstituicao> findByInstituicaoId(@Param("idInstituicao") Integer idInstituicao);
 	
-	
+	/**
+	 * Busca todas as coordenações distintas às quais um usuário está vinculado 
+	 * em uma determinada instituição.
+	 */
 	@Query(value = """
 		    SELECT DISTINCT c.*
 		      FROM coordenacao c
@@ -28,7 +34,7 @@ public interface CoordenadorCursoInstituicaoRepository extends JpaRepository<Coo
 		       AND (cci.ativo = TRUE)
 		""", nativeQuery = true)
 		List<Coordenacao> findCoordenacoesDoUsuarioNaInstituicao(
-		        @Param("idUsuario") Integer idUsuario,
+		        @Param("idUsuario") Long idUsuario,
 		        @Param("idInstituicao") Integer idInstituicao);
 
 }

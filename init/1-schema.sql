@@ -2,14 +2,12 @@
 
 CREATE TABLE turno (
     id_turno SERIAL PRIMARY KEY,
-    descricao VARCHAR(255),
-    ativo BOOLEAN
+    descricao VARCHAR(50)
 );
 
 CREATE TABLE dia_semana (
     id_dia_semana SERIAL PRIMARY KEY,
-    descricao VARCHAR(255),
-    ativo BOOLEAN
+    descricao VARCHAR(50)
 );
 
 CREATE TABLE curso (
@@ -43,7 +41,7 @@ CREATE TABLE tipo_link (
 
 CREATE TABLE instituicao (
     id_instituicao SERIAL PRIMARY KEY,
-    nome VARCHAR(260) NOT NULL,
+    nome VARCHAR(255) NOT NULL,
     ativo BOOLEAN DEFAULT TRUE
 );
 
@@ -61,13 +59,13 @@ CREATE TABLE coordenacao (
 
 CREATE TABLE usuario (
     id_usuario BIGSERIAL PRIMARY KEY,
-    nome VARCHAR(260) NOT NULL,
-    login VARCHAR(200) UNIQUE NOT NULL,
+    nome VARCHAR(255) NOT NULL,
+    login VARCHAR(255) UNIQUE NOT NULL,
     senha VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE perfil (
-    id_perfil BIGSERIAL PRIMARY KEY,
+    id_perfil SERIAL PRIMARY KEY,
     nome VARCHAR(50) NOT NULL UNIQUE,
     descricao TEXT
 );
@@ -101,9 +99,10 @@ CREATE TABLE turma (
 );
 
 CREATE TABLE matriz (
-    id_matriz SERIAL PRIMARY KEY,
+    id_matriz BIGSERIAL PRIMARY KEY,
     id_turma INTEGER,
     id_disciplina INTEGER,
+    CONSTRAINT uq_matriz UNIQUE (id_turma, id_disciplina),
     FOREIGN KEY (id_turma) REFERENCES turma(id_turma) ON DELETE CASCADE,
     FOREIGN KEY (id_disciplina) REFERENCES disciplina(id_disciplina) ON DELETE CASCADE
 );
@@ -120,6 +119,7 @@ CREATE TABLE instituicao_config (
 
 CREATE TABLE coordenador_curso_instituicao (
     id_coordenador_curso_instituicao SERIAL PRIMARY KEY,
+    ativo BOOLEAN DEFAULT TRUE,
     id_usuario BIGINT NOT NULL,
     id_coordenacao INTEGER NOT NULL,
     id_instituicao INTEGER NOT NULL,
@@ -133,11 +133,11 @@ CREATE TABLE coordenador_curso_instituicao (
 
 CREATE TABLE usuario_perfil (
     id_usuario_perfil SERIAL PRIMARY KEY,
+    email_usuario VARCHAR(255) NOT NULL,
+    ativo BOOLEAN DEFAULT TRUE,
     id_usuario BIGINT NOT NULL,
     id_perfil BIGINT NOT NULL,
     id_instituicao INTEGER NOT NULL,
-    email_usuario VARCHAR(255) NOT NULL,
-    ativo BOOLEAN DEFAULT TRUE,
     CONSTRAINT uq_usuario_perfil UNIQUE (id_usuario, id_perfil, id_instituicao),
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
     FOREIGN KEY (id_perfil) REFERENCES perfil(id_perfil) ON DELETE CASCADE,
@@ -148,12 +148,13 @@ CREATE TABLE usuario_disciplina (
     id_usuario_disciplina SERIAL PRIMARY KEY,
     id_usuario BIGINT NOT NULL,
     id_disciplina INTEGER NOT NULL,
+    CONSTRAINT uq_usuario_disciplina UNIQUE (id_usuario, id_disciplina),
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
     FOREIGN KEY (id_disciplina) REFERENCES disciplina(id_disciplina) ON DELETE CASCADE
 );
 
 CREATE TABLE disponibilidade (
-    id_disponibilidade SERIAL PRIMARY KEY,
+    id_disponibilidade BIGSERIAL PRIMARY KEY,
     semestre INTEGER NOT NULL,
     ano INTEGER NOT NULL,
     id_dia_semana INTEGER NOT NULL,
@@ -168,7 +169,7 @@ CREATE TABLE disponibilidade (
 );
 
 CREATE TABLE grade (
-    id_grade SERIAL PRIMARY KEY,
+    id_grade BIGSERIAL PRIMARY KEY,
     id_turma INTEGER,
     seg INTEGER,
     ter INTEGER,

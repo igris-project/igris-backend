@@ -1,57 +1,162 @@
 package com.datamonki.igris.usuario.controller;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.datamonki.igris.common.link.InformacoesTokenDto;
+import com.datamonki.igris.academico.dto.DisponibilidadeLimitadaDto;
+import com.datamonki.igris.academico.model.Disponibilidade;
+import com.datamonki.igris.academico.service.DisponibilidadeService;
 import com.datamonki.igris.common.response.ApiResponse;
-import com.datamonki.igris.security.CustomUserDetailService;
-import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
-import com.datamonki.igris.usuario.dto.UsuarioDto;
-import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
-import com.datamonki.igris.usuario.dto.UsuarioProfessorCompletoDto;
+import com.datamonki.igris.usuario.dto.UsuarioDisciplinaDto;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
-import com.datamonki.igris.usuario.model.PerfilEnum;
-import com.datamonki.igris.usuario.model.Usuario;
+import com.datamonki.igris.usuario.model.UsuarioDisciplina;
+import com.datamonki.igris.usuario.service.UsuarioDisciplinaService;
 import com.datamonki.igris.usuario.service.UsuarioService;
 
 @RestController
 @RequestMapping("/professor")
+@PreAuthorize("hasAuthority('ACESSO_PROFESSOR')")
 public class ProfessorController {
 
+	private final DisponibilidadeService disponibilidadeService;
+	private final UsuarioDisciplinaService usuarioDisciplinaService;
+	private final UsuarioService usuarioService;
+
 	@Autowired
-	private UsuarioService usuarioService;
-
-	private static final Logger logger = LoggerFactory.getLogger(ProfessorController.class);
-
-	private UsuarioSecurityDto usuarioLogado() {
-		return CustomUserDetailService.getAuthenticatedUser();
+	public ProfessorController(DisponibilidadeService disponibilidadeService,
+	                           UsuarioDisciplinaService usuarioDisciplinaService,
+	                           UsuarioService usuarioService) {
+		this.disponibilidadeService = disponibilidadeService;
+		this.usuarioDisciplinaService = usuarioDisciplinaService;
+		this.usuarioService = usuarioService;
 	}
 
-	/*
-	 * @GetMapping("/{idInstituicao}")
-	 * 
-	 * @PreAuthorize("hasRole('ACESSO_ADMIN')") public ResponseEntity<Object>
-	 * getAllProfessorForAnyInstitution(@PathVariable Integer idInstituicao) {
-	 * List<UsuarioOverViewDto> usuarios =
-	 * professorService.getAllUsuariosProfessor(idInstituicao);
-	 * ApiResponse<List<UsuarioOverViewDto>> response =
-	 * ApiResponse.successForList("Usuários encontrados com sucesso", usuarios);
-	 * 
-	 * return ResponseEntity.status(HttpStatus.OK).body(response); }
-	 * 
+
+
+
+	// ================== Disponibilidade ==================
+
+	/**
+	 * Salva/Atualiza a lista de disponibilidades do professor logado para um determinado ano/semestre.
+	 * Sobrescreve as disponibilidades anteriores para o mesmo período.
 	 */
+	@PostMapping("/minhas-disponibilidades")
+	public ResponseEntity<ApiResponse<List<Disponibilidade>>> createOrUpdateMinhasDisponibilidades(
+			@RequestBody List<DisponibilidadeLimitadaDto> disponibilidadesDto,
+			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+
+		List<Disponibilidade> disponibilidadesSalvas = disponibilidadeService
+				.createAllDisponibilidadesProfessor(disponibilidadesDto);
+
+		ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(
+				HttpStatus.CREATED.value(), "Disponibilidades salvas com sucesso").data(disponibilidadesSalvas).build();
+
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
+
+	/**
+	 * Busca as disponibilidades do professor logado para um ano e semestre específicos.
+	 */
+	@GetMapping("/minhas-disponibilidades")
+	public ResponseEntity<ApiResponse<List<Disponibilidade>>> getMinhasDisponibilidades(
+	        @RequestParam Integer ano,
+	        @RequestParam Integer semestre,
+	        @AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+
+	    List<Disponibilidade> disponibilidades = disponibilidadeService.getAllByUsuarioIdAnoSemestreInstituicao(
+	            usuarioLogado.getId(),
+	            semestre,
+	            ano,
+	            usuarioLogado.getIdInstituicao());
+
+	    ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(
+	            HttpStatus.OK.value(), "Disponibilidades encontradas com sucesso").data(disponibilidades).build();
+
+	    return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
+
+
+	
+	// ================== Disciplinas de Preferência ==================
+
+	/**
+	 * Adiciona uma disciplina à lista de preferências do professor logado.
+	 */
+	@PostMapping("/minhas-disciplinas")
+	public ResponseEntity<ApiResponse<UsuarioDisciplina>> addMinhaDisciplinaPreferencia(
+			@RequestParam Integer idDisciplina,
+			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+
+		UsuarioDisciplinaDto dto = new UsuarioDisciplinaDto(usuarioLogado.getId(), idDisciplina);
+
+		UsuarioDisciplina vinculo = usuarioDisciplinaService.createVinculoByProfessorLogado(dto);
+
+		ApiResponse<UsuarioDisciplina> response = new ApiResponse.Builder<UsuarioDisciplina>(HttpStatus.CREATED.value(),
+				"Disciplina adicionada às preferências com sucesso").data(vinculo).build();
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
+
+	/**
+	 * Salva/Atualiza a lista completa de disciplinas de preferência do professor logado.
+	 * Sobrescreve as preferências anteriores.
+	 */
+	@PostMapping("/minhas-disciplinas/lista")
+	public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> createOrUpdateMinhasDisciplinasPreferencia(
+			@RequestBody List<Integer> idsDisciplinas,
+			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+
+	    List<UsuarioDisciplinaDto> dtos = idsDisciplinas.stream()
+	            .map(idDisc -> new UsuarioDisciplinaDto(usuarioLogado.getId(), idDisc))
+	            .collect(Collectors.toList());
+
+		List<UsuarioDisciplina> vinculosSalvos = usuarioDisciplinaService.createAllVinculosByProfessorLogado(dtos);
+
+		ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(
+				HttpStatus.CREATED.value(), "Preferências de disciplina salvas com sucesso").data(vinculosSalvos).build();
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
+
+	/**
+	 * Busca a lista de disciplinas de preferência do professor logado.
+	 */
+	@GetMapping("/minhas-disciplinas")
+	public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> getMinhasDisciplinasPreferencia(
+			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+
+		List<UsuarioDisciplina> vinculos = usuarioDisciplinaService.getVinculosByUsuarioId(usuarioLogado.getId());
+
+		ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(
+				HttpStatus.OK.value(), "Preferências de disciplina encontradas com sucesso").data(vinculos).build();
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
+	/**
+	 * Remove uma disciplina da lista de preferências do professor logado.
+	 */
+	@DeleteMapping("/minhas-disciplinas")
+	public ResponseEntity<ApiResponse<Void>> deleteMinhaDisciplinaPreferencia(
+			@RequestParam Integer idDisciplina,
+			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+
+		usuarioDisciplinaService.deleteVinculoByUsuarioIdAndDisciplinaId(usuarioLogado.getId(), idDisciplina);
+
+		ApiResponse<Void> response = new ApiResponse.Builder<Void>(HttpStatus.OK.value(),
+				"Disciplina removida das preferências com sucesso").build();
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
 }

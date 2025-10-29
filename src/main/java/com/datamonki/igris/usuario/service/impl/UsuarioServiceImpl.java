@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.AccessDeniedException;
 
 import com.datamonki.igris.academico.model.DiaSemana;
 import com.datamonki.igris.academico.model.Disciplina;
@@ -18,11 +19,11 @@ import com.datamonki.igris.academico.model.Turno;
 import com.datamonki.igris.common.exception.IdNotFoundException;
 import com.datamonki.igris.common.exception.ValidationException;
 import com.datamonki.igris.common.infra.Util;
-import com.datamonki.igris.common.link.InformacoesTokenDto;
-import com.datamonki.igris.common.link.TipoLink;
+import com.datamonki.igris.common.link.dto.InformacoesTokenDto;
+import com.datamonki.igris.common.link.model.UrlLink;
+import com.datamonki.igris.common.link.service.GeradorDeLinkService;
 import com.datamonki.igris.common.notification.model.EmailRecuperacao;
 import com.datamonki.igris.common.notification.service.EnviarEmailService;
-import com.datamonki.igris.common.notification.service.GeradorDeLinkService;
 import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.instituicao.model.CoordenacaoVinculo;
 import com.datamonki.igris.instituicao.model.Instituicao;
@@ -52,76 +53,66 @@ import jakarta.transaction.Transactional;
 
 @Service
 public class UsuarioServiceImpl implements UsuarioService {
-	@Autowired
-	private UsuarioRepository usuarioRepository;
+
+	private final UsuarioRepository usuarioRepository;
+	private final PasswordEncoder passwordEncoder;
+	private final EnviarEmailService emailService;
+	private final GeradorDeLinkService geradorDeLinkService;
+	private final UsuarioPerfilRepository usuarioPerfilRepository;
+	private final PerfilRepository perfilRepository;
+	private final InstituicaoRepository instituicaoRepository;
+	private final CoordenacaoRepository coordenacaoRepository;
+	private final CoordenacaoVinculoRepository coordenacaoVinculoRepository;
 
 	@Autowired
-	private PasswordEncoder passwordEncoder;
+	public UsuarioServiceImpl(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
+			EnviarEmailService emailService, GeradorDeLinkService geradorDeLinkService,
+			UsuarioPerfilRepository usuarioPerfilRepository, PerfilRepository perfilRepository,
+			InstituicaoRepository instituicaoRepository, CoordenacaoRepository coordenacaoRepository,
+			CoordenacaoVinculoRepository coordenacaoVinculoRepository) {
+		this.usuarioRepository = usuarioRepository;
+		this.passwordEncoder = passwordEncoder;
+		this.emailService = emailService;
+		this.geradorDeLinkService = geradorDeLinkService;
+		this.usuarioPerfilRepository = usuarioPerfilRepository;
+		this.perfilRepository = perfilRepository;
+		this.instituicaoRepository = instituicaoRepository;
+		this.coordenacaoRepository = coordenacaoRepository;
+		this.coordenacaoVinculoRepository = coordenacaoVinculoRepository;
+	}
 
-	@Autowired
-	private EnviarEmailService emailService;
-
-	@Autowired
-	private GeradorDeLinkService geradorDeLinkService;
-
-	@Autowired
-	private UsuarioPerfilRepository usuarioPerfilRepository;
-	@Autowired
-	private PerfilRepository perfilRepository;
-
-	@Autowired
-	private InstituicaoRepository instituicaoRepository;
-
-	@Autowired
-	private CoordenacaoRepository coordenacaoRepository;
-
-	@Autowired
-	private CoordenacaoVinculoRepository coordenacaoVinculoRepository;
-
-	private void verificarUsuario(Object usuarioDto) {
+	/**
+	 * Valida os dados básicos de um novo usuário (login, nome, senha).
+	 * Usado tanto para UsuarioDto quanto para UsuarioComEmailDto.
+	 * @param login O login (ou email) do usuário.
+	 * @param nome O nome do usuário.
+	 * @param senha A senha em texto plano.
+	 * @throws ValidationException Se algum campo for inválido ou o login já existir.
+	 */
+	private void verificarNovoUsuario(String login, String nome, String senha) {
 		List<String> messages = new ArrayList<>();
 
-		if (usuarioDto instanceof UsuarioDto dto) {
-
-			// LOGIN
-			if (dto.login() == null || dto.login().isBlank()) {
-				messages.add("O campo login está vazio");
-			} else {
-				if (!Util.validarString(dto.login())) {
-					messages.add("Login contendo caracteres especiais ou espaços vazios");
-				}
-				if (usuarioRepository.findByLogin(dto.login()).isPresent()) {
-					messages.add("Login já cadastrado");
-				}
+		if (login == null || login.isBlank()) {
+			messages.add("O campo login/email está vazio");
+		} else {
+			if (!Util.validarString(login)) {
+				messages.add("Login/Email contém caracteres inválidos ou espaços.");
 			}
-
-			// SENHA
-			if (dto.senha() == null || dto.senha().isBlank()) {
-				messages.add("O campo senha está vazio");
-			} else if (dto.senha().length() < 5) {
-				messages.add("A senha precisa ter mais de 5 caracteres");
+			if (usuarioRepository.findByLogin(login).isPresent()) {
+				messages.add("Login/Email já cadastrado: " + login);
 			}
+		}
 
-		} else if (usuarioDto instanceof UsuarioComEmailDto dto) {
+		if (nome == null || nome.isBlank()) {
+			messages.add("O campo nome está vazio.");
+		} else if (nome.length() < 3 || nome.length() > 255) {
+		    messages.add("O nome deve ter entre 3 e 255 caracteres.");
+		}
 
-			// EMAIL
-			if (dto.login() == null || dto.login().isBlank()) {
-				messages.add("O campo email está vazio");
-			} else {
-				if (!Util.validarString(dto.login())) {
-					messages.add("Email contendo caracteres especiais ou espaços vazios");
-				}
-				if (usuarioRepository.findByLogin(dto.login()).isPresent()) {
-					messages.add("Email já cadastrado");
-				}
-			}
-
-			// SENHA
-			if (dto.senha() == null || dto.senha().isBlank()) {
-				messages.add("O campo senha está vazio");
-			} else if (dto.senha().length() < 5) {
-				messages.add("A senha precisa ter mais de 5 caracteres");
-			}
+		if (senha == null || senha.isBlank()) {
+			messages.add("O campo senha está vazio");
+		} else if (senha.length() < 5) {
+			messages.add("A senha precisa ter no mínimo 5 caracteres");
 		}
 
 		if (!messages.isEmpty()) {
@@ -129,22 +120,36 @@ public class UsuarioServiceImpl implements UsuarioService {
 		}
 	}
 
-	@Override
-	public Usuario save(UsuarioDto usuarioDto) {
-		verificarUsuario(usuarioDto);
-		String senhaCodificada = passwordEncoder.encode(usuarioDto.senha());
-		Usuario usuario = new Usuario();
-		usuario.setLogin(usuarioDto.login());
-		usuario.setNome(usuarioDto.nome());
-		usuario.setSenha(senhaCodificada);
-		usuarioRepository.save(usuario);
-		return usuario;
-
+	/**
+	 * Valida a existência de um usuário pelo ID (Long).
+	 * @param idUsuario O ID do usuário.
+	 * @throws IdNotFoundException Se o usuário não for encontrado.
+	 */
+	private void verificarIdUsuario(Long idUsuario) {
+	    if (idUsuario == null || !usuarioRepository.existsById(idUsuario)) {
+	        throw new IdNotFoundException("Usuário com ID " + idUsuario + " não encontrado.");
+	    }
 	}
 
 	@Override
-	public Usuario saveComPerfil(UsuarioComEmailDto usuarioDto, PerfilEnum nomePerfl, Integer idInstituicao) {
-		verificarUsuario(usuarioDto);
+	@Transactional
+	public Usuario createUsuario(UsuarioDto usuarioDto) {
+		verificarNovoUsuario(usuarioDto.login(), usuarioDto.nome(), usuarioDto.senha());
+		String senhaCodificada = passwordEncoder.encode(usuarioDto.senha());
+		Usuario usuario = new Usuario();
+		usuario.setLogin(usuarioDto.login());
+		usuario.setNome(usuarioDto.nome());
+		usuario.setSenha(senhaCodificada);
+		return usuarioRepository.save(usuario);
+	}
+
+	@Override
+	@Transactional
+	public Usuario createUsuarioComPerfil(UsuarioComEmailDto usuarioDto, PerfilEnum nomePerfil, Integer idInstituicao) {
+		verificarNovoUsuario(usuarioDto.login(), usuarioDto.nome(), usuarioDto.senha());
+		Instituicao instituicao = instituicaoRepository.findById(idInstituicao)
+				.orElseThrow(() -> new IdNotFoundException("Instituicao não encontrada: " + idInstituicao));
+
 		String senhaCodificada = passwordEncoder.encode(usuarioDto.senha());
 		Usuario usuario = new Usuario();
 		usuario.setLogin(usuarioDto.login());
@@ -152,325 +157,277 @@ public class UsuarioServiceImpl implements UsuarioService {
 		usuario.setSenha(senhaCodificada);
 		usuarioRepository.save(usuario);
 
-		Perfil perfil = perfilRepository.findByNome(nomePerfl.name())// IMPORTANTE definirá o que serpá
-				.orElseThrow(() -> new RuntimeException("Perfil não encontrado"));
+		Perfil perfil = perfilRepository.findByNome(nomePerfil.getNome())
+				.orElseThrow(() -> new RuntimeException("Perfil não encontrado no banco: " + nomePerfil.getNome()));
 
-		Instituicao instituicao = instituicaoRepository.findById(idInstituicao)
-				.orElseThrow(() -> new RuntimeException("Instituicao não encontrada"));
+		 Optional<UsuarioPerfil> existente = usuarioPerfilRepository.findByUsuarioLoginAndPerfilNomeAndInstituicaoIdInstituicao(
+		            usuario.getLogin(), perfil.getNome(), instituicao.getIdInstituicao());
+        if (existente.isPresent()) {
+            throw new ValidationException("O usuário '" + usuario.getLogin() + "' já possui o perfil '" + perfil.getNome() + "' nesta instituição.");
+        }
+
 
 		UsuarioPerfil usuarioPerfil = new UsuarioPerfil();
 		usuarioPerfil.setUsuario(usuario);
 		usuarioPerfil.setPerfil(perfil);
 		usuarioPerfil.setInstituicao(instituicao);
-		usuarioPerfil.setEmailUsuario(usuarioDto.email());
+		usuarioPerfil.setEmailUsuario(usuarioDto.email() != null ? usuarioDto.email() : usuarioDto.login());
+		usuarioPerfil.setAtivo(true);
 		usuarioPerfilRepository.save(usuarioPerfil);
 
 		return usuario;
-
 	}
 
 	@Override
-	public List<Usuario> getAll() {
-
-		List<Usuario> usuarios = usuarioRepository.findAll();
-		return usuarios;
+	public List<Usuario> getAllUsuarios() {
+		return usuarioRepository.findAll();
 	}
 
-	// Usuários simples que tem apenas informações padrão exibidas para controle
 	@Override
 	public List<UsuarioOverViewDto> getAllUsuariosSimples() {
-		List<UsuarioOverViewDto> usuarios = usuarioRepository.findAll().stream()
-				.map(usuario -> new UsuarioOverViewDto(usuario)).collect(Collectors.toList());
-
-		return usuarios;
+		return usuarioRepository.findAll().stream()
+				.map(UsuarioOverViewDto::new)
+				.collect(Collectors.toList());
 	}
 
 	@Override
 	public List<UsuarioOverViewDto> getAllUsuariosCoordenador(Integer idInstituicao) {
-		// Usuario usuarioLogado = AuthController.getAuthenticatedUser();
-		List<UsuarioOverViewDto> usuarios = usuarioRepository
+		return usuarioRepository
 				.findByPerfilNomeAndInstituicaoId(PerfilEnum.ACESSO_COORDENADOR.getNome(), idInstituicao).stream()
-				.map(usuario -> new UsuarioOverViewDto(usuario)).collect(Collectors.toList());
-
-		return usuarios;
+				.map(UsuarioOverViewDto::new)
+				.collect(Collectors.toList());
 	}
 
-	// Será exibido usado com o usuário autenticado que deseje mudar sua senha
 	@Override
-	public Void updateSenha(UsuarioTrocaSenhaDto dto) {
-
+	@Transactional
+	public void updateMinhaSenha(UsuarioTrocaSenhaDto dto) {
 		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+		Usuario usuario = usuarioRepository.findById(usuarioLogado.getId())
+							.orElseThrow(() -> new EntityNotFoundException("Usuário logado não encontrado no banco com ID: " + usuarioLogado.getId()));
 
-		if (!dto.senhaNova().equals(dto.senhaConfirmada())) {
-			throw new Error("As senhas estão diferentes");
+		if (dto.senhaNova() == null || dto.senhaConfirmada() == null || !dto.senhaNova().equals(dto.senhaConfirmada())) {
+			throw new ValidationException("As senhas nova e de confirmação não coincidem ou estão vazias.");
 		}
 
-		String senhaArmazenadaNoBanco = usuarioLogado.getSenha();
-
-		if (!passwordEncoder.matches(dto.senhaAntiga(), senhaArmazenadaNoBanco)) {
-			throw new Error("A senha antiga está incorreta");
+		if (dto.senhaAntiga() == null || !passwordEncoder.matches(dto.senhaAntiga(), usuario.getSenha())) {
+			throw new ValidationException("A senha antiga está incorreta ou está vazia.");
 		}
+
+		if (dto.senhaNova().length() < 5) {
+             throw new ValidationException("A nova senha precisa ter no mínimo 5 caracteres.");
+        }
 
 		String senhaCodificada = passwordEncoder.encode(dto.senhaNova());
-
-		usuarioRepository.updateSenha(usuarioLogado.getLogin(), senhaCodificada);
-
-		return null;
+		usuario.setSenha(senhaCodificada);
+		usuarioRepository.save(usuario);
 	}
 
 	@Override
-	public Void esqueciSenha(String email) {
+	@Transactional
+	public void solicitarRecuperacaoSenha(String email) {
 		if (!usuarioPerfilRepository.existsByEmailUsuario(email)) {
-			throw new Error("Email não cadastrado na base");
+			System.err.println("Tentativa de recuperação de senha para email não cadastrado: " + email);
+			return;
 		}
 
-		Usuario usuario = usuarioRepository.findByEmailInUsuarioPerfil(email).get();
+		Usuario usuario = usuarioRepository.findByEmailInUsuarioPerfil(email)
+							.orElseThrow(() -> new RuntimeException("Erro interno: Usuário não encontrado para o email " + email + " após verificação de existência."));
 
-		Integer idTipoLink = 2;
-		TipoLink tipoLink = geradorDeLinkService.retornarTipoLinkPeloId(idTipoLink);
-		String endPoint = tipoLink.getEndpoint();
-		String linkCadastro = geradorDeLinkService.gerarLinkDinamico(usuario.getIdUsuario(), endPoint, idTipoLink);
-
-		EmailRecuperacao emailRecuperacao = new EmailRecuperacao(email, usuario.getNome(), linkCadastro);
+		String linkRecuperacao = geradorDeLinkService.gerarLinkDinamico(usuario.getIdUsuario(), UrlLink.RECUPERAR_SENHA);
+		EmailRecuperacao emailRecuperacao = new EmailRecuperacao(email, usuario.getNome(), linkRecuperacao);
 
 		try {
 			emailService.enviarEmailRecuperacao(emailRecuperacao);
 		} catch (MessagingException ex) {
-			throw new Error(ex.getMessage());
+			System.err.println("Falha ao enviar email de recuperação para " + email + ": " + ex.getMessage());
+			throw new RuntimeException("Não foi possível enviar o email de recuperação de senha. Tente novamente mais tarde.");
 		}
-
-		return null;
 	}
 
 	@Override
-	public Void validarTokenTrocaSenha(String token, SenhaDto senhaDto) {
-
-		if (token != null && geradorDeLinkService.validarLink(token)) {
-			if (!senhaDto.senhaNova().equals(senhaDto.senhaConfirmada())) {
-				throw new Error("As senhas diferem");
-			}
-			InformacoesTokenDto informacoesTokenDto = geradorDeLinkService.extrairInformacoesDoToken(token);
-
-			Usuario usuario = usuarioRepository.findById(informacoesTokenDto.idUsuario())
-					.orElseThrow(() -> new RuntimeException("Coordenacao não encontrada"));
-
-			String senhaCodificada = passwordEncoder.encode(senhaDto.senhaConfirmada());
-			usuarioRepository.updateSenha(usuario.getLogin(), senhaCodificada);
-
-			return null;
-		} else {
-			throw new Error("token inválido ou expirado.");
+	@Transactional
+	public void validarTokenEAtualizarSenha(String token, SenhaDto senhaDto) {
+		if (!isTokenTrocaSenhaValido(token)) {
+			throw new AccessDeniedException("Token inválido, expirado ou não é para troca de senha.");
 		}
 
-	}
-
-	@Override
-	public String gerarLinkCadastroProfessores() {
-
-		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
-		Integer idTipoLink = 1;
-		TipoLink tipoLink = geradorDeLinkService.retornarTipoLinkPeloId(idTipoLink);
-		String endPoint = tipoLink.getEndpoint();
-
-		Optional<Coordenacao> coordenacaoOpt = coordenacaoRepository
-				.findCoordenacaoByIdUsuarioAndInstituicao(usuarioLogado.getId(), usuarioLogado.getIdInstituicao());
-
-		Coordenacao coordenacao = coordenacaoOpt.orElseThrow(
-				() -> new RuntimeException("Nenhuma coordenação encontrada para o usuário na instituição"));
-
-		String linkCadastro = geradorDeLinkService.gerarLinkDinamico(usuarioLogado.getId(),
-				usuarioLogado.getIdInstituicao(), coordenacao.getIdCoordenacao(), endPoint, idTipoLink);
-
-		return linkCadastro;
-	}
-
-	public InformacoesTokenDto validarTokenCadastrarUserProfessor(String token, UsuarioComEmailDto usuarioProfessor) {
-
-		if (!geradorDeLinkService.validarLink(token)) {
-			throw new Error("token invalido");
+		if (senhaDto.senhaNova() == null || senhaDto.senhaConfirmada() == null || !senhaDto.senhaNova().equals(senhaDto.senhaConfirmada())) {
+			throw new ValidationException("As senhas nova e de confirmação não coincidem ou estão vazias.");
 		}
 
-		InformacoesTokenDto informacoesTokenDto = geradorDeLinkService.extrairInformacoesDoToken(token);
+		if (senhaDto.senhaNova().length() < 5) {
+             throw new ValidationException("A nova senha precisa ter no mínimo 5 caracteres.");
+        }
 
-		verificarUsuario(usuarioProfessor);
-		String senhaCodificada = passwordEncoder.encode(usuarioProfessor.senha());
-		Usuario usuario = new Usuario();
-		usuario.setLogin(usuarioProfessor.login());
-		usuario.setNome(usuarioProfessor.nome());
+		InformacoesTokenDto infoToken = geradorDeLinkService.extrairInformacoesDoToken(token);
+		Usuario usuario = usuarioRepository.findById(infoToken.idUsuario()) // Busca por Long
+				.orElseThrow(() -> new IdNotFoundException("Usuário associado ao token (" + infoToken.idUsuario() + ") não encontrado."));
+
+		String senhaCodificada = passwordEncoder.encode(senhaDto.senhaNova());
 		usuario.setSenha(senhaCodificada);
 		usuarioRepository.save(usuario);
 
-		Perfil perfil = perfilRepository.findByNome(PerfilEnum.ACESSO_PROFESSOR.name())// IMPORTANTE definirá o que
-																						// serpá
-				.orElseThrow(() -> new RuntimeException("Perfil não encontrado"));
-
-		Instituicao instituicao = instituicaoRepository.findById(informacoesTokenDto.idInstituicao())
-				.orElseThrow(() -> new RuntimeException("Instituicao não encontrada"));
-
-		UsuarioPerfil usuarioPerfil = new UsuarioPerfil();
-		usuarioPerfil.setUsuario(usuario);
-		usuarioPerfil.setPerfil(perfil);
-		usuarioPerfil.setAtivo(false);
-		usuarioPerfil.setInstituicao(instituicao);
-		usuarioPerfil.setEmailUsuario(usuarioProfessor.email());
-		usuarioPerfilRepository.save(usuarioPerfil);
-
-		Coordenacao coordenacao = coordenacaoRepository.findById(informacoesTokenDto.idCoordenacao())
-				.orElseThrow(() -> new RuntimeException("Coordenacao não encontrada"));
-
-		CoordenacaoVinculo coordenacaoVinculo = new CoordenacaoVinculo();
-
-		coordenacaoVinculo.setCoordenacao(coordenacao);
-		coordenacaoVinculo.setInstituicao(instituicao);
-		coordenacaoVinculo.setUsuario(usuario);
-		coordenacaoVinculo.setPrioridade(1);
-
-		coordenacaoVinculoRepository.save(coordenacaoVinculo);
-
-		return informacoesTokenDto;
-	};
-
-	public Boolean validarTokenDeCadastroProfessor(String token) {
-		if (geradorDeLinkService.validarLink(token)) {
-			InformacoesTokenDto informacoesTokenDto = geradorDeLinkService.extrairInformacoesDoToken(token);
-			Integer idTipoLink = informacoesTokenDto.idTipoLink();
-			if (idTipoLink == 1) {
-				return true;
-			} else {
-				return false;
-			}
-		} else {
-			return false;
-		}
 	}
 
-	public Boolean validarTokenDeTrocarSenha(String token) {
+	@Override
+	public String gerarLinkCadastroProfessor(Long idUsuarioCoordenador, Integer idInstituicao) {
+		verificarIdUsuario(idUsuarioCoordenador);
+
+		Coordenacao coordenacao = coordenacaoRepository
+				.findCoordenacaoByIdUsuarioAndInstituicao(idUsuarioCoordenador, idInstituicao)
+				.orElseThrow(() -> new IdNotFoundException(
+						"Nenhuma coordenação encontrada para o usuário " + idUsuarioCoordenador + " na instituição " + idInstituicao));
+
+		return geradorDeLinkService.gerarLinkDinamico(idUsuarioCoordenador, idInstituicao,
+				coordenacao.getIdCoordenacao(), UrlLink.CADASTRO_PROFESSOR);
+	}
+
+	@Override
+	@Transactional
+	public InformacoesTokenDto validarTokenECadastrarProfessor(String token, UsuarioComEmailDto usuarioProfessorDto) {
+		if (!isTokenCadastroProfessorValido(token)) {
+			throw new AccessDeniedException("Token inválido, expirado ou não é para cadastro de professor.");
+		}
+
+		InformacoesTokenDto infoToken = geradorDeLinkService.extrairInformacoesDoToken(token);
+
+		Usuario novoProfessor = createUsuarioComPerfil(usuarioProfessorDto, PerfilEnum.ACESSO_PROFESSOR, infoToken.idInstituicao());
+
+		Coordenacao coordenacao = coordenacaoRepository.findById(infoToken.idCoordenacao())
+				.orElseThrow(() -> new RuntimeException("Coordenacao (" + infoToken.idCoordenacao() + ") referenciada no token não encontrada."));
+		Instituicao instituicao = instituicaoRepository.findById(infoToken.idInstituicao())
+				.orElseThrow(() -> new RuntimeException("Instituicao (" + infoToken.idInstituicao() + ") referenciada no token não encontrada."));
+
+		CoordenacaoVinculo vinculo = new CoordenacaoVinculo();
+		vinculo.setUsuario(novoProfessor);
+		vinculo.setCoordenacao(coordenacao);
+		vinculo.setInstituicao(instituicao);
+		vinculo.setPrioridade(1);
+		coordenacaoVinculoRepository.save(vinculo);
+
+        atualizarStatusPerfilProfessor(novoProfessor.getLogin(), infoToken.idInstituicao(), false);
+
+
+		return infoToken;
+	}
+
+	@Override
+	public boolean isTokenCadastroProfessorValido(String token) {
 		if (geradorDeLinkService.validarLink(token)) {
-			InformacoesTokenDto informacoesTokenDto = geradorDeLinkService.extrairInformacoesDoToken(token);
-			Integer idTipoLink = informacoesTokenDto.idTipoLink();
-			if (idTipoLink == 2) {
-				return true;
-			} else {
+			try {
+				InformacoesTokenDto infoToken = geradorDeLinkService.extrairInformacoesDoToken(token);
+				return UrlLink.CADASTRO_PROFESSOR.getIdTipoLink() == infoToken.idTipoLink();
+			} catch (RuntimeException e) {
 				return false;
 			}
-		} else {
-			return false;
 		}
+		return false;
+	}
+
+	@Override
+	public boolean isTokenTrocaSenhaValido(String token) {
+		if (geradorDeLinkService.validarLink(token)) {
+			try {
+				InformacoesTokenDto infoToken = geradorDeLinkService.extrairInformacoesDoToken(token);
+				return UrlLink.RECUPERAR_SENHA.getIdTipoLink() == infoToken.idTipoLink();
+			} catch (RuntimeException e) { 
+				return false;
+			}
+		}
+		return false;
 	}
 
 	@Override
 	public List<UsuarioOverViewDto> getAllUsuariosProfessor(Integer idInstituicao) {
-		// Usuario usuarioLogado = AuthController.getAuthenticatedUser();
-		List<UsuarioOverViewDto> usuarios = usuarioRepository
+		return usuarioRepository
 				.findByPerfilNomeAndInstituicaoId(PerfilEnum.ACESSO_PROFESSOR.getNome(), idInstituicao).stream()
-				.map(usuario -> new UsuarioOverViewDto(usuario)).collect(Collectors.toList());
-
-		return usuarios;
+				.map(UsuarioOverViewDto::new)
+				.collect(Collectors.toList());
 	}
 
 	@Override
-	public List<UsuarioOverViewDto> getAllUsuariosProfessorPelaInstituicaoCoordenacao(Integer idInstituicao,
+	public List<UsuarioOverViewDto> getAllUsuariosProfessorByInstituicaoCoordenacao(Integer idInstituicao,
 			Integer idCoordenacao) {
-		// Usuario usuarioLogado = AuthController.getAuthenticatedUser();
-		List<UsuarioOverViewDto> usuarios = usuarioRepository
+		return usuarioRepository
 				.findProfessoresByCoordenacaoAndInstituicao(idInstituicao, idCoordenacao).stream()
-				.map(usuario -> new UsuarioOverViewDto(usuario)).collect(Collectors.toList());
-
-		return usuarios;
+				.map(UsuarioOverViewDto::new)
+				.collect(Collectors.toList());
 	}
 
 	@Override
-	public List<UsuarioOverViewDto> getAllUsuariosProfessorInativo(Integer idInstituicao) {
-		List<UsuarioOverViewDto> usuarios = usuarioPerfilRepository
+	public List<UsuarioOverViewDto> getAllUsuariosProfessorInativos(Integer idInstituicao) {
+		return usuarioPerfilRepository
 				.findUsuariosInativosPorInstituicaoEPerfil(PerfilEnum.ACESSO_PROFESSOR.getNome(), idInstituicao)
-				.stream().map(usuario -> new UsuarioOverViewDto(usuario)).collect(Collectors.toList());
-		return usuarios;
+				.stream()
+				.map(UsuarioOverViewDto::new)
+				.collect(Collectors.toList());
 	}
 
 	@Override
-	public UsuarioProfessorCompletoDto getUsuarioProfessorCompleto(Integer idUsuario, Integer idInstituicao) {
+	public UsuarioProfessorCompletoDto getUsuarioProfessorCompleto(Long idUsuario, Integer idInstituicao) {
+	    verificarIdUsuario(idUsuario);
 
 		List<Object[]> rows = usuarioRepository.findUsuarioProfessorCompleto(idUsuario, idInstituicao);
 
 		if (rows.isEmpty()) {
 			throw new EntityNotFoundException(
-					"Usuário não encontrado ou não possui perfil de professor nessa instituição.");
+					"Usuário " + idUsuario + " não encontrado ou não possui perfil de professor ativo na instituição " + idInstituicao);
 		}
 
 		Object[] first = rows.get(0);
-		Integer id = ((Number) first[0]).intValue();
+		Long idUsuarioRetornado = ((Number) first[0]).longValue();
 		String nome = (String) first[1];
 		String email = (String) first[2];
 
-		// Usa Map para evitar duplicatas
-		Map<Integer, Disciplina> disciplinas = new LinkedHashMap<>();
-		Map<Integer, Disponibilidade> disponibilidades = new LinkedHashMap<>();
+		Map<Integer, Disponibilidade> disponibilidadesMap = new LinkedHashMap<>();
+		Map<Integer, Disciplina> disciplinasMap = new LinkedHashMap<>();
 
 		for (Object[] row : rows) {
-			// Disponibilidade
 			if (row[3] != null) {
 				Integer idDisp = ((Number) row[3]).intValue();
-				if (!disponibilidades.containsKey(idDisp)) {
+				disponibilidadesMap.computeIfAbsent(idDisp, k -> {
 					Disponibilidade disp = new Disponibilidade();
 					disp.setIdDisponibilidade(idDisp);
 					disp.setAno((Integer) row[4]);
 					disp.setSemestre((Integer) row[5]);
-
-					// DiaSemana
 					if (row[6] != null) {
-						DiaSemana dia = new DiaSemana();
-						dia.setIdDiaSemana(((Number) row[6]).intValue());
-						dia.setDescricao((String) row[7]);
-						disp.setDiaSemana(dia);
+						disp.setDiaSemana(new DiaSemana(((Number) row[6]).intValue(), (String) row[7]));
 					}
-
-					// Turno
 					if (row[8] != null) {
-						Turno turno = new Turno();
-						turno.setIdTurno(((Number) row[8]).intValue());
-						turno.setDescricao((String) row[9]);
-						disp.setTurno(turno);
+						disp.setTurno(new Turno(((Number) row[8]).intValue(), (String) row[9]));
 					}
-
-					disponibilidades.put(idDisp, disp);
-				}
+					return disp;
+				});
 			}
-
-			// Disciplina
 			if (row[10] != null) {
 				Integer idDisc = ((Number) row[10]).intValue();
-				if (!disciplinas.containsKey(idDisc)) {
-					Disciplina disc = new Disciplina();
-					disc.setIdDisciplina(idDisc);
-					disc.setNome((String) row[11]);
-					disciplinas.put(idDisc, disc);
-				}
+				disciplinasMap.computeIfAbsent(idDisc, k -> new Disciplina(idDisc, (String) row[11]));
 			}
 		}
-
-		return new UsuarioProfessorCompletoDto(id, email, nome, new ArrayList<>(disponibilidades.values()),
-				new ArrayList<>(disciplinas.values()));
+		return new UsuarioProfessorCompletoDto(idUsuarioRetornado, email, nome,
+		                                       new ArrayList<>(disponibilidadesMap.values()),
+				                               new ArrayList<>(disciplinasMap.values()));
 	}
 
+	@Override
 	@Transactional
-	public Void atualizarStatusProfessor(String login, Integer idInstituicao, Boolean status) {
-		if (!usuarioRepository.existsByLogin(login)) {
-			throw new IdNotFoundException(
-					"Não foi possível encontrar usuario  com o login '" + login + "', verifique e tente novamente");
-		}
+	public void atualizarStatusPerfilProfessor(String login, Integer idInstituicao, Boolean status) {
+		Usuario usuario = usuarioRepository.findByLogin(login)
+		        .orElseThrow(() -> new IdNotFoundException("Usuário com login '" + login + "' não encontrado."));
 		if (!instituicaoRepository.existsById(idInstituicao)) {
-			throw new IdNotFoundException("Não foi possível encontrar instituicao com o id '" + idInstituicao
-					+ "', verifique e tente novamente");
+			throw new IdNotFoundException("Instituição com ID '" + idInstituicao + "' não encontrada.");
 		}
 
-		int linhas = usuarioPerfilRepository.atualizarStatusPerfil(login, PerfilEnum.ACESSO_PROFESSOR.getNome(),
-				idInstituicao, status);
+		int linhasAfetadas = usuarioPerfilRepository.atualizarStatusPerfil(
+		                            usuario.getIdUsuario(),
+		                            PerfilEnum.ACESSO_PROFESSOR.getNome(),
+				                    idInstituicao,
+				                    status);
 
-		if (linhas == 0) {
-			// Não havia vínculo (login, perfil, instituição)
-			throw new IdNotFoundException("Vínculo (usuário/perfil/instituição) não encontrado para atualização.");
+		if (linhasAfetadas == 0) {
+			throw new IdNotFoundException("Vínculo do usuário '" + login + "' como Professor na instituição "
+			                            + idInstituicao + " não encontrado para atualização de status.");
 		}
-
-		return null;
 	}
 }
+

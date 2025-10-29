@@ -26,13 +26,13 @@ public class Matriz {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_matriz")
     private Integer idMatriz;
-   
+
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_turma", nullable = false)
+    @JoinColumn(name = "id_turma")
     private Turma turma;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "id_disciplina", nullable = false)
+    @JoinColumn(name = "id_disciplina")
     private Disciplina disciplina;
-    
+
 }

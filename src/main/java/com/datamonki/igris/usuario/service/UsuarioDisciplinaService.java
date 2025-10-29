@@ -5,41 +5,82 @@ import java.util.List;
 import com.datamonki.igris.usuario.dto.UsuarioDisciplinaDto;
 import com.datamonki.igris.usuario.model.UsuarioDisciplina;
 
-import jakarta.transaction.Transactional;
-
 public interface UsuarioDisciplinaService {
 
-    //Criar uma relação de usuário e disciplina
-    @Transactional
-    UsuarioDisciplina create(UsuarioDisciplinaDto dto);
+    /**
+     * Cria um vínculo usuário-disciplina (Coordenador/Admin).
+     * @param dto DTO com idUsuario (Long) e idDisciplina (Integer).
+     * @return O vínculo criado.
+     */
+    UsuarioDisciplina createVinculo(UsuarioDisciplinaDto dto);
 
-    //Criar uma relação de usuário e disciplina
-    @Transactional
-    UsuarioDisciplina createByUsuarioProfessor(UsuarioDisciplinaDto dto);
-    
-    //Criar todas as relações de usuário e disciplina
-    @Transactional
-    List<UsuarioDisciplina> createAllByUsuarioProfessor(List<UsuarioDisciplinaDto> dtos);
-    
-    //Buscar todas as relações de usuário e disciplina
-    List<UsuarioDisciplina> getAll();
+    /**
+     * Cria um vínculo para o professor logado (Professor).
+     * @param dto DTO com idUsuario (Long - será do logado) e idDisciplina (Integer).
+     * @return O vínculo criado.
+     */
+    UsuarioDisciplina createVinculoByProfessorLogado(UsuarioDisciplinaDto dto);
 
-    //Buscar uma relação de usuário e disciplina
-    UsuarioDisciplina getById(Integer id);
+    /**
+     * Cria/Atualiza todos os vínculos para o professor logado (Professor).
+     * Remove os vínculos antigos e salva os novos.
+     * @param dtos Lista de DTOs com idUsuario (Long - será do logado) e idDisciplina (Integer).
+     * @return A lista de vínculos criados.
+     */
+    List<UsuarioDisciplina> createAllVinculosByProfessorLogado(List<UsuarioDisciplinaDto> dtos);
 
-    //Buscar todas as relações de usuário e disciplina
-    List<UsuarioDisciplina> getByUsuarioId(Integer idUsuario);
+    /**
+     * Lista todos os vínculos usuário-disciplina.
+     * @return Lista de vínculos.
+     */
+    List<UsuarioDisciplina> getAllVinculos();
 
-    //Deletar todas as relações de usuário e disciplina
-    List<UsuarioDisciplina> deleteAll();
-    
-    //Deletar uma relação de usuário e disciplina
-    UsuarioDisciplina deleteById(Integer id);
+    /**
+     * Busca um vínculo pelo seu ID.
+     * @param id ID do vínculo.
+     * @return O vínculo encontrado.
+     */
+    UsuarioDisciplina getVinculoById(Integer id);
 
-    //Deletar todas as relações de um usuário
-    List<UsuarioDisciplina> deleteByUsuarioId(Integer idUsuario);
+    /**
+     * Busca todos os vínculos de um usuário específico.
+     * @param idUsuario ID do usuário (Long).
+     * @return Lista de vínculos.
+     */
+    List<UsuarioDisciplina> getVinculosByUsuarioId(Long idUsuario);
 
-    //Deletar todas as relações de uma disciplina
-    List<UsuarioDisciplina> deleteByDisciplinaId(Integer idDisciplina);
-    
+    /**
+     * Deleta todos os vínculos (Admin).
+     * @return Lista de vínculos deletados.
+     */
+    List<UsuarioDisciplina> deleteAllVinculos();
+
+    /**
+     * Deleta um vínculo pelo seu ID.
+     * @param id ID do vínculo.
+     * @return O vínculo deletado.
+     */
+    UsuarioDisciplina deleteVinculoById(Integer id);
+
+    /**
+     * Deleta todos os vínculos de um usuário específico.
+     * @param idUsuario ID do usuário (Long).
+     * @return Lista de vínculos deletados.
+     */
+    List<UsuarioDisciplina> deleteVinculosByUsuarioId(Long idUsuario);
+
+    /**
+     * Deleta todos os vínculos de uma disciplina específica.
+     * @param idDisciplina ID da disciplina.
+     * @return Lista de vínculos deletados.
+     */
+    List<UsuarioDisciplina> deleteVinculosByDisciplinaId(Integer idDisciplina);
+
+    /**
+     * Deleta um vínculo específico entre um usuário e uma disciplina.
+     * @param idUsuario ID do usuário (Long).
+     * @param idDisciplina ID da disciplina (Integer).
+     */
+    void deleteVinculoByUsuarioIdAndDisciplinaId(Long idUsuario, Integer idDisciplina);
+
 }

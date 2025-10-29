@@ -27,6 +27,7 @@ public class DisciplinaCursoServiceImpl implements DisciplinaCursoService {
     @Autowired
     private CursoRepository cursoRepository;
 
+    // Verifica se a associação disciplina-curso existe
     private void verificarIdDisciplinaCurso(Integer id) {
         if (!disciplinaCursoRepository.existsById(id)) {
             throw new IdNotFoundException(
@@ -34,6 +35,7 @@ public class DisciplinaCursoServiceImpl implements DisciplinaCursoService {
         }
     }
 
+    // Verifica se a disciplina existe
     private void verificarIdDisciplina(Integer id) {
         if (!disciplinaRepository.existsById(id)) {
             throw new IdNotFoundException(
@@ -41,6 +43,7 @@ public class DisciplinaCursoServiceImpl implements DisciplinaCursoService {
         }
     }
 
+    // Verifica se o curso existe
     private void verificarIdCurso(Integer id) {
         if (!cursoRepository.existsById(id)) {
             throw new IdNotFoundException(
@@ -50,7 +53,7 @@ public class DisciplinaCursoServiceImpl implements DisciplinaCursoService {
 
     @Override
     @Transactional
-    public DisciplinaCurso create(DisciplinaCursoDto disciplinaCursoDto) {
+    public DisciplinaCurso createDisciplinaCurso(DisciplinaCursoDto disciplinaCursoDto) {
         verificarIdDisciplina(disciplinaCursoDto.idDisciplina());
         verificarIdCurso(disciplinaCursoDto.idCurso());
 
@@ -58,97 +61,81 @@ public class DisciplinaCursoServiceImpl implements DisciplinaCursoService {
         disciplinaCurso.setDisciplina(disciplinaRepository.findById(disciplinaCursoDto.idDisciplina()).get());
         disciplinaCurso.setCurso(cursoRepository.findById(disciplinaCursoDto.idCurso()).get());
 
-        disciplinaCursoRepository.save(disciplinaCurso);
-
-        return disciplinaCurso;
+        return disciplinaCursoRepository.save(disciplinaCurso);
     }
 
     @Override
-    public List<DisciplinaCurso> getAll() {
-        List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findAll();
-
-        return disciplinaCursos;
+    public List<DisciplinaCurso> getAllDisciplinaCursos() {
+        return disciplinaCursoRepository.findAll();
     }
 
     @Override
-    public DisciplinaCurso getById(Integer idDisciplinaCurso) {
+    public DisciplinaCurso getDisciplinaCursoById(Integer idDisciplinaCurso) {
         verificarIdDisciplinaCurso(idDisciplinaCurso);
-
-        DisciplinaCurso disciplinaCurso = disciplinaCursoRepository.findById(idDisciplinaCurso).get();
-
-        return disciplinaCurso;
+        return disciplinaCursoRepository.findById(idDisciplinaCurso).get();
     }
 
     @Override
-    public List<DisciplinaCurso> getByIdDisciplina(Integer idDisciplina) {
+    public List<DisciplinaCurso> getDisciplinaCursosByIdDisciplina(Integer idDisciplina) {
         verificarIdDisciplina(idDisciplina);
-
-        List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findByDisciplinaIdDisciplina(idDisciplina);
-
-        return disciplinaCursos;
+        return disciplinaCursoRepository.findByDisciplinaIdDisciplina(idDisciplina);
     }
 
     @Override
-    public List<DisciplinaCurso> getByIdCurso(Integer idCurso) {
+    public List<DisciplinaCurso> getDisciplinaCursosByIdCurso(Integer idCurso) {
         verificarIdCurso(idCurso);
+        return disciplinaCursoRepository.findByCursoIdCurso(idCurso);
+    }
 
-        List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findByCursoIdCurso(idCurso);
+    @Override
+    @Transactional
+    public DisciplinaCurso updateDisciplinaCurso(Integer idDisciplinaCurso, DisciplinaCursoDto disciplinaCursoDto) {
+        verificarIdDisciplina(disciplinaCursoDto.idDisciplina());
+        verificarIdCurso(disciplinaCursoDto.idCurso());
 
+        // Busca a entidade de associação existente para atualização
+        DisciplinaCurso disciplinaCurso = getDisciplinaCursoById(idDisciplinaCurso);
+
+        disciplinaCurso.setDisciplina(disciplinaRepository.findById(disciplinaCursoDto.idDisciplina()).get());
+        disciplinaCurso.setCurso(cursoRepository.findById(disciplinaCursoDto.idCurso()).get());
+
+        return disciplinaCursoRepository.save(disciplinaCurso);
+    }
+
+    @Override
+    @Transactional
+    public List<DisciplinaCurso> deleteAllDisciplinaCursos() {
+        List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findAll();
+        disciplinaCursoRepository.deleteAll();
         return disciplinaCursos;
     }
 
     @Override
     @Transactional
-    public DisciplinaCurso update(Integer idDisciplinaCurso, DisciplinaCursoDto disciplinaCursoDto) {
-        verificarIdDisciplinaCurso(idDisciplinaCurso);
-        verificarIdDisciplina(disciplinaCursoDto.idDisciplina());
-        verificarIdCurso(disciplinaCursoDto.idCurso());
-
-        DisciplinaCurso disciplinaCurso = new DisciplinaCurso();
-        disciplinaCurso.setIdDisciplinaCurso(idDisciplinaCurso);
-        disciplinaCurso.setDisciplina(disciplinaRepository.findById(disciplinaCursoDto.idDisciplina()).get());
-        disciplinaCurso.setCurso(cursoRepository.findById(disciplinaCursoDto.idCurso()).get());
-
-        disciplinaCursoRepository.save(disciplinaCurso);
-
-        return disciplinaCurso;
-    }
-
-    @Override
-    public List<DisciplinaCurso> deleteAll() {
-        List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findAll();
-        disciplinaCursoRepository.deleteAll();
-
-        return disciplinaCursos;
-    }
-
-    @Override
-    public DisciplinaCurso deleteById(Integer idDisciplinaCurso) {
-        verificarIdDisciplinaCurso(idDisciplinaCurso);
-
-        DisciplinaCurso disciplinaCurso = disciplinaCursoRepository.findById(idDisciplinaCurso).get();
+    public DisciplinaCurso deleteDisciplinaCursoById(Integer idDisciplinaCurso) {
+        // Busca antes de deletar para poder retornar
+        DisciplinaCurso disciplinaCurso = getDisciplinaCursoById(idDisciplinaCurso);
         disciplinaCursoRepository.deleteById(idDisciplinaCurso);
-
         return disciplinaCurso;
     }
 
     @Override
-    public List<DisciplinaCurso> deleteByCursoId(Integer idCurso) {
+    @Transactional
+    public List<DisciplinaCurso> deleteDisciplinaCursosByCursoId(Integer idCurso) {
         verificarIdCurso(idCurso);
-
+        // Busca a lista antes de deletar para poder retorná-la
         List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findByCursoIdCurso(idCurso);
         disciplinaCursoRepository.deleteByCursoIdCurso(idCurso);
-
         return disciplinaCursos;
     }
 
     @Override
-    public List<DisciplinaCurso> deleteByDisciplinaId(Integer idDisciplina) {
+    @Transactional
+    public List<DisciplinaCurso> deleteDisciplinaCursosByDisciplinaId(Integer idDisciplina) {
         verificarIdDisciplina(idDisciplina);
-
+        // Busca a lista antes de deletar para poder retorná-la
         List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findByDisciplinaIdDisciplina(idDisciplina);
         disciplinaCursoRepository.deleteByDisciplinaIdDisciplina(idDisciplina);
-
         return disciplinaCursos;
     }
 }

@@ -9,9 +9,9 @@ import org.springframework.stereotype.Service;
 import com.datamonki.igris.academico.dto.DisponibilidadeDto;
 import com.datamonki.igris.academico.dto.DisponibilidadeLimitadaDto;
 import com.datamonki.igris.academico.model.Disponibilidade;
+import com.datamonki.igris.academico.repository.DiaSemanaRepository;
 import com.datamonki.igris.academico.repository.DisponibilidadeRepository;
 import com.datamonki.igris.academico.repository.TurnoRepository;
-import com.datamonki.igris.academico.repository.DiaSemanaRepository;
 import com.datamonki.igris.academico.service.DisponibilidadeService;
 import com.datamonki.igris.common.exception.IdNotFoundException;
 import com.datamonki.igris.common.exception.ValidationException;
@@ -25,294 +25,263 @@ import jakarta.transaction.Transactional;
 @Service
 public class DisponibilidadeServiceImpl implements DisponibilidadeService {
 
-	@Autowired
-	private DisponibilidadeRepository disponibilidadeRepository;
+    @Autowired
+    private DisponibilidadeRepository disponibilidadeRepository;
 
-	@Autowired
-	private UsuarioRepository usuarioRepository;
+    @Autowired
+    private UsuarioRepository usuarioRepository;
 
-	@Autowired
-	private InstituicaoRepository instituicaoRepository;
+    @Autowired
+    private InstituicaoRepository instituicaoRepository;
 
-	@Autowired
-	private TurnoRepository turnoRepository;
+    @Autowired
+    private TurnoRepository turnoRepository;
 
-	@Autowired
-	private DiaSemanaRepository diaSemanaRepository;
+    @Autowired
+    private DiaSemanaRepository diaSemanaRepository;
 
-	private void verificarProfessorId(Integer id) {
-		if (!usuarioRepository.existsById(id)) {
-			throw new IdNotFoundException(
-					"Não há professor registrado com o id: " + id + " verifique e tente novamente");
-		}
-	}
+    // Verifica se o ID do usuário existe
+    private void verificarUsuarioId(Long id) {
+        if (!usuarioRepository.existsById(id)) {
+            throw new IdNotFoundException(
+                    "Não há usuário registrado com o id: " + id + " verifique e tente novamente");
+        }
+    }
 
-	// Verificar se os atributos passados estão corretos e se os ids de fato existem
-	// no banco
-	private void verificar(DisponibilidadeDto disponibilidadeDto, Integer idInstituicao) {
-		List<String> messages = new ArrayList<>();
+    // Validação para Coordenador
+    private void verificarDisponibilidadeCompleta(DisponibilidadeDto disponibilidadeDto, Integer idInstituicao) {
+        List<String> messages = new ArrayList<>();
 
-		// Verificar se o professor existe
-		if (!usuarioRepository.existsById(disponibilidadeDto.idUsuario())) {
-			messages.add("Não há professor registrado com o id: " + disponibilidadeDto.idUsuario()
-					+ ". Verifique e tente novamente.");
-		}
+        if (!usuarioRepository.existsById(disponibilidadeDto.idUsuario())) {
+            messages.add("Não há usuário registrado com o id: " + disponibilidadeDto.idUsuario()
+                    + ". Verifique e tente novamente.");
+        }
+        if (!turnoRepository.existsById(disponibilidadeDto.idTurno())) {
+            messages.add("Não há turno registrado com o id: " + disponibilidadeDto.idTurno()
+                    + ". Verifique e tente novamente.");
+        }
+        if (!diaSemanaRepository.existsById(disponibilidadeDto.idDiaSemana())) {
+            messages.add("Não há dia da semana registrado com o id: " + disponibilidadeDto.idDiaSemana()
+                    + ". Verifique e tente novamente.");
+        }
+        if (disponibilidadeRepository.verifyRepeticao(disponibilidadeDto.idUsuario(), disponibilidadeDto.idDiaSemana(),
+                disponibilidadeDto.idTurno(), disponibilidadeDto.semestre(), disponibilidadeDto.ano(), idInstituicao)) {
+            messages.add("Disponibilidade já registrada.");
+        }
+        if (disponibilidadeDto.semestre() < 1 || disponibilidadeDto.semestre() > 2) {
+            messages.add("Só são permitidos primeiro e segundo semestre.");
+        }
+        if (!messages.isEmpty()) {
+            throw new ValidationException(messages);
+        }
+    }
 
-		// Verificar se o turno existe
-		if (!turnoRepository.existsById(disponibilidadeDto.idTurno())) {
-			messages.add("Não há turno registrado com o id: " + disponibilidadeDto.idTurno()
-					+ ". Verifique e tente novamente.");
-		}
+    // Validação para Professor
+    private void verificarDisponibilidadeLimitada(DisponibilidadeLimitadaDto disponibilidadeDto, Integer idInstituicao,
+            Long idUsuario) {
+        List<String> messages = new ArrayList<>();
 
-		// Verificar se o dia da semana existe
-		if (!diaSemanaRepository.existsById(disponibilidadeDto.idDiaSemana())) {
-			messages.add("Não há dia da semana registrado com o id: " + disponibilidadeDto.idDiaSemana()
-					+ ". Verifique e tente novamente.");
-		}
+        if (!turnoRepository.existsById(disponibilidadeDto.idTurno())) {
+            messages.add("Não há turno registrado com o id: " + disponibilidadeDto.idTurno()
+                    + ". Verifique e tente novamente.");
+        }
+        if (!diaSemanaRepository.existsById(disponibilidadeDto.idDiaSemana())) {
+            messages.add("Não há dia da semana registrado com o id: " + disponibilidadeDto.idDiaSemana()
+                    + ". Verifique e tente novamente.");
+        }
+        if (disponibilidadeRepository.verifyRepeticao(idUsuario, disponibilidadeDto.idDiaSemana(),
+                disponibilidadeDto.idTurno(), disponibilidadeDto.semestre(), disponibilidadeDto.ano(), idInstituicao)) {
+            messages.add("Disponibilidade já registrada.");
+        }
+        if (disponibilidadeDto.semestre() < 1 || disponibilidadeDto.semestre() > 2) {
+            messages.add("Só são permitidos primeiro e segundo semestre.");
+        }
+        if (!messages.isEmpty()) {
+            throw new ValidationException(messages);
+        }
+    }
 
-		// Verificar se a disponibilidade já está registrada
-		if (disponibilidadeRepository.verifyRepeticao(disponibilidadeDto.idUsuario(), disponibilidadeDto.idDiaSemana(),
-				disponibilidadeDto.idTurno(), disponibilidadeDto.semestre(), disponibilidadeDto.ano(), idInstituicao)) {
-			messages.add("Disponibilidade já registrada.");
-		}
+    @Override
+    @Transactional
+    public Disponibilidade createDisponibilidadeProfessor(DisponibilidadeLimitadaDto disponibilidadeDto) {
+        UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+        Integer idInstituicao = usuarioLogado.getIdInstituicao();
+        Long idUsuario = (long) usuarioLogado.getId(); // Converte para Long
 
-		// Verificar se o semestre é válido
-		if (disponibilidadeDto.semestre() < 1 || disponibilidadeDto.semestre() > 2) {
-			messages.add("Só são permitidos primeiro e segundo semestre.");
-		}
+        verificarDisponibilidadeLimitada(disponibilidadeDto, idInstituicao, idUsuario);
 
-		// Se houver mensagens, lançar exceção
-		if (!messages.isEmpty()) {
-			throw new ValidationException(messages);
-		}
-	}
+        Disponibilidade disponibilidade = new Disponibilidade();
+        disponibilidade.setUsuario(usuarioRepository.findById(idUsuario).get());
+        disponibilidade.setDiaSemana(diaSemanaRepository.findById(disponibilidadeDto.idDiaSemana()).get());
+        disponibilidade.setTurno(turnoRepository.findById(disponibilidadeDto.idTurno()).get());
+        disponibilidade.setSemestre(disponibilidadeDto.semestre());
+        disponibilidade.setAno(disponibilidadeDto.ano());
+        disponibilidade.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
+        
+        return disponibilidadeRepository.save(disponibilidade);
+    }
 
-	// Verificar se os atributos passados estão corretos e se os ids de fato existem
-	// no banco
-	private void verificarProf(DisponibilidadeLimitadaDto disponibilidadeDto, Integer idInstituicao,
-			Integer usuarioId) {
-		List<String> messages = new ArrayList<>();
+    @Override
+    @Transactional
+    public List<Disponibilidade> createAllDisponibilidadesProfessor(List<DisponibilidadeLimitadaDto> disponibilidadesDto) {
+        UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+        List<Disponibilidade> disponibilidades = new ArrayList<>();
+        Integer idInstituicao = usuarioLogado.getIdInstituicao();
+        Long idUsuario = (long) usuarioLogado.getId();
 
-		// Verificar se o turno existe
-		if (!turnoRepository.existsById(disponibilidadeDto.idTurno())) {
-			messages.add("Não há turno registrado com o id: " + disponibilidadeDto.idTurno()
-					+ ". Verifique e tente novamente.");
-		}
+        if (disponibilidadesDto.isEmpty()) {
+            return disponibilidades; // Retorna lista vazia se nada foi enviado
+        }
 
-		// Verificar se o dia da semana existe
-		if (!diaSemanaRepository.existsById(disponibilidadeDto.idDiaSemana())) {
-			messages.add("Não há dia da semana registrado com o id: " + disponibilidadeDto.idDiaSemana()
-					+ ". Verifique e tente novamente.");
-		}
+        Integer anoRef = disponibilidadesDto.get(0).ano();
+        Integer semestreRef = disponibilidadesDto.get(0).semestre();
+        
+        // Valida consistência
+        boolean consistente = disponibilidadesDto.stream()
+                .allMatch(d -> d.ano().equals(anoRef) && d.semestre().equals(semestreRef));
+        if (!consistente) {
+            throw new IllegalArgumentException("Todos os itens devem ter o mesmo ano e semestre.");
+        }
 
-		// Verificar se a disponibilidade já está registrada
-		if (disponibilidadeRepository.verifyRepeticao(usuarioId, disponibilidadeDto.idDiaSemana(),
-				disponibilidadeDto.idTurno(), disponibilidadeDto.semestre(), disponibilidadeDto.ano(), idInstituicao)) {
-			messages.add("Disponibilidade já registrada.");
-		}
+        // Remove as disponibilidades anteriores
+        disponibilidadeRepository.deleteByUsuarioIdAndInstituicaoIdAndAnoAndSemestre(idUsuario, idInstituicao, anoRef, semestreRef);
 
-		// Verificar se o semestre é válido
-		if (disponibilidadeDto.semestre() < 1 || disponibilidadeDto.semestre() > 2) {
-			messages.add("Só são permitidos primeiro e segundo semestre.");
-		}
+        for (DisponibilidadeLimitadaDto dto : disponibilidadesDto) {
+            // Verifica se a disponibilidade já não está duplicada na *própria lista*
+            verificarDisponibilidadeLimitada(dto, idInstituicao, idUsuario);
 
-		// Se houver mensagens, lançar exceção
-		if (!messages.isEmpty()) {
-			throw new ValidationException(messages);
-		}
-	}
+            Disponibilidade disponibilidade = new Disponibilidade();
+            disponibilidade.setUsuario(usuarioRepository.findById(idUsuario).get());
+            disponibilidade.setDiaSemana(diaSemanaRepository.findById(dto.idDiaSemana()).get());
+            disponibilidade.setTurno(turnoRepository.findById(dto.idTurno()).get());
+            disponibilidade.setSemestre(dto.semestre());
+            disponibilidade.setAno(dto.ano());
+            disponibilidade.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
+            disponibilidades.add(disponibilidade);
+        }
+        return disponibilidadeRepository.saveAll(disponibilidades);
+    }
 
-	@Override
-	@Transactional
-	public Disponibilidade createByProfessor(DisponibilidadeLimitadaDto disponibilidadeDto) {
+    @Override
+    @Transactional
+    public Disponibilidade createDisponibilidadeCoordenador(DisponibilidadeDto disponibilidadeDto) {
+        UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+        Integer idInstituicao = usuarioLogado.getIdInstituicao();
+        
+        verificarDisponibilidadeCompleta(disponibilidadeDto, idInstituicao);
 
-		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
-		Integer idInstituicao = usuarioLogado.getIdInstituicao();
-		verificarProf(disponibilidadeDto, idInstituicao, usuarioLogado.getId());
+        Disponibilidade disponibilidade = new Disponibilidade();
+        disponibilidade.setUsuario(usuarioRepository.findById(disponibilidadeDto.idUsuario()).get());
+        disponibilidade.setDiaSemana(diaSemanaRepository.findById(disponibilidadeDto.idDiaSemana()).get());
+        disponibilidade.setTurno(turnoRepository.findById(disponibilidadeDto.idTurno()).get());
+        disponibilidade.setSemestre(disponibilidadeDto.semestre());
+        disponibilidade.setAno(disponibilidadeDto.ano());
+        disponibilidade.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
+        
+        return disponibilidadeRepository.save(disponibilidade);
+    }
 
-		Disponibilidade disponibilidade = new Disponibilidade();
+    @Override
+    @Transactional
+    public List<Disponibilidade> createAllDisponibilidadesCoordenador(List<DisponibilidadeDto> disponibilidadesDto) {
+        UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+        List<Disponibilidade> disponibilidades = new ArrayList<>();
+        Integer idInstituicao = usuarioLogado.getIdInstituicao();
 
-		disponibilidade.setUsuarioProfessor(usuarioRepository.findByLogin(usuarioLogado.getLogin()).get());
-		disponibilidade.setDiaSemana(diaSemanaRepository.findById(disponibilidadeDto.idDiaSemana()).get());
-		disponibilidade.setTurno(turnoRepository.findById(disponibilidadeDto.idTurno()).get());
-		disponibilidade.setSemestre(disponibilidadeDto.semestre());
-		disponibilidade.setAno(disponibilidadeDto.ano());
-		disponibilidade.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
-		disponibilidadeRepository.save(disponibilidade);
+        if (disponibilidadesDto.isEmpty()) {
+            return disponibilidades; // Retorna lista vazia se nada foi enviado
+        }
+        
+        Long idUsuarioRef = disponibilidadesDto.get(0).idUsuario();
+        Integer anoRef = disponibilidadesDto.get(0).ano();
+        Integer semestreRef = disponibilidadesDto.get(0).semestre();
 
-		return disponibilidade;
-	}
+        boolean consistente = disponibilidadesDto.stream().allMatch(
+                d -> d.idUsuario().equals(idUsuarioRef) && d.ano().equals(anoRef) && d.semestre().equals(semestreRef));
+        if (!consistente) {
+            throw new IllegalArgumentException("Todos os itens devem ter o mesmo idUsuario, ano e semestre.");
+        }
 
-	@Override
-	@Transactional
-	public List<Disponibilidade> createAllByProfessor(List<DisponibilidadeLimitadaDto> disponibilidadesDto) {
-		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
+        // Apaga o que já existe
+        disponibilidadeRepository.deleteByUsuarioIdAndInstituicaoIdAndAnoAndSemestre(idUsuarioRef, idInstituicao, anoRef, semestreRef);
 
-		List<Disponibilidade> disponibilidades = new ArrayList<>();
+        for (DisponibilidadeDto dto : disponibilidadesDto) {
+            verificarDisponibilidadeCompleta(dto, idInstituicao);
 
-		Integer idInstituicao = usuarioLogado.getIdInstituicao();
+            Disponibilidade disponibilidade = new Disponibilidade();
+            disponibilidade.setUsuario(usuarioRepository.findById(dto.idUsuario()).get());
+            disponibilidade.setDiaSemana(diaSemanaRepository.findById(dto.idDiaSemana()).get());
+            disponibilidade.setTurno(turnoRepository.findById(dto.idTurno()).get());
+            disponibilidade.setSemestre(dto.semestre());
+            disponibilidade.setAno(dto.ano());
+            disponibilidade.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
+            disponibilidades.add(disponibilidade);
+        }
 
-		// Valida consistência de ano e semestre entre os itens
-		Integer anoRef = disponibilidadesDto.get(0).ano();
-		Integer semestreRef = disponibilidadesDto.get(0).semestre();
-		Integer idUsuarioRef = usuarioLogado.getId();
-		boolean consistente = disponibilidadesDto.stream()
-				.allMatch(d -> d.ano().equals(anoRef) && d.semestre().equals(semestreRef));
+        return disponibilidadeRepository.saveAll(disponibilidades);
+    }
 
-		if (!consistente) {
-			throw new IllegalArgumentException("Todos os itens devem ter o mesmo ano e semestre.");
-		}
+    @Override
+    public List<Disponibilidade> getAllByUsuarioIdAnoSemestreInstituicao(Long idUsuario, Integer semestre,
+            Integer ano, Integer idInstituicao) {
+        return disponibilidadeRepository
+                .findDisponibilidadeByUsuarioIdAnoSemestreInstituicao(idUsuario, ano, semestre, idInstituicao);
+    }
 
-		// Remove as disponibilidades anteriores do professor para o mesmo período
-		disponibilidadeRepository.deleteByIdUsuarioInstituicaoAnoSemestre(idUsuarioRef, idInstituicao, anoRef, semestreRef);
+    @Override
+    public List<Disponibilidade> getAllByAnoSemestreInstituicao(Integer semestre, Integer ano, Integer idInstituicao) {
+        return disponibilidadeRepository
+                .findDisponibilidadeByAnoSemestreInstituicao(ano, semestre, idInstituicao);
+    }
 
-		for (DisponibilidadeLimitadaDto dto : disponibilidadesDto) {
+    @Override
+    public List<Disponibilidade> getAllByAnoSemestreInstituicaoCoordenacao(Integer semestre, Integer ano,
+            Integer idInstituicao, Integer idCoordenacao) {
+        return disponibilidadeRepository
+                .findDisponibilidadeByAnoSemestreInstituicaoCoordenacao(ano, semestre, idInstituicao, idCoordenacao);
+    }
 
-			verificarProf(dto, idInstituicao, usuarioLogado.getId());
+    @Override
+    public List<Disponibilidade> getAllDisponibilidades() {
+        return disponibilidadeRepository.findAll();
+    }
 
-			Disponibilidade disponibilidade = new Disponibilidade();
-			disponibilidade.setUsuarioProfessor(usuarioRepository.findByLogin(usuarioLogado.getLogin()).get());
-			disponibilidade.setDiaSemana(diaSemanaRepository.findById(dto.idDiaSemana()).get());
-			disponibilidade.setTurno(turnoRepository.findById(dto.idTurno()).get());
-			disponibilidade.setSemestre(dto.semestre());
-			disponibilidade.setAno(dto.ano());
-			disponibilidade.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
-			disponibilidades.add(disponibilidade);
-		}
-		disponibilidadeRepository.saveAll(disponibilidades);
+    @Override
+    public List<Disponibilidade> getDisponibilidadesByUsuarioId(Long idUsuario) {
+        return disponibilidadeRepository.findByUsuarioId(idUsuario);
+    }
 
-		return disponibilidades;
-	}
+    @Override
+    @Transactional
+    public List<Disponibilidade> deleteDisponibilidadesByUsuarioId(Long idUsuario) {
+        verificarUsuarioId(idUsuario);
+        if (disponibilidadeRepository.verifyDisponibilidadeUsuario(idUsuario)) {
+            List<Disponibilidade> disponibilidades = disponibilidadeRepository.findByUsuarioId(idUsuario);
+            disponibilidadeRepository.deleteByUsuarioId(idUsuario);
+            return disponibilidades;
+        }
+        return new ArrayList<>(); // Retorna lista vazia se não havia nada
+    }
 
-	@Override
-	@Transactional
-	public Disponibilidade createByCoordenador(DisponibilidadeDto disponibilidadeDto) {
+    @Override
+    @Transactional
+    public List<Disponibilidade> deleteDisponibilidadesByUsuarioIdAnoSemestre(Long idUsuario, Integer semestre, Integer ano) {
+        verificarUsuarioId(idUsuario);
 
-		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
-		Integer idInstituicao = usuarioLogado.getIdInstituicao();
-		verificar(disponibilidadeDto, idInstituicao);
+        if (disponibilidadeRepository.verifyDisponibilidadeUsuario(idUsuario)) {
+            List<Disponibilidade> disponibilidades = disponibilidadeRepository.findByUsuarioIdAndAnoAndSemestre(idUsuario,
+                    ano, semestre);
+            disponibilidadeRepository.deleteByUsuarioIdAndAnoAndSemestre(idUsuario, ano, semestre);
+            return disponibilidades;
+        }
+        return new ArrayList<>(); // Retorna lista vazia se não havia nada
+    }
 
-		Disponibilidade disponibilidade = new Disponibilidade();
-		disponibilidade.setUsuarioProfessor(usuarioRepository.findById(disponibilidadeDto.idUsuario()).get());
-		disponibilidade.setDiaSemana(diaSemanaRepository.findById(disponibilidadeDto.idDiaSemana()).get());
-		disponibilidade.setTurno(turnoRepository.findById(disponibilidadeDto.idTurno()).get());
-		disponibilidade.setSemestre(disponibilidadeDto.semestre());
-		disponibilidade.setAno(disponibilidadeDto.ano());
-		disponibilidade.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
-		disponibilidadeRepository.save(disponibilidade);
-
-		return disponibilidade;
-	}
-
-	@Override
-	@Transactional
-	public List<Disponibilidade> createAllByCoordenador(List<DisponibilidadeDto> disponibilidadesDto) {
-		UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
-
-		List<Disponibilidade> disponibilidades = new ArrayList<>();
-
-		Integer idInstituicao = usuarioLogado.getIdInstituicao();
-
-		// Validar consistência de usuário/ano/semestre entre os itens
-		Integer idUsuarioRef = disponibilidadesDto.get(0).idUsuario();
-		Integer anoRef = disponibilidadesDto.get(0).ano();
-		Integer semestreRef = disponibilidadesDto.get(0).semestre();
-		boolean consistente = disponibilidadesDto.stream().allMatch(
-				d -> d.idUsuario().equals(idUsuarioRef) && d.ano().equals(anoRef) && d.semestre().equals(semestreRef));
-		if (!consistente) {
-			throw new IllegalArgumentException("Todos os itens devem ter o mesmo idUsuario, ano e semestre.");
-		}
-
-		// Apaga o que já existe para o período/usuário
-		disponibilidadeRepository.deleteByIdUsuarioInstituicaoAnoSemestre(idUsuarioRef,idInstituicao, anoRef, semestreRef);
-
-		for (DisponibilidadeDto dto : disponibilidadesDto) {
-
-			verificar(dto, idInstituicao);
-
-			Disponibilidade disponibilidade = new Disponibilidade();
-			disponibilidade.setUsuarioProfessor(usuarioRepository.findById(dto.idUsuario()).get());
-			disponibilidade.setDiaSemana(diaSemanaRepository.findById(dto.idDiaSemana()).get());
-			disponibilidade.setTurno(turnoRepository.findById(dto.idTurno()).get());
-			disponibilidade.setSemestre(dto.semestre());
-			disponibilidade.setAno(dto.ano());
-			disponibilidade.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
-			disponibilidades.add(disponibilidade);
-		}
-
-		disponibilidadeRepository.saveAll(disponibilidades);
-
-		return disponibilidades;
-	}
-
-	@Override
-	public List<Disponibilidade> getAllByIdProfessorAnoSemestreInstituicao(Integer idProfessor, Integer semestre,
-			Integer ano, Integer idInstituicao) {
-		List<Disponibilidade> disponibilidades = disponibilidadeRepository
-				.findDisponibilidadeByUsuarioIdAnoSemestreInstituicao(idProfessor, ano, semestre, idInstituicao);
-		return disponibilidades;
-	}
-
-	@Override
-	public List<Disponibilidade> getAllByAnoSemestreInstituicao(Integer semestre, Integer ano, Integer idInstituicao) {
-		List<Disponibilidade> disponibilidades = disponibilidadeRepository
-				.findDisponibilidadeByAnoSemestreInstituicao(ano, semestre, idInstituicao);
-		return disponibilidades;
-	}
-
-	@Override
-	public List<Disponibilidade> getAllByAnoSemestreInstituicaoCoordenacao(Integer semestre, Integer ano,
-			Integer idInstituicao, Integer idCoordenacao) {
-		List<Disponibilidade> disponibilidades = disponibilidadeRepository
-				.findDisponibilidadeByAnoSemestreInstituicaoCoordenacao(ano, semestre, idInstituicao, idCoordenacao);
-		return disponibilidades;
-	}
-
-	@Override
-	public List<Disponibilidade> getAll() {
-		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findAll();
-		return disponibilidades;
-	}
-
-	@Override
-	public List<Disponibilidade> getByIdProfessor(Integer idProfessor) {
-		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findByIdUsuario(idProfessor);
-		return disponibilidades;
-	}
-
-	@Override
-	public List<Disponibilidade> deleteByIdProfessor(Integer idProfessor) {
-		verificarProfessorId(idProfessor);
-		if (disponibilidadeRepository.verifyDisponibilidadeUsuario(idProfessor)) {
-			List<Disponibilidade> disponibilidades = disponibilidadeRepository.findByIdUsuario(idProfessor);
-			disponibilidadeRepository.deleteByIdUsuario(idProfessor);
-
-			return disponibilidades;
-		}
-
-		return null;
-	}
-
-	@Override
-	public List<Disponibilidade> deleteByIdProfessorAnoSemestre(Integer idProfessor, Integer semestre, Integer ano) {
-		verificarProfessorId(idProfessor);
-
-		if (disponibilidadeRepository.verifyDisponibilidadeUsuario(idProfessor)) {
-			List<Disponibilidade> disponibilidades = disponibilidadeRepository.findByIdUsuarioAnoSemestre(idProfessor,
-					ano, semestre);
-			disponibilidadeRepository.deleteByIdUsuarioAnoSemestre(idProfessor, ano, semestre);
-
-			return disponibilidades;
-		}
-
-		return null;
-	}
-
-	@Override
-	public List<Disponibilidade> deleteAll() {
-		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findAll();
-		disponibilidadeRepository.deleteAll();
-		return disponibilidades;
-	}
-
+    @Override
+    @Transactional
+    public List<Disponibilidade> deleteAllDisponibilidades() {
+        List<Disponibilidade> disponibilidades = disponibilidadeRepository.findAll();
+        disponibilidadeRepository.deleteAll();
+        return disponibilidades;
+    }
 }
