@@ -272,7 +272,7 @@ CREATE TABLE alocacao_grade (
     CONSTRAINT fk_aloc_grade           FOREIGN KEY (id_grade) REFERENCES grade(id_grade) ON DELETE CASCADE,
 
     -- Regras adicionais de consistência
-    CONSTRAINT uq_aloc_unica UNIQUE (id_turma, id_disciplina, id_dia_semana, id_disponibilidade, id_grade),
+    CONSTRAINT uq_aloc_unica UNIQUE (id_turma, id_disciplina, id_dia_semana, id_disponibilidade, id_grade)
 
 );
 
