@@ -1,4 +1,3 @@
-// Nenhuma alteração necessária, configuração para remover prefixo ROLE_ está correta.
 package com.datamonki.igris.security;
 
 import org.springframework.context.annotation.Bean;

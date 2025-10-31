@@ -8,7 +8,7 @@ package com.datamonki.igris.common.link.model;
 public enum UrlLink {
 
     // (id_tipo_link no DB, "caminho/do/endpoint/")
-    CADASTRO_PROFESSOR(1, "http://localhost:3000/cadastro/professor/"),
+    CADASTRO_PROFESSOR(1, "http://localhost:3000/teacher-register/"),
     RECUPERAR_SENHA(2, "http://localhost:3000/reset-password/");
     // Adicione outros tipos de link aqui (ex: VALIDAR_EMAIL(3, "/validar-email/"))
 
