@@ -168,7 +168,7 @@ CREATE TABLE disponibilidade (
     FOREIGN KEY (id_turno) REFERENCES turno(id_turno) ON DELETE CASCADE
 );
 
-CREATE TABLE grade (
+CREATE TABLE grade_descontinuado (
     id_grade BIGSERIAL PRIMARY KEY,
     id_turma INTEGER,
     seg INTEGER,
@@ -181,6 +181,8 @@ CREATE TABLE grade (
     status INTEGER,
     FOREIGN KEY (id_turma) REFERENCES turma(id_turma) ON DELETE CASCADE
 );
+
+
 
 CREATE TABLE link (
     id_link SERIAL PRIMARY KEY,
@@ -223,6 +225,63 @@ CREATE TABLE coordenacao_vinculo (
     CONSTRAINT fk_uci_instituicao  FOREIGN KEY (id_instituicao) REFERENCES instituicao(id_instituicao) ON DELETE CASCADE,
     CONSTRAINT ck_uci_prioridade CHECK (prioridade >= 1)
 );
+
+
+-- ========================================
+-- TABELA GRADE (informações gerais da grade)
+-- ========================================
+CREATE TABLE grade (
+    id_grade VARCHAR(1000) PRIMARY KEY,      -- UUID ou identificador único
+    id_coordenacao BIGINT NOT NULL,
+    id_instituicao BIGINT NOT NULL,
+    ano INTEGER NOT NULL,
+    semestre INTEGER NOT NULL CHECK (semestre IN (1, 2)),
+    data_salvamento TIMESTAMP DEFAULT NOW(),
+    ativo BOOLEAN DEFAULT TRUE,
+
+    CONSTRAINT fk_grade_coordenacao FOREIGN KEY (id_coordenacao) REFERENCES coordenacao(id_coordenacao) ON DELETE CASCADE,
+    CONSTRAINT fk_grade_instituicao FOREIGN KEY (id_instituicao) REFERENCES instituicao(id_instituicao) ON DELETE CASCADE
+);
+
+-- Índice único condicional (apenas quando ativo = TRUE)
+CREATE UNIQUE INDEX uq_grade_unica_ativa
+ON grade (id_coordenacao, id_instituicao, ano, semestre)
+WHERE ativo = TRUE;
+
+
+
+-- ==========================================
+-- TABELA ALOCAÇÃO_GRADE (liga docente x aula)
+-- ==========================================
+CREATE TABLE alocacao_grade (
+    id_alocacao BIGSERIAL PRIMARY KEY,
+    id_turma INTEGER NOT NULL,
+    id_matriz BIGINT NOT NULL,
+    id_disponibilidade BIGINT NOT NULL,
+    id_disciplina INTEGER NOT NULL,
+    id_dia_semana INTEGER NOT NULL,
+    id_grade VARCHAR(1000) NOT NULL,
+    status VARCHAR(100),
+    
+    -- FKs
+    CONSTRAINT fk_aloc_turma           FOREIGN KEY (id_turma) REFERENCES turma(id_turma) ON DELETE CASCADE,
+    CONSTRAINT fk_aloc_matriz          FOREIGN KEY (id_matriz) REFERENCES matriz(id_matriz) ON DELETE CASCADE,
+    CONSTRAINT fk_aloc_disp            FOREIGN KEY (id_disponibilidade) REFERENCES disponibilidade(id_disponibilidade) ON DELETE CASCADE,
+    CONSTRAINT fk_aloc_disciplina      FOREIGN KEY (id_disciplina) REFERENCES disciplina(id_disciplina) ON DELETE CASCADE,
+    CONSTRAINT fk_aloc_dia_semana      FOREIGN KEY (id_dia_semana) REFERENCES dia_semana(id_dia_semana) ON DELETE CASCADE,
+    CONSTRAINT fk_aloc_grade           FOREIGN KEY (id_grade) REFERENCES grade(id_grade) ON DELETE CASCADE,
+
+    -- Regras adicionais de consistência
+    CONSTRAINT uq_aloc_unica UNIQUE (id_turma, id_disciplina, id_dia_semana, id_disponibilidade, id_grade)
+
+);
+
+
+
+
+
+
+
 
 
 
