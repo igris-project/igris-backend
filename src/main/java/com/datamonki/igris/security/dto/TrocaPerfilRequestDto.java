@@ -1,4 +1,3 @@
-// Nenhuma alteração necessária.
 package com.datamonki.igris.security.dto;
 
 /**

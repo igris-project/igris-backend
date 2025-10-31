@@ -1,7 +1,7 @@
-package com.datamonki.igris.common.response; // Ou seu pacote desejado
+package com.datamonki.igris.common.response;
 
-import java.time.OffsetDateTime; // Opcional: para omitir campos nulos
-import java.time.ZoneOffset; // Opcional: para definir a ordem dos campos no JSON
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.HashMap;
@@ -18,7 +18,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
  * Esta classe é imutável e usa o padrão Builder para construção.
  * Tipicamente usada com códigos de status HTTP 2xx.
  */
-@JsonInclude(JsonInclude.Include.NON_NULL) // Opcional: Não serializa campos nulos
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonPropertyOrder({ "status", "message", "timestamp", "requestId", "processingTimeMs", "data", "metadata", "links" }) // Ordem sugerida
 public class ApiResponse<T> {
 
@@ -76,7 +76,7 @@ public class ApiResponse<T> {
         }
 
         public Builder<T> addMetadata(String key, Object value) {
-            if (value != null) { // Evitar adicionar metadados nulos se não desejado
+            if (value != null) { 
                 this.metadata.put(key, value);
             }
             return this;
@@ -90,7 +90,7 @@ public class ApiResponse<T> {
         }
 
         public Builder<T> addLink(String rel, String href) {
-            if (href != null) { // Evitar adicionar links nulos
+            if (href != null) {
                 this.links.put(rel, href);
             }
             return this;
