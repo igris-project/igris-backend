@@ -138,8 +138,62 @@ public class UsuarioDisciplinaServiceImpl implements UsuarioDisciplinaService {
         for (UsuarioDisciplinaDto dto : dtos) {
             Integer idDisciplina = dto.idDisciplina();
 
-            if (!disciplinasNaLista.add(idDisciplina)) {
-                 erros.add("Disciplina com ID " + idDisciplina + " duplicada na lista fornecida.");
+            if (idDisciplina == null || !disciplinasNaLista.add(idDisciplina)) {
+                 erros.add("Disciplina com ID " + idDisciplina + " duplicada ou nula na lista fornecida.");
+                 continue;
+            }
+
+            try {
+                verificarIdDisciplina(idDisciplina);
+
+                UsuarioDisciplina vinculo = new UsuarioDisciplina();
+                vinculo.setUsuario(usuarioRef);
+                vinculo.setDisciplina(disciplinaRepository.getReferenceById(idDisciplina));
+                novosVinculos.add(vinculo);
+
+            } catch (IdNotFoundException e) {
+                erros.add(e.getMessage());
+            }
+        }
+
+        if (!erros.isEmpty()) {
+            throw new ValidationException(erros);
+        }
+
+        return usuarioDisciplinaRepository.saveAll(novosVinculos);
+    }
+    
+    @Override
+    @Transactional
+    public List<UsuarioDisciplina> createAllVinculosByCoordenador(List<UsuarioDisciplinaDto> dtos) {
+        if (dtos == null || dtos.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // Pega o ID do usuário do primeiro item (assume que todos são do mesmo usuário)
+        Long idUsuario = dtos.get(0).idUsuario();
+        verificarIdUsuario(idUsuario);
+
+        // 1. Deleta todos os vínculos anteriores deste usuário
+        deleteVinculosByUsuarioId(idUsuario);
+
+        // 2. Cria os novos vínculos
+        List<UsuarioDisciplina> novosVinculos = new ArrayList<>();
+        List<String> erros = new ArrayList<>();
+        Set<Integer> disciplinasNaLista = new HashSet<>();
+
+        Usuario usuarioRef = usuarioRepository.getReferenceById(idUsuario);
+
+        for (UsuarioDisciplinaDto dto : dtos) {
+            if (!idUsuario.equals(dto.idUsuario())) {
+                erros.add("Inconsistência: A lista contém IDs de usuários diferentes. Apenas um usuário ("+idUsuario+") pode ser atualizado por vez.");
+                throw new ValidationException(erros);
+            }
+
+            Integer idDisciplina = dto.idDisciplina();
+
+            if (idDisciplina == null || !disciplinasNaLista.add(idDisciplina)) {
+                 erros.add("Disciplina com ID " + idDisciplina + " duplicada ou nula na lista fornecida.");
                  continue;
             }
 
@@ -230,4 +284,3 @@ public class UsuarioDisciplinaServiceImpl implements UsuarioDisciplinaService {
         vinculoOpt.ifPresent(usuarioDisciplinaRepository::delete);
     }
 }
-

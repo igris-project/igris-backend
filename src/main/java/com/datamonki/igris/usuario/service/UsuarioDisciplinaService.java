@@ -30,6 +30,15 @@ public interface UsuarioDisciplinaService {
     List<UsuarioDisciplina> createAllVinculosByProfessorLogado(List<UsuarioDisciplinaDto> dtos);
 
     /**
+     * Cria/Atualiza todos os vínculos para um usuário (Coordenador/Admin).
+     * Remove os vínculos antigos do usuário e salva os novos.
+     * Todos os DTOs na lista DEVEM ser do mesmo usuário.
+     * @param dtos Lista de DTOs com idUsuario (Long) e idDisciplina (Integer).
+     * @return A lista de vínculos criados.
+     */
+    List<UsuarioDisciplina> createAllVinculosByCoordenador(List<UsuarioDisciplinaDto> dtos);
+
+    /**
      * Lista todos os vínculos usuário-disciplina.
      * @return Lista de vínculos.
      */

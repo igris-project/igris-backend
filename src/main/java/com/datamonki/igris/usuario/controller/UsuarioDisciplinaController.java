@@ -42,6 +42,19 @@ public class UsuarioDisciplinaController {
         ApiResponse<UsuarioDisciplina> response = new ApiResponse.Builder<UsuarioDisciplina>(HttpStatus.CREATED.value(), "Vínculo usuário-disciplina criado com sucesso").data(usuarioDisciplina).build();
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+    
+    /**
+     * Sincroniza (Deleta todos e cria novos) vínculos para um usuário específico (Admin/Coordenador).
+     * @param dtos Lista de DTOs. Todos devem pertencer ao MESMO idUsuario.
+     * @return ResponseEntity com a lista de vínculos criados.
+     */
+    @PostMapping("/admin-coordenador/lista")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> createAllVinculosCoordenador(@RequestBody List<UsuarioDisciplinaDto> dtos) {
+        List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.createAllVinculosByCoordenador(dtos);
+        ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.CREATED.value(), "Vínculos de disciplina salvos com sucesso").data(usuarioDisciplinas).build();
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
 
     /**
      * Cria um vínculo entre o professor logado e uma disciplina. Acessível apenas por Professor.
