@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 
 import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.instituicao.model.Instituicao;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -42,7 +44,9 @@ public class Grade {
 
 	@Column(name = "semestre")
 	private Integer semestre;
-
+	
+	//@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+	@JsonIgnore
 	@Column(name = "data_salvamento", columnDefinition = "TIMESTAMP DEFAULT NOW()")
 	private LocalDateTime dataSalvamento = LocalDateTime.now();
 

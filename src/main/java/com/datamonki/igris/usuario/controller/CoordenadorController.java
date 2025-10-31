@@ -24,6 +24,9 @@ import com.datamonki.igris.academico.service.CursoService;
 import com.datamonki.igris.academico.service.DisponibilidadeService;
 import com.datamonki.igris.academico.service.TurmaService;
 import com.datamonki.igris.common.response.ApiResponse;
+import com.datamonki.igris.grade.dto.GradeDto;
+import com.datamonki.igris.grade.model.Grade;
+import com.datamonki.igris.grade.service.GradeService;
 import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.instituicao.service.CoordenacaoService;
 import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
@@ -51,28 +54,29 @@ public class CoordenadorController {
 	private DisponibilidadeService disponibilidadeService;
 	@Autowired
 	private TurmaService turmaService;
+	@Autowired
+	private GradeService gradeService;
 
 	private static final Logger logger = LoggerFactory.getLogger(CoordenadorController.class);
 
-
-
-	
 	// =========== Professor ===========
 
 	/**
-	 * Retorna a lista de professores (visão geral) da instituição do coordenador logado.
+	 * Retorna a lista de professores (visão geral) da instituição do coordenador
+	 * logado.
 	 */
 	@GetMapping("/professores/minha-instituicao")
 	public ResponseEntity<Object> getProfessoresDaMinhaInstituicao(
 			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
 		List<UsuarioOverViewDto> usuarios = usuarioService.getAllUsuariosProfessor(usuarioLogado.getIdInstituicao());
-		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse.successForList("Professores encontrados com sucesso",
-				usuarios);
+		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse
+				.successForList("Professores encontrados com sucesso", usuarios);
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
 	/**
-	 * Retorna a lista de professores (visão geral) vinculados à coordenação do coordenador logado.
+	 * Retorna a lista de professores (visão geral) vinculados à coordenação do
+	 * coordenador logado.
 	 */
 	@GetMapping("/professores/minha-coordenacao")
 	public ResponseEntity<Object> getProfessoresDaMinhaCoordenacao(
@@ -81,8 +85,8 @@ public class CoordenadorController {
 				usuarioLogado.getIdInstituicao());
 		List<UsuarioOverViewDto> usuarios = usuarioService.getAllUsuariosProfessorByInstituicaoCoordenacao(
 				usuarioLogado.getIdInstituicao(), coordenacao.getIdCoordenacao());
-		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse.successForList("Professores encontrados com sucesso",
-				usuarios);
+		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse
+				.successForList("Professores encontrados com sucesso", usuarios);
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
@@ -92,7 +96,8 @@ public class CoordenadorController {
 	@GetMapping("/professor/{idUsuario}")
 	public ResponseEntity<Object> getProfessorCompletoByUsuarioId(@PathVariable Long idUsuario,
 			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
-		logger.info("Buscando detalhes do professor ID: {} para coordenador {}", idUsuario, usuarioLogado.getUsername());
+		logger.info("Buscando detalhes do professor ID: {} para coordenador {}", idUsuario,
+				usuarioLogado.getUsername());
 		UsuarioProfessorCompletoDto usuario = usuarioService.getUsuarioProfessorCompleto(idUsuario,
 				usuarioLogado.getIdInstituicao());
 		ApiResponse<UsuarioProfessorCompletoDto> response = ApiResponse.success("Professor encontrado com sucesso",
@@ -101,7 +106,8 @@ public class CoordenadorController {
 	}
 
 	/**
-	 * Cria um novo usuário com perfil de professor na instituição do coordenador logado.
+	 * Cria um novo usuário com perfil de professor na instituição do coordenador
+	 * logado.
 	 */
 	@PostMapping("/professor")
 	public ResponseEntity<Object> createProfessorNaMinhaInstituicao(@RequestBody UsuarioComEmailDto usuarioDto,
@@ -113,14 +119,16 @@ public class CoordenadorController {
 	}
 
 	/**
-	 * Gera um link de cadastro para novos professores (vinculado à coordenação atual).
+	 * Gera um link de cadastro para novos professores (vinculado à coordenação
+	 * atual).
 	 */
 	@GetMapping("/professor/link-cadastro")
 	public ResponseEntity<ApiResponse<String>> gerarLinkCadastroProfessor(
 			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
-		String link = usuarioService.gerarLinkCadastroProfessor(usuarioLogado.getId(), usuarioLogado.getIdInstituicao());
-		ApiResponse<String> response = new ApiResponse.Builder<String>(HttpStatus.OK.value(),
-				"Link gerado com sucesso").data(link).build();
+		String link = usuarioService.gerarLinkCadastroProfessor(usuarioLogado.getId(),
+				usuarioLogado.getIdInstituicao());
+		ApiResponse<String> response = new ApiResponse.Builder<String>(HttpStatus.OK.value(), "Link gerado com sucesso")
+				.data(link).build();
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
@@ -130,14 +138,16 @@ public class CoordenadorController {
 	@GetMapping("/professores/inativos")
 	public ResponseEntity<Object> getProfessoresInativosDaMinhaInstituicao(
 			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
-		List<UsuarioOverViewDto> usuarios = usuarioService.getAllUsuariosProfessorInativos(usuarioLogado.getIdInstituicao());
+		List<UsuarioOverViewDto> usuarios = usuarioService
+				.getAllUsuariosProfessorInativos(usuarioLogado.getIdInstituicao());
 		ApiResponse<List<UsuarioOverViewDto>> response = ApiResponse
 				.successForList("Professores inativos encontrados com sucesso", usuarios);
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
 	/**
-	 * Ativa o perfil de professor para um usuário (pelo login) na instituição do coordenador logado.
+	 * Ativa o perfil de professor para um usuário (pelo login) na instituição do
+	 * coordenador logado.
 	 */
 	@PostMapping("/professor/ativar")
 	public ResponseEntity<Object> ativarPerfilProfessor(@RequestParam String login,
@@ -148,7 +158,8 @@ public class CoordenadorController {
 	}
 
 	/**
-	 * Desativa o perfil de professor para um usuário (pelo login) na instituição do coordenador logado.
+	 * Desativa o perfil de professor para um usuário (pelo login) na instituição do
+	 * coordenador logado.
 	 */
 	@PostMapping("/professor/desativar")
 	public ResponseEntity<Object> desativarPerfilProfessor(@RequestParam String login,
@@ -157,9 +168,6 @@ public class CoordenadorController {
 		ApiResponse<Void> response = ApiResponse.success("Perfil do professor desativado com sucesso");
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
-
-
-
 
 	// =========== Coordenacao ===========
 
@@ -171,8 +179,7 @@ public class CoordenadorController {
 			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
 		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(usuarioLogado.getId(),
 				usuarioLogado.getIdInstituicao());
-		ApiResponse<Coordenacao> response = ApiResponse.success("Coordenação encontrada com sucesso",
-				coordenacao);
+		ApiResponse<Coordenacao> response = ApiResponse.success("Coordenação encontrada com sucesso", coordenacao);
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
@@ -216,14 +223,12 @@ public class CoordenadorController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 
-
-
-
 	// =========== Disponibilidade ===========
 
 	/**
-	 * Cria/Atualiza uma lista de disponibilidades para um professor (definido no DTO).
-	 * Sobrescreve as disponibilidades existentes do professor para o período informado.
+	 * Cria/Atualiza uma lista de disponibilidades para um professor (definido no
+	 * DTO). Sobrescreve as disponibilidades existentes do professor para o período
+	 * informado.
 	 */
 	@PostMapping("/disponibilidades")
 	public ResponseEntity<ApiResponse<List<Disponibilidade>>> createOrUpdateDisponibilidadesProfessor(
@@ -236,7 +241,8 @@ public class CoordenadorController {
 	}
 
 	/**
-	 * Retorna as disponibilidades dos professores vinculados à coordenação do coordenador logado para um período.
+	 * Retorna as disponibilidades dos professores vinculados à coordenação do
+	 * coordenador logado para um período.
 	 */
 	@GetMapping("/disponibilidades/minha-coordenacao")
 	public ResponseEntity<ApiResponse<List<Disponibilidade>>> getDisponibilidadesDaMinhaCoordenacao(
@@ -245,8 +251,8 @@ public class CoordenadorController {
 		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(usuarioLogado.getId(),
 				usuarioLogado.getIdInstituicao());
 
-		List<Disponibilidade> disponibilidades = disponibilidadeService.getAllByAnoSemestreInstituicaoCoordenacao(semestre,
-				ano, usuarioLogado.getIdInstituicao(), coordenacao.getIdCoordenacao());
+		List<Disponibilidade> disponibilidades = disponibilidadeService.getAllByAnoSemestreInstituicaoCoordenacao(
+				semestre, ano, usuarioLogado.getIdInstituicao(), coordenacao.getIdCoordenacao());
 
 		ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(
 				HttpStatus.OK.value(), "Disponibilidades encontradas com sucesso").data(disponibilidades).build();
@@ -254,7 +260,8 @@ public class CoordenadorController {
 	}
 
 	/**
-	 * Retorna as disponibilidades de todos os professores da instituição do coordenador logado para um período.
+	 * Retorna as disponibilidades de todos os professores da instituição do
+	 * coordenador logado para um período.
 	 */
 	@GetMapping("/disponibilidades/minha-instituicao")
 	public ResponseEntity<ApiResponse<List<Disponibilidade>>> getDisponibilidadesDaMinhaInstituicao(
@@ -266,4 +273,18 @@ public class CoordenadorController {
 				HttpStatus.OK.value(), "Disponibilidades encontradas com sucesso").data(disponibilidades).build();
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
+
+	@PostMapping("/grade")
+	public ResponseEntity<ApiResponse<Grade>> salvarGrade(@RequestBody GradeDto gradeDto,
+			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(usuarioLogado.getId(),
+				usuarioLogado.getIdInstituicao());
+
+		Grade grade = gradeService.createGrade(gradeDto, usuarioLogado.getIdInstituicao(),
+				coordenacao.getIdCoordenacao());
+		ApiResponse<Grade> response = new ApiResponse.Builder<Grade>(HttpStatus.OK.value(),
+				"Grade inserida com sucesso").data(grade).build();
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
 }
