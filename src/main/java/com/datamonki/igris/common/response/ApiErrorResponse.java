@@ -1,7 +1,7 @@
-package com.datamonki.igris.common.response; // Ou seu pacote desejado
+package com.datamonki.igris.common.response;
 
-import java.time.OffsetDateTime; // Opcional: para omitir campos nulos
-import java.time.ZoneOffset; // Opcional: para definir a ordem dos campos no JSON
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset; 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -22,7 +22,7 @@ public class ApiErrorResponse {
     private final String errorCode; // Código de erro específico da aplicação 
     private final String timestamp;
     private final String path; // URI da requisição que causou o erro 
-    private final String requestId; // Identificador único da requisição (opcional, útil para rastrear erros)
+    private final String requestId; // Identificador único da requisição
     private final List<String> details; // Lista de mensagens de erro mais detalhadas (ex: múltiplos erros de validação)
     private final Map<String, String> fieldErrors; // Erros específicos de campos (para validação de formulários)
 
