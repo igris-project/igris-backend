@@ -123,7 +123,7 @@ public class GeradorDeLinkServiceImpl implements GeradorDeLinkService {
 				.compact();
 
 		// Usa o endpoint do Enum e HTTPS por padrão
-		String url = "https://" + enderecoServidor + ":" + portaServidor + contextPath + tipoLink.getEndPoint() + token;
+		String url = tipoLink.getEndPoint() + token;
 
 		Link link = new Link();
 		link.setUsuario(usuario);
