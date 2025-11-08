@@ -1,18 +1,22 @@
 package com.datamonki.igris.grade.model;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.instituicao.model.Instituicao;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -53,4 +57,10 @@ public class Grade {
 	@Column(name = "ativo")
 	private Boolean ativo = true;
 
+	
+	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+	@JoinColumn(name = "id_grade") 
+	private List<AlocacaoGrade> alocacoesGrade = new ArrayList<>();
+
+	
 }

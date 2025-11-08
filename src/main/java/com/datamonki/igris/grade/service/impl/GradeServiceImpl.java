@@ -51,9 +51,8 @@ public class GradeServiceImpl implements GradeService {
 		Coordenacao coordenacao = coordenacaoRepository.findById(idCoordenacao)
 				.orElseThrow(() -> new IllegalArgumentException("Coordenação não localizada"));
 
-		
-		gradeRepository.desativarGradesAtivas(gradeDto.ano(),gradeDto.semestre(), idInstituicao, idCoordenacao);
-		
+		gradeRepository.desativarGradesAtivas(gradeDto.ano(), gradeDto.semestre(), idInstituicao, idCoordenacao);
+
 		Grade grade = new Grade();
 		grade.setIdGrade(UUID.randomUUID().toString());
 		grade.setAno(gradeDto.ano());
@@ -91,6 +90,15 @@ public class GradeServiceImpl implements GradeService {
 		}
 
 		return alocacao;
+	}
+
+	public Grade getGradeAtivaPelaInstituicaoECoordenacao(Integer idInstituicao, Integer idCoordenacao) {
+		Grade grade = gradeRepository
+				.findAtivaComAlocacoes(idInstituicao, idCoordenacao)
+				.orElseThrow(() -> new Error(
+						"Nenhuma grade registrada e ativa foi localizada para Instituicao e coordenacao"));
+
+		return grade;
 	}
 
 }

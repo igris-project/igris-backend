@@ -9,6 +9,7 @@ import com.datamonki.igris.academico.model.Disponibilidade;
 import com.datamonki.igris.academico.model.Matriz;
 import com.datamonki.igris.academico.model.Turma;
 import com.datamonki.igris.usuario.model.Usuario;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -59,6 +60,7 @@ public class AlocacaoGrade {
 	@JoinColumn(name = "id_dia_semana", nullable = false)
 	private DiaSemana diaSemana;
 
+	@JsonIgnore
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "id_grade", nullable = false)
 	private Grade grade;

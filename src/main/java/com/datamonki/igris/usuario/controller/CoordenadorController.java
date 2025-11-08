@@ -28,6 +28,7 @@ import com.datamonki.igris.grade.dto.GradeDto;
 import com.datamonki.igris.grade.model.Grade;
 import com.datamonki.igris.grade.service.GradeService;
 import com.datamonki.igris.instituicao.model.Coordenacao;
+import com.datamonki.igris.instituicao.repository.CoordenacaoRepository;
 import com.datamonki.igris.instituicao.service.CoordenacaoService;
 import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
 import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
@@ -287,4 +288,18 @@ public class CoordenadorController {
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
+	@GetMapping("/grade")
+	public ResponseEntity<ApiResponse<Grade>> getGradeAtivaDaMinhaCoordenacao(
+			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+
+		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(usuarioLogado.getId(),
+				usuarioLogado.getIdInstituicao());
+
+		Grade grade = gradeService.getGradeAtivaPelaInstituicaoECoordenacao(usuarioLogado.getIdInstituicao(),
+				coordenacao.getIdCoordenacao());
+
+		ApiResponse<Grade> response = new ApiResponse.Builder<Grade>(HttpStatus.OK.value(), "Grade encontrada com sucesso")
+				.data(grade).build();
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
 }
