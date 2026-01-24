@@ -1,15 +1,15 @@
 package com.datamonki.igris.common.link.model;
 
 /**
- * Enum para centralizar os tipos de links dinâmicos, 
+ * Enum para centralizar os tipos de links dinâmicos,
  * seus IDs correspondentes na tabela 'tipo_link' e seus endpoints.
  * * Preencha este enum com os dados da sua tabela 'tipo_link'.
  */
 public enum UrlLink {
 
     // (id_tipo_link no DB, "caminho/do/endpoint/")
-    CADASTRO_PROFESSOR(1, "http://localhost:3000/teacher-register/"),
-    RECUPERAR_SENHA(2, "http://localhost:3000/reset-password/");
+    CADASTRO_PROFESSOR(1, "teacher-register/"),
+    RECUPERAR_SENHA(2, "reset-password/");
     // Adicione outros tipos de link aqui (ex: VALIDAR_EMAIL(3, "/validar-email/"))
 
     private final int idTipoLink;
@@ -17,7 +17,14 @@ public enum UrlLink {
 
     UrlLink(int idTipoLink, String endPoint) {
         this.idTipoLink = idTipoLink;
-        this.endPoint = endPoint;
+
+        String URL_FRONT = System.getenv("URL_FRONT"); // Pega a variável de ambiente exemplo: http://localhost:3000
+        if (URL_FRONT != null && !URL_FRONT.isEmpty()) {
+            this.endPoint = URL_FRONT + endPoint;
+        } else {
+            this.endPoint = "http://127.0.0.1:3000" + endPoint;
+        }
+
     }
 
     public int getIdTipoLink() {

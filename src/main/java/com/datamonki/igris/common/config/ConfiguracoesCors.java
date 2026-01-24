@@ -9,15 +9,19 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class ConfiguracoesCors {
 
+        private String URL_FRONT = System.getenv("URL_FRONT");
+
     @Bean
     public WebMvcConfigurer corsConfigurer() {
-        String urlProducao = System.getenv("FRONTEND_URL"); 
+        if (URL_FRONT == null || URL_FRONT.isEmpty()) {
+            URL_FRONT = "http://127.0.0.1:3000"; // Valor padrão se a variável de ambiente não estiver definida
+        }
 
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(@NonNull CorsRegistry registry) {
                 registry.addMapping("/api/**") // Configura todos os endpoints que começam com /api/
-                        .allowedOrigins(urlProducao) // Permite a origem do React 
+                        .allowedOrigins(URL_FRONT) // Permite a origem do React
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // Métodos permitidos
                         .allowedHeaders("*") // Permite todos os cabeçalhos
                         .exposedHeaders("Set-Cookie") // Expõe o cabeçalho "Set-Cookie" ao cliente
