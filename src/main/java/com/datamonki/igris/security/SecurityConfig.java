@@ -26,6 +26,8 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
+    String urlProducao = System.getenv("FRONTEND_URL"); 
+
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
@@ -88,7 +90,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.addAllowedOrigin("http://localhost:3000"); // Permitir origem do front-end
+        configuration.addAllowedOrigin(urlProducao); // Permitir origem do front-end
         configuration.addAllowedMethod("*"); // Permitir todos os métodos HTTP
         configuration.addAllowedHeader("*"); // Permitir todos os cabeçalhos
         configuration.setAllowCredentials(true); // Permitir envio de cookies

@@ -11,11 +11,13 @@ public class ConfiguracoesCors {
 
     @Bean
     public WebMvcConfigurer corsConfigurer() {
+        String urlProducao = System.getenv("FRONTEND_URL"); 
+
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(@NonNull CorsRegistry registry) {
                 registry.addMapping("/api/**") // Configura todos os endpoints que começam com /api/
-                        .allowedOrigins("http://localhost:3000") // Permite a origem do React 
+                        .allowedOrigins(urlProducao) // Permite a origem do React 
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // Métodos permitidos
                         .allowedHeaders("*") // Permite todos os cabeçalhos
                         .exposedHeaders("Set-Cookie") // Expõe o cabeçalho "Set-Cookie" ao cliente
