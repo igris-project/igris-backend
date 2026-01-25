@@ -287,4 +287,21 @@ public class CoordenadorController {
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
+
+
+	@GetMapping("/grade")
+	public ResponseEntity<ApiResponse<Grade>> getGradeDaMinhaCoordenacao(
+			@RequestParam Integer semestre, @RequestParam Integer ano,
+			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+
+		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(usuarioLogado.getId(),
+				usuarioLogado.getIdInstituicao());
+
+		Grade grade = gradeService.getGradeAtiva(ano, semestre, usuarioLogado.getIdInstituicao(),
+				coordenacao.getIdCoordenacao());
+
+		ApiResponse<Grade> response = ApiResponse.success("Grade ativa do " + semestre + "° de "+ ano + " retornada com sucesso." , grade);
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
 }
