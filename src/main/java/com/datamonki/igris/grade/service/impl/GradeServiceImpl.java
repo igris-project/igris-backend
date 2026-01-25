@@ -98,6 +98,27 @@ public class GradeServiceImpl implements GradeService {
         Grade grade = gradeRepository.buscarGradeAtivaComAlocacoes(ano, semestre, idInstituicao, idCoordenacao);
         return grade;
     }
+
+
+    public Grade getGradeAtivaComAlocacoesDoUsuario(
+            Integer ano, Integer semestre, Integer idInstituicao, Integer idCoordenacao, Long idUsuario) {
+
+        Grade grade = gradeRepository.buscarGradeAtivaComAlocacoes(ano, semestre, idInstituicao, idCoordenacao);
+
+        // filtra as alocações do usuário
+        if (grade != null && grade.getAlocacoes() != null) {
+            grade.setAlocacoes(
+                    grade.getAlocacoes().stream()
+                            .filter(a -> a.getDisponibilidade().getUsuario() != null
+                                    && a.getDisponibilidade().getUsuario().getIdUsuario().equals(idUsuario))
+                            .toList()
+            );
+        }
+
+        return grade;
+    }
+
+
 }
 
 
