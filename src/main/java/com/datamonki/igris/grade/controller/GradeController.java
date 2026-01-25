@@ -22,8 +22,6 @@ public class GradeController {
 	
 	@Autowired
 	private GradeService gradeService;
-	
-	
-	
-	
+
+
 }

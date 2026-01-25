@@ -250,6 +250,7 @@ WHERE ativo = TRUE;
 
 
 
+
 -- ==========================================
 -- TABELA ALOCAÇÃO_GRADE (liga docente x aula)
 -- ==========================================
@@ -257,7 +258,7 @@ CREATE TABLE alocacao_grade (
     id_alocacao BIGSERIAL PRIMARY KEY,
     id_turma INTEGER NOT NULL,
     id_matriz BIGINT NOT NULL,
-    id_disponibilidade BIGINT NOT NULL,
+    id_disponibilidade BIGINT,
     id_disciplina INTEGER NOT NULL,
     id_dia_semana INTEGER NOT NULL,
     id_grade VARCHAR(1000) NOT NULL,
