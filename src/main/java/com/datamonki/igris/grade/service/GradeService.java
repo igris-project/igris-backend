@@ -7,5 +7,6 @@ import com.datamonki.igris.grade.model.Grade;
 
 public interface GradeService {
 	Grade createGrade(GradeDto gradeDto, Integer idInstituicao, Integer idCoordenacao);
-	
+
+	Grade getGradeAtiva(Integer ano, Integer semestre, Integer idInstituicao, Integer idCoordenacao);
 }

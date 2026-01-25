@@ -1,6 +1,7 @@
 package com.datamonki.igris.grade.service.impl;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -26,71 +27,80 @@ import jakarta.transaction.Transactional;
 @Service
 public class GradeServiceImpl implements GradeService {
 
-	@Autowired
-	private GradeRepository gradeRepository;
+    @Autowired
+    private GradeRepository gradeRepository;
 
-	@Autowired
-	private AlocacaoGradeRepository alocacaoGradeRepository;
+    @Autowired
+    private AlocacaoGradeRepository alocacaoGradeRepository;
 
-	@Autowired
-	private InstituicaoRepository instituicaoRepository;
+    @Autowired
+    private InstituicaoRepository instituicaoRepository;
 
-	@Autowired
-	private CoordenacaoRepository coordenacaoRepository;
+    @Autowired
+    private CoordenacaoRepository coordenacaoRepository;
 
-	@Autowired
-	private DiaSemanaRepository diaSemanaRepository;
+    @Autowired
+    private DiaSemanaRepository diaSemanaRepository;
 
-	@Override
-	@Transactional
-	public Grade createGrade(GradeDto gradeDto, Integer idInstituicao, Integer idCoordenacao) {
+    @Override
+    @Transactional
+    public Grade createGrade(GradeDto gradeDto, Integer idInstituicao, Integer idCoordenacao) {
 
-		Instituicao instituicao = instituicaoRepository.findById(idInstituicao)
-				.orElseThrow(() -> new IllegalArgumentException("Instituição não localizada"));
+        Instituicao instituicao = instituicaoRepository.findById(idInstituicao)
+                .orElseThrow(() -> new IllegalArgumentException("Instituição não localizada"));
 
-		Coordenacao coordenacao = coordenacaoRepository.findById(idCoordenacao)
-				.orElseThrow(() -> new IllegalArgumentException("Coordenação não localizada"));
+        Coordenacao coordenacao = coordenacaoRepository.findById(idCoordenacao)
+                .orElseThrow(() -> new IllegalArgumentException("Coordenação não localizada"));
 
-		
-		gradeRepository.desativarGradesAtivas(gradeDto.ano(),gradeDto.semestre(), idInstituicao, idCoordenacao);
-		
-		Grade grade = new Grade();
-		grade.setIdGrade(UUID.randomUUID().toString());
-		grade.setAno(gradeDto.ano());
-		grade.setSemestre(gradeDto.semestre());
-		grade.setAtivo(true);
-		grade.setInstituicao(instituicao);
-		grade.setCoordenacao(coordenacao);
 
-		Grade savedGrade = gradeRepository.save(grade);
+        gradeRepository.desativarGradesAtivas(gradeDto.ano(), gradeDto.semestre(), idInstituicao, idCoordenacao);
 
-		List<AlocacaoGrade> alocacoes = gradeDto.grade().stream().map(dto -> mapToEntity(dto, savedGrade))
-				.collect(Collectors.toList());
+        Grade grade = new Grade();
+        grade.setIdGrade(UUID.randomUUID().toString());
+        grade.setAno(gradeDto.ano());
+        grade.setSemestre(gradeDto.semestre());
+        grade.setAtivo(true);
+        grade.setInstituicao(instituicao);
+        grade.setCoordenacao(coordenacao);
 
-		alocacaoGradeRepository.saveAll(alocacoes);
+        Grade savedGrade = gradeRepository.save(grade);
 
-		return savedGrade;
-	}
+        List<AlocacaoGrade> alocacoes = gradeDto.grade().stream().map(dto -> mapToEntity(dto, savedGrade))
+                .collect(Collectors.toList());
 
-	// Método auxiliar para converter DTO -> Entidade
-	private AlocacaoGrade mapToEntity(AlocacaoGradeDto dto, Grade grade) {
-		AlocacaoGrade alocacao = new AlocacaoGrade();
-		alocacao.setTurma(dto.turma());
-		alocacao.setMatriz(dto.matriz());
-		alocacao.setDisponibilidade(dto.disponibilidade());
-		alocacao.setDisciplina(dto.disciplina());
-		alocacao.setGrade(grade);
-		alocacao.setStatus(dto.status());
+        alocacaoGradeRepository.saveAll(alocacoes);
 
-		if (dto.diasSemana() != null && !dto.diasSemana().isEmpty()) {
-			for (Integer diaSemanaId : dto.diasSemana().values()) {
-				DiaSemana dia = diaSemanaRepository.findById(diaSemanaId).orElseThrow(
-						() -> new IllegalArgumentException("Dia da Semana não localizado: " + diaSemanaId));
-				alocacao.setDiaSemana(dia);
-			}
-		}
+        return savedGrade;
+    }
 
-		return alocacao;
-	}
+    // Método auxiliar para converter DTO -> Entidade
+    private AlocacaoGrade mapToEntity(AlocacaoGradeDto dto, Grade grade) {
+        AlocacaoGrade alocacao = new AlocacaoGrade();
+        alocacao.setTurma(dto.turma());
+        alocacao.setMatriz(dto.matriz());
+        alocacao.setDisponibilidade(dto.disponibilidade());
+        alocacao.setDisciplina(dto.disciplina());
+        alocacao.setGrade(grade);
+        alocacao.setStatus(dto.status());
 
+        if (dto.diasSemana() != null && !dto.diasSemana().isEmpty()) {
+            for (Integer diaSemanaId : dto.diasSemana().values()) {
+                DiaSemana dia = diaSemanaRepository.findById(diaSemanaId).orElseThrow(
+                        () -> new IllegalArgumentException("Dia da Semana não localizado: " + diaSemanaId));
+                alocacao.setDiaSemana(dia);
+            }
+        }
+
+        return alocacao;
+    }
+
+    public Grade getGradeAtiva(Integer ano, Integer semestre, Integer idInstituicao, Integer idCoordenacao) {
+        Grade grade = gradeRepository.buscarGradeAtivaComAlocacoes(ano, semestre, idInstituicao, idCoordenacao);
+        return grade;
+    }
 }
+
+
+
+
+

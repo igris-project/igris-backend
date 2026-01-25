@@ -10,6 +10,8 @@ import com.datamonki.igris.academico.model.Matriz;
 import com.datamonki.igris.academico.model.Turma;
 import com.datamonki.igris.usuario.model.Usuario;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -59,8 +61,9 @@ public class AlocacaoGrade {
 	@JoinColumn(name = "id_dia_semana", nullable = false)
 	private DiaSemana diaSemana;
 
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "id_grade", nullable = false)
+	@JsonBackReference
+	@ManyToOne
+	@JoinColumn(name = "id_grade")
 	private Grade grade;
 
 	@Column(length = 100)
