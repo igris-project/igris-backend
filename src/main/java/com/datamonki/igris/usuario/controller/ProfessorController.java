@@ -3,6 +3,9 @@ package com.datamonki.igris.usuario.controller;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.datamonki.igris.grade.model.AlocacaoGrade;
+import com.datamonki.igris.grade.model.Grade;
+import com.datamonki.igris.grade.service.AlocacaoGradeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,14 +37,16 @@ public class ProfessorController {
 	private final DisponibilidadeService disponibilidadeService;
 	private final UsuarioDisciplinaService usuarioDisciplinaService;
 	private final UsuarioService usuarioService;
+	private AlocacaoGradeService alocacaoGradeService;
 
 	@Autowired
 	public ProfessorController(DisponibilidadeService disponibilidadeService,
 	                           UsuarioDisciplinaService usuarioDisciplinaService,
-	                           UsuarioService usuarioService) {
+	                           UsuarioService usuarioService, AlocacaoGradeService alocacaoGradeService) {
 		this.disponibilidadeService = disponibilidadeService;
 		this.usuarioDisciplinaService = usuarioDisciplinaService;
 		this.usuarioService = usuarioService;
+		this.alocacaoGradeService = alocacaoGradeService;
 	}
 
 
@@ -156,6 +161,16 @@ public class ProfessorController {
 
 		ApiResponse<Void> response = new ApiResponse.Builder<Void>(HttpStatus.OK.value(),
 				"Disciplina removida das preferências com sucesso").build();
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
+	@GetMapping("/meus-horarios")
+	public ResponseEntity<ApiResponse<List<AlocacaoGrade>>> buscarMeusHorariosAtivos(
+			@RequestParam Integer semestre, @RequestParam Integer ano,
+			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+		List<AlocacaoGrade> alocacoes =  alocacaoGradeService.getAlocacoesUsuarioByAnoSemestre(ano, semestre, usuarioLogado.getIdInstituicao(), usuarioLogado.getId());
+		ApiResponse<List<AlocacaoGrade>> response = new ApiResponse.Builder<List<AlocacaoGrade>>(
+				HttpStatus.OK.value(), "Preferências de disciplina encontradas com sucesso").data(alocacoes).build();
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
