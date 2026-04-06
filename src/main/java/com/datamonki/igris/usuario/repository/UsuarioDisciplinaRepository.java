@@ -57,5 +57,13 @@ public interface UsuarioDisciplinaRepository extends JpaRepository<UsuarioDiscip
     List<UsuarioDisciplina> findByCoordenacaoAndInstituicao(@Param("idCoordenacao") Integer idCoordenacao,
             @Param("idInstituicao") Integer idInstituicao);
 
+        /**
+         * Deleta a associação entre um usuário e uma disciplina específica.
+         * Usado para remover um vínculo específico sem afetar outros vínculos do mesmo usuário.
+         * @param idUsuario ID do usuário (Long).
+         * @param idDisciplina ID da disciplina (Integer).
+         */
+        void deleteByUsuarioIdUsuarioAndDisciplinaIdDisciplina(Long idUsuario, Integer idDisciplina);
+
 }
 
