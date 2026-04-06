@@ -90,14 +90,6 @@ public class TurmaController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @DeleteMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> deleteAllTurmas() {
-        List<Turma> turmas = turmaService.deleteAllTurmas();
-        ApiResponse<List<Turma>> response = ApiResponse.successForList("Turmas deletadas com sucesso", turmas);
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-    }
-
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<Object> updateTurma(@PathVariable Integer id, @RequestBody TurmaDto turmaDto) {

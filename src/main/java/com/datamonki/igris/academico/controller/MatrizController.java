@@ -95,14 +95,6 @@ public class MatrizController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @DeleteMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')") // Apenas ADMIN pode deletar tudo
-    public ResponseEntity<Object> deleteAllMatrizes() {
-        List<Matriz> matrizes = matrizService.deleteAllMatrizes();
-        ApiResponse<List<Matriz>> response = ApiResponse.successForList("Matrizes deletadas com sucesso", matrizes);
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-    }
-
     @DeleteMapping("/turma")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
     public ResponseEntity<Object> deleteMatrizesByIdTurma(@RequestParam Integer idTurma,

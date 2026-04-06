@@ -82,15 +82,6 @@ public class DisciplinaCursoController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @DeleteMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN','ACESSO_COORDENADOR')")
-    public ResponseEntity<Object> deleteAllDisciplinaCursos() {
-        List<DisciplinaCurso> disciplinaCursos = disciplinaCursoService.deleteAllDisciplinaCursos();
-        ApiResponse<List<DisciplinaCurso>> response = ApiResponse.successForList("Disciplina-Cursos deletadas com sucesso",
-                disciplinaCursos);
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-    }
-
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
     public ResponseEntity<Object> updateDisciplinaCurso(@PathVariable Integer id, @RequestBody DisciplinaCursoDto disciplinaCursoDto) {
