@@ -18,9 +18,9 @@ public enum UrlLink {
     UrlLink(int idTipoLink, String endPoint) {
         this.idTipoLink = idTipoLink;
 
-        String URL_FRONT = System.getenv("URL_FRONT"); // Pega a variável de ambiente exemplo: http://localhost:3000
-        if (URL_FRONT != null && !URL_FRONT.isEmpty()) {
-            this.endPoint = URL_FRONT + endPoint;
+        String FRONTEND_URL = System.getenv("FRONTEND_URL"); // Pega a variável de ambiente exemplo: http://localhost:3000
+        if (FRONTEND_URL != null && !FRONTEND_URL.isEmpty()) {
+            this.endPoint = FRONTEND_URL + endPoint;
         } else {
             this.endPoint = "http://127.0.0.1:3000" + endPoint;
         }
