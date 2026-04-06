@@ -111,14 +111,6 @@ public class CoordenacaoServiceImpl implements CoordenacaoService {
 	}
 
 	@Override
-	@Transactional
-	public List<Coordenacao> deleteAllCoordenacoes() {
-		List<Coordenacao> coordenacoes = coordenacaoRepository.findAll();
-		coordenacaoRepository.deleteAll();
-		return coordenacoes;
-	}
-
-	@Override
 	public Coordenacao getCoordenacaoByIdUsuarioAndInstituicao(Long idUsuario, Integer idInstituicao) {
 		return coordenacaoRepository.findCoordenacaoByIdUsuarioAndInstituicao(idUsuario, idInstituicao)
 				.orElseThrow(() -> new IdNotFoundException(

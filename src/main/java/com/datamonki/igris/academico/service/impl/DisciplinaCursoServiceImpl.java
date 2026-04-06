@@ -104,14 +104,6 @@ public class DisciplinaCursoServiceImpl implements DisciplinaCursoService {
 
     @Override
     @Transactional
-    public List<DisciplinaCurso> deleteAllDisciplinaCursos() {
-        List<DisciplinaCurso> disciplinaCursos = disciplinaCursoRepository.findAll();
-        disciplinaCursoRepository.deleteAll();
-        return disciplinaCursos;
-    }
-
-    @Override
-    @Transactional
     public DisciplinaCurso deleteDisciplinaCursoById(Integer idDisciplinaCurso) {
         // Busca antes de deletar para poder retornar
         DisciplinaCurso disciplinaCurso = getDisciplinaCursoById(idDisciplinaCurso);

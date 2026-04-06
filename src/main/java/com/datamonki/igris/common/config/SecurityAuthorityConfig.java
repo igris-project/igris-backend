@@ -1,4 +1,4 @@
-package com.datamonki.igris.security;
+package com.datamonki.igris.common.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

@@ -89,14 +89,6 @@ public class CursoServiceImpl implements CursoService {
     }
 
     @Override
-    @Transactional
-    public List<Curso> deleteAllCursos() {
-        List<Curso> cursos = cursoRepository.findAll();
-        cursoRepository.deleteAll();
-        return cursos;
-    }
-
-    @Override
     public List<Curso> getByIdInstituicao(Integer idInstituicao) {
         return cursoRepository.findCursosByInstituicaoId(idInstituicao);
     }

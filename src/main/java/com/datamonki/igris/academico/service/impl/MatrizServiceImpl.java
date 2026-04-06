@@ -1,5 +1,6 @@
 package com.datamonki.igris.academico.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -123,14 +124,6 @@ public class MatrizServiceImpl implements MatrizService {
 
     @Override
     @Transactional
-    public List<Matriz> deleteAllMatrizes() {
-        List<Matriz> matrizes = matrizRepository.findAll();
-        matrizRepository.deleteAll();
-        return matrizes;
-    }
-
-    @Override
-    @Transactional
     public Matriz deleteMatrizById(Integer idMatriz, Optional<Integer> idCoordenacao) {
         Matriz matriz = getMatrizById(idMatriz);
 
@@ -151,6 +144,7 @@ public class MatrizServiceImpl implements MatrizService {
 
         List<Matriz> matrizes = matrizRepository.findByTurmaIdTurma(idTurma);
         matrizRepository.deleteByTurmaId(idTurma);
+        matrizRepository.flush();
         return matrizes;
     }
 
@@ -161,5 +155,43 @@ public class MatrizServiceImpl implements MatrizService {
         List<Matriz> matrizes = matrizRepository.findByDisciplinaIdDisciplina(idDisciplina);
         matrizRepository.deleteByDisciplinaId(idDisciplina);
         return matrizes;
+    }
+    
+    @Override
+    @Transactional
+    public List<Matriz> createAllMatrizes(List<MatrizDto> dtos, Optional<Integer> idCoordenacao) {
+        if (dtos == null || dtos.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        // Assumimos que todos os DTOs da lista pertencem à mesma turma (o frontend garante isso)
+        Integer idTurma = dtos.get(0).idTurma();
+        verificarIdTurma(idTurma);
+
+        // Valida se o coordenador pode mexer nesta turma
+        idCoordenacao.ifPresent(coordId -> verificarAcessoCoordenador(idTurma, coordId));
+
+        // 1. Limpa a grade antiga da turma E CHAMA O FLUSH (Adeus fantasma!)
+        List<Matriz> antigas = matrizRepository.findByTurmaIdTurma(idTurma);
+        if (!antigas.isEmpty()) {
+            matrizRepository.deleteAll(antigas);
+            matrizRepository.flush(); 
+        }
+
+        // 2. Prepara e salva a grade nova
+        List<Matriz> novasMatrizes = new ArrayList<>();
+        Turma turmaRef = turmaRepository.getReferenceById(idTurma); // Pega a referência para economizar query
+
+        for (MatrizDto dto : dtos) {
+            // Valida se a disciplina existe
+            verificarIdDisciplina(dto.idDisciplina());
+
+            Matriz matriz = new Matriz();
+            matriz.setTurma(turmaRef);
+            matriz.setDisciplina(disciplinaRepository.getReferenceById(dto.idDisciplina()));
+            novasMatrizes.add(matriz);
+        }
+
+        return matrizRepository.saveAll(novasMatrizes);
     }
 }

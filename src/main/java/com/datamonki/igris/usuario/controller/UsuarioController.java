@@ -52,15 +52,23 @@ public class UsuarioController {
 	 * @param usuarioLogado O objeto UsuarioSecurityDto injetado pelo Spring Security.
 	 * @return ResponseEntity com os dados do usuário encapsulados em CurrentUserDto.
 	 */
-	@GetMapping("/me")
-	@PreAuthorize("isAuthenticated()")
-	public ResponseEntity<ApiResponse<CurrentUserDto>> getMeuPerfil(
-			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
-		CurrentUserDto currentUser = new CurrentUserDto(usuarioLogado);
-		ApiResponse<CurrentUserDto> response = new ApiResponse.Builder<CurrentUserDto>(HttpStatus.OK.value(),
-				"Dados do usuário recuperados com sucesso").data(currentUser).build();
-		return ResponseEntity.ok(response);
-	}
+    @GetMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<CurrentUserDto>> getMeuPerfil(
+            @AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+        
+        CurrentUserDto currentUser = new CurrentUserDto(usuarioLogado);
+        
+        boolean precisaTrocar = usuarioService.verificarSenhaPadrao(usuarioLogado.getId());
+        currentUser.setPrecisaTrocarSenha(precisaTrocar);
+
+        ApiResponse<CurrentUserDto> response = ApiResponse.success(
+                "Dados do usuário recuperados com sucesso", 
+                currentUser
+        );
+        
+        return ResponseEntity.ok(response);
+    }
 
 }
 

@@ -96,12 +96,4 @@ public class ConfigFaculdadeServiceImpl implements ConfigFaculdadeService {
         return configFaculdade;
     }
 
-    @Override
-    @Transactional
-    public List<ConfigFaculdade> deleteAll(){
-        List<ConfigFaculdade> configFaculdades = configFaculdadeRepository.findAll();
-        configFaculdadeRepository.deleteAll();
-
-        return configFaculdades;
-    }
 }

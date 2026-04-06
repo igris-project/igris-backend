@@ -14,6 +14,7 @@ public class CurrentUserDto {
     private final Integer idInstituicaoAtiva;
     private final String instituicaoAtiva;
     private final String email;
+    private Boolean precisaTrocarSenha;
 
     public CurrentUserDto(UsuarioSecurityDto usuario) {
         this.login = usuario.getUsername();
@@ -22,5 +23,10 @@ public class CurrentUserDto {
         this.idInstituicaoAtiva = usuario.getIdInstituicao();
         this.instituicaoAtiva = usuario.getInstituicaoAtiva();
         this.email = usuario.getEmail();
+        this.precisaTrocarSenha = false;
+    }
+
+    public void setPrecisaTrocarSenha(Boolean precisaTrocarSenha) {
+        this.precisaTrocarSenha = precisaTrocarSenha;
     }
 }

@@ -48,10 +48,5 @@ public interface InstituicaoService {
      */
     Instituicao deleteInstituicaoById(Integer idInstituicao);
 
-    /**
-     * Deleta todas as instituições do sistema.
-     * @return Lista das entidades Instituicao que foram deletadas.
-     */
-    List<Instituicao> deleteAllInstituicoes();
 }
 

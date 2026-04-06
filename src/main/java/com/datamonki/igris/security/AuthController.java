@@ -137,48 +137,6 @@ public class AuthController {
     }
 
     /**
-     * Retorna as informações do usuário atualmente autenticado, extraídas do token JWT.
-     * @param token Token JWT do cookie.
-     * @return ResponseEntity com os dados do usuário ou erro.
-     */
-    @GetMapping("/me")
-    public ResponseEntity<Object> getCurrentUser(@CookieValue(value = "token", required = false) String token) {
-        if (token == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(new ApiErrorResponse.Builder(HttpStatus.UNAUTHORIZED.value(), "Usuário não autenticado").build());
-        }
-
-        try {
-            String login = jwtUtil.extractUsername(token);
-            String nome = jwtUtil.extractClaim(token, "nome", String.class);
-            String perfil = jwtUtil.extractClaim(token, "perfil", String.class);
-            String instituicao = jwtUtil.extractClaim(token, "instituicao", String.class);
-            Integer idInstituicao = jwtUtil.extractClaim(token, "idInstituicao", Integer.class);
-            Long id = jwtUtil.extractClaim(token, "id", Long.class); // CORRIGIDO: Extrai como Long
-            String email = jwtUtil.extractClaim(token, "email", String.class);
-
-            logger.debug("Token data (/me) - login: {}, nome: {}, perfil: {}, id: {}", login, nome, perfil, id);
-
-            // Cria o DTO de segurança com os dados do token
-            UsuarioSecurityDto user = new UsuarioSecurityDto(id, login, nome, "", perfil, instituicao, idInstituicao, email);
-
-            // Cria o DTO específico para a resposta /me
-            CurrentUserDto currentUserDto = new CurrentUserDto(user);
-            ApiResponse<CurrentUserDto> response = ApiResponse.success("Usuário autenticado", currentUserDto);
-            return ResponseEntity.ok(response);
-
-        } catch (JwtException e) {
-             logger.error("Erro ao processar token JWT em /me: {}", e.getMessage());
-             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                     .body(new ApiErrorResponse.Builder(HttpStatus.UNAUTHORIZED.value(), "Token inválido ou expirado: " + e.getMessage()).build());
-        } catch (Exception e) {
-            logger.error("Erro inesperado ao obter usuário atual: {}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ApiErrorResponse.Builder(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Erro interno ao obter dados do usuário").build());
-        }
-    }
-
-    /**
      * Lista os perfis/instituições ativos disponíveis para o usuário logado trocar.
      * Exclui o perfil ACESSO_COMUM da lista, pois geralmente não é um perfil "selecionável".
      * @param token Token JWT do cookie.

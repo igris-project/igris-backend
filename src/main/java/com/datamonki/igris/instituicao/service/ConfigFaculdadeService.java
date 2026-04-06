@@ -23,6 +23,4 @@ public interface ConfigFaculdadeService {
     //Deletar configuração de faculdade por id
     ConfigFaculdade deleteById(Integer idConfig); 
 
-    //Deletar todas as configurações de faculdade
-    List<ConfigFaculdade> deleteAll();
 }

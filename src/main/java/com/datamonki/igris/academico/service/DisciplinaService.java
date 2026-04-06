@@ -42,10 +42,4 @@ public interface DisciplinaService {
      * @return A entidade Disciplina que foi deletada.
      */
     Disciplina deleteDisciplinaById(Integer idDisciplina);
-
-    /**
-     * Deleta todas as disciplinas do sistema.
-     * @return Uma lista das entidades Disciplina que foram deletadas.
-     */
-    List<Disciplina> deleteAllDisciplinas();
 }

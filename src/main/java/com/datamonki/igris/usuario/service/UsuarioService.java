@@ -136,4 +136,10 @@ public interface UsuarioService {
 	 */
 	void atualizarStatusPerfilProfessor(String login, Integer idInstituicao, Boolean status);
 
+	/**
+	 * Verifica se a senha do usuário é a senha padrão (mudar123).
+	 * @param idUsuario ID do usuário.
+	 * @return true se a senha for a padrão, false caso contrário.
+	 */
+	boolean verificarSenhaPadrao(Long idUsuario);
 }

@@ -1,4 +1,4 @@
-package com.datamonki.igris.security;
+package com.datamonki.igris.common.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,6 +18,9 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import com.datamonki.igris.security.CustomPermissionEvaluator;
+import com.datamonki.igris.security.JwtAuthenticationFilter;
+
 
 @Configuration
 @EnableWebSecurity
@@ -26,7 +29,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    private String URL_FRONT = System.getenv("URL_FRONT");
+    private String FRONTEND_URL = System.getenv("FRONTEND_URL");
 
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
@@ -89,12 +92,12 @@ public class SecurityConfig {
      */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
-        if (URL_FRONT == null || URL_FRONT.isEmpty()) {
-            URL_FRONT = "http://127.0.0.1:3000"; // Valor padrão se a variável de ambiente não estiver definida
+        if (FRONTEND_URL == null || FRONTEND_URL.isEmpty()) {
+            FRONTEND_URL = "http://127.0.0.1:3000"; // Valor padrão se a variável de ambiente não estiver definida
         }
 
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.addAllowedOrigin(URL_FRONT); // Permitir origem do front-end
+        configuration.addAllowedOrigin(FRONTEND_URL); // Permitir origem do front-end
         configuration.addAllowedMethod("*"); // Permitir todos os métodos HTTP
         configuration.addAllowedHeader("*"); // Permitir todos os cabeçalhos
         configuration.setAllowCredentials(true); // Permitir envio de cookies

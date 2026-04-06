@@ -32,8 +32,8 @@ public class UsuarioDisciplinaServiceImpl implements UsuarioDisciplinaService {
 
     @Autowired
     public UsuarioDisciplinaServiceImpl(UsuarioDisciplinaRepository usuarioDisciplinaRepository,
-                                       UsuarioRepository usuarioRepository,
-                                       DisciplinaRepository disciplinaRepository) {
+                                        UsuarioRepository usuarioRepository,
+                                        DisciplinaRepository disciplinaRepository) {
         this.usuarioDisciplinaRepository = usuarioDisciplinaRepository;
         this.usuarioRepository = usuarioRepository;
         this.disciplinaRepository = disciplinaRepository;
@@ -241,6 +241,7 @@ public class UsuarioDisciplinaServiceImpl implements UsuarioDisciplinaService {
         List<UsuarioDisciplina> lista = usuarioDisciplinaRepository.findAll();
         if (!lista.isEmpty()) {
             usuarioDisciplinaRepository.deleteAll();
+            usuarioDisciplinaRepository.flush();
         }
         return lista;
     }
@@ -250,6 +251,7 @@ public class UsuarioDisciplinaServiceImpl implements UsuarioDisciplinaService {
     public UsuarioDisciplina deleteVinculoById(Integer id) {
         UsuarioDisciplina ud = getVinculoById(id);
         usuarioDisciplinaRepository.deleteById(id);
+        usuarioDisciplinaRepository.flush();
         return ud;
     }
 
@@ -260,6 +262,7 @@ public class UsuarioDisciplinaServiceImpl implements UsuarioDisciplinaService {
         List<UsuarioDisciplina> lista = usuarioDisciplinaRepository.findByUsuarioIdUsuario(idUsuario);
         if (!lista.isEmpty()) {
             usuarioDisciplinaRepository.deleteAll(lista);
+            usuarioDisciplinaRepository.flush(); 
         }
         return lista;
     }
@@ -271,6 +274,7 @@ public class UsuarioDisciplinaServiceImpl implements UsuarioDisciplinaService {
         List<UsuarioDisciplina> lista = usuarioDisciplinaRepository.findByDisciplinaIdDisciplina(idDisciplina);
          if (!lista.isEmpty()) {
             usuarioDisciplinaRepository.deleteAll(lista);
+            usuarioDisciplinaRepository.flush();
         }
         return lista;
     }
@@ -281,6 +285,9 @@ public class UsuarioDisciplinaServiceImpl implements UsuarioDisciplinaService {
         verificarIdUsuario(idUsuario);
         verificarIdDisciplina(idDisciplina);
         Optional<UsuarioDisciplina> vinculoOpt = usuarioDisciplinaRepository.findByUsuarioIdUsuarioAndDisciplinaIdDisciplina(idUsuario, idDisciplina);
-        vinculoOpt.ifPresent(usuarioDisciplinaRepository::delete);
+        if (vinculoOpt.isPresent()) {
+            usuarioDisciplinaRepository.delete(vinculoOpt.get());
+            usuarioDisciplinaRepository.flush();
+        }
     }
 }
