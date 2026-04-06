@@ -26,6 +26,7 @@ public class UsuarioSecurityDto implements UserDetails {
     private String instituicaoAtiva;
     private Integer idInstituicao;
     private String email;
+    private boolean precisaTrocarSenha;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -64,5 +65,6 @@ public class UsuarioSecurityDto implements UserDetails {
     public boolean isEnabled() {
         return true;
     }
+
 }
 
