@@ -188,14 +188,6 @@ public class TurmaServiceImpl implements TurmaService {
     }
 
     @Override
-    @Transactional
-    public List<Turma> deleteAllTurmas() {
-        List<Turma> turmas = turmaRepository.findAll();
-        turmaRepository.deleteAll();
-        return turmas;
-    }
-
-    @Override
     public List<Turma> getTurmasByIdCurso(Integer idCurso) {
         verificarIdCurso(idCurso);
         return turmaRepository.findByCursoIdCurso(idCurso);

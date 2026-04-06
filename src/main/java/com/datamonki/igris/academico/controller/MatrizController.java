@@ -115,14 +115,6 @@ public class MatrizController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @DeleteMapping("/disciplina")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')") // Apenas ADMIN pode deletar por disciplina
-    public ResponseEntity<Object> deleteMatrizesByIdDisciplina(@RequestParam Integer idDisciplina) {
-        List<Matriz> matrizes = matrizService.deleteMatrizesByIdDisciplina(idDisciplina);
-        ApiResponse<List<Matriz>> response = ApiResponse.successForList("Matrizes deletadas com sucesso", matrizes);
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-    }
-
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
     public ResponseEntity<Object> updateMatriz(@PathVariable Integer id, @RequestBody MatrizDto matrizDto,
@@ -133,5 +125,19 @@ public class MatrizController {
 
         ApiResponse<Matriz> response = ApiResponse.success("Matriz atualizada com sucesso", matriz);
         return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @PostMapping("/lista")
+    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    public ResponseEntity<Object> createAllMatrizes(@RequestBody List<MatrizDto> matrizesDto,
+            @AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+        
+        Optional<Integer> idCoordenacao = getIdCoordenacaoIfCoordenador(usuarioLogado);
+        
+        // Chama o serviço que salva em lote
+        List<Matriz> matrizes = matrizService.createAllMatrizes(matrizesDto, idCoordenacao);
+
+        ApiResponse<List<Matriz>> response = ApiResponse.successForList("Grade da turma atualizada com sucesso", matrizes);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

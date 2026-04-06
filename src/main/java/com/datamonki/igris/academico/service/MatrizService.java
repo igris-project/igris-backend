@@ -53,12 +53,6 @@ public interface MatrizService {
     Matriz updateMatriz(Integer idMatriz, MatrizDto matrizDto, Optional<Integer> idCoordenacao);
 
     /**
-     * Deleta todas as matrizes (Somente ADMIN).
-     * @return Lista de matrizes deletadas.
-     */
-    List<Matriz> deleteAllMatrizes();
-
-    /**
      * Deleta uma matriz pelo ID.
      * @param idMatriz ID da matriz.
      * @param idCoordenacao ID da coordenação (se Coordenador), para validar acesso.
@@ -80,4 +74,12 @@ public interface MatrizService {
      * @return Lista de matrizes deletadas.
      */
     List<Matriz> deleteMatrizesByIdDisciplina(Integer idDisciplina);
+
+        /**
+        * Cria múltiplas matrizes de uma vez.
+        * @param dtos Lista de DTOs com os dados das matrizes a serem criadas.
+        * @param idCoordenacao ID da coordenação (se Coordenador), para validar acesso às turmas.
+        * @return Lista de matrizes criadas.
+        */
+    List<Matriz> createAllMatrizes(List<MatrizDto> dtos, Optional<Integer> idCoordenacao);
 }

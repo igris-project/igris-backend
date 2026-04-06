@@ -103,16 +103,5 @@ public class InstituicaoController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Deleta todas as instituições.
-     * @return ResponseEntity com a lista das instituições deletadas.
-     */
-    @DeleteMapping
-    @PreAuthorize("hasAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<List<Instituicao>>> deleteAllInstituicoes() { // Nome do método corrigido
-        List<Instituicao> instituicoes = instituicaoService.deleteAllInstituicoes(); // Nome do método corrigido
-        ApiResponse<List<Instituicao>> response = ApiResponse.successForList("Instituições deletadas com sucesso", instituicoes);
-        return ResponseEntity.ok(response);
-    }
 }
 

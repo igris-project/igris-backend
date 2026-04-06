@@ -114,14 +114,6 @@ public class TurmaController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @DeleteMapping("/curso")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> deleteTurmasByIdCurso(@RequestParam Integer idCurso) {
-        List<Turma> turmas = turmaService.deleteTurmasByIdCurso(idCurso);
-        ApiResponse<List<Turma>> response = ApiResponse.successForList("Turmas deletadas com sucesso", turmas);
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-    }
-
     @GetMapping("/coordenacao")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<Object> getTurmasByIdCoordenacao(@RequestParam Integer idCoordenacao) {

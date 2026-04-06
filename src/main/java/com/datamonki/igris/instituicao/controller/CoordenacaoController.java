@@ -75,14 +75,4 @@ public class CoordenacaoController {
         ApiResponse<Coordenacao> response = ApiResponse.success("Coordenação deletada com sucesso", coordenacao);
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
-
-    // Endpoint para deletar todas as coordenações
-    @DeleteMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> deleteAllCoordenacoes() {
-        List<Coordenacao> coordenacoes = coordenacaoService.deleteAllCoordenacoes();
-        ApiResponse<List<Coordenacao>> response = ApiResponse.successForList("Coordenações deletadas com sucesso",
-                coordenacoes);
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-    }
 }

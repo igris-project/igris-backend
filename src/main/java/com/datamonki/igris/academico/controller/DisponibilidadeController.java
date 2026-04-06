@@ -135,17 +135,6 @@ public class DisponibilidadeController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @DeleteMapping("/usuario")
-    @PreAuthorize("hasAnyAuthority('ACESSO_COORDENADOR', 'ACESSO_ADMIN')")
-    public ResponseEntity<ApiResponse<List<Disponibilidade>>> deleteDisponibilidadesByUsuarioId(@RequestParam Long idUsuario) {
-        List<Disponibilidade> disponibilidades = disponibilidadeService.deleteDisponibilidadesByUsuarioId(idUsuario);
-
-        ApiResponse<List<Disponibilidade>> response = new ApiResponse.Builder<List<Disponibilidade>>(
-                HttpStatus.OK.value(), "Disponibilidades deletadas com sucesso").data(disponibilidades).build();
-
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-    }
-
     @DeleteMapping("/usuario-periodo")
     @PreAuthorize("hasAnyAuthority('ACESSO_COORDENADOR', 'ACESSO_ADMIN')")
     public ResponseEntity<ApiResponse<List<Disponibilidade>>> deleteDisponibilidadesByUsuarioIdAnoSemestre(
