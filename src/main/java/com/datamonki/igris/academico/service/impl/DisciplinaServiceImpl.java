@@ -86,11 +86,4 @@ public class DisciplinaServiceImpl implements DisciplinaService {
         return disciplina;
     }
 
-    @Override
-    @Transactional
-    public List<Disciplina> deleteAllDisciplinas() {
-        List<Disciplina> disciplinas = disciplinaRepository.findAll();
-        disciplinaRepository.deleteAll();
-        return disciplinas;
-    }
 }

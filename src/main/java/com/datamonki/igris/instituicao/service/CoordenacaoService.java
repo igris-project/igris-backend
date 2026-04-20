@@ -45,12 +45,6 @@ public interface CoordenacaoService {
     Coordenacao deleteCoordenacaoById(Integer idCoordenacao);
 
     /**
-     * Deleta todas as coordenações (Apenas ADMIN).
-     * @return Lista de coordenações deletadas.
-     */
-    List<Coordenacao> deleteAllCoordenacoes();
-
-    /**
      * Busca a coordenação principal de um usuário em uma instituição específica.
      * @param idUsuario ID do usuário (Coordenador) - Tipo Long.
      * @param idInstituicao ID da instituição.

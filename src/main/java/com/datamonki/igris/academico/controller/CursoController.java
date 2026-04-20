@@ -68,14 +68,6 @@ public class CursoController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
-    @DeleteMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
-    public ResponseEntity<Object> deleteAllCursos() {
-        List<Curso> cursos = cursoService.deleteAllCursos();
-        ApiResponse<List<Curso>> response = ApiResponse.success("Cursos deletados com sucesso", cursos);
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-    }
-
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
     public ResponseEntity<Object> updateCurso(@PathVariable Integer id, @RequestBody CursoDto cursoDto) {

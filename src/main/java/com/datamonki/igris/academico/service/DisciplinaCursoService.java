@@ -50,12 +50,6 @@ public interface DisciplinaCursoService {
     DisciplinaCurso updateDisciplinaCurso(Integer idDisciplinaCurso, DisciplinaCursoDto disciplinaCursoDto);
 
     /**
-     * Deleta todas as associações disciplina-curso.
-     * @return Lista das associações que foram deletadas.
-     */
-    List<DisciplinaCurso> deleteAllDisciplinaCursos();
-
-    /**
      * Deleta uma associação pelo seu ID.
      * @param idDisciplinaCurso ID da associação.
      * @return A entidade DisciplinaCurso que foi deletada.

@@ -57,12 +57,6 @@ public interface TurmaService {
      * @return A entidade Turma deletada.
      */
     Turma deleteTurmaByIdMinhaCoordenacao(Integer idTurma, Integer idCoordenacao);
-    
-    /**
-     * Deleta todas as turmas (Lógica de ADMIN).
-     * @return Lista de turmas deletadas.
-     */
-    List<Turma> deleteAllTurmas();
 
     /**
      * Lista turmas filtrando pelo ID do curso.

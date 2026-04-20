@@ -429,5 +429,14 @@ public class UsuarioServiceImpl implements UsuarioService {
 			                            + idInstituicao + " não encontrado para atualização de status.");
 		}
 	}
+
+	@Override
+    public boolean verificarSenhaPadrao(Long idUsuario) {
+        Usuario usuario = usuarioRepository.findById(idUsuario)
+                .orElseThrow(() -> new IdNotFoundException("Usuário não encontrado: " + idUsuario));
+        
+        // Compara a hash do banco com a palavra "mudar123"
+        return passwordEncoder.matches("mudar123", usuario.getSenha());
+    }
 }
 

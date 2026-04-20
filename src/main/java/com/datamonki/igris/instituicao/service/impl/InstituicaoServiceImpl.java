@@ -100,14 +100,5 @@ public class InstituicaoServiceImpl implements InstituicaoService {
 		return instituicao;
 	}
 
-	@Override
-	@Transactional // Adicionado Transactional
-	public List<Instituicao> deleteAllInstituicoes() {
-		List<Instituicao> instituicoes = instituicaoRepository.findAll();
-		if (!instituicoes.isEmpty()) {
-		    instituicaoRepository.deleteAll();
-		}
-		return instituicoes;
-	}
 }
 

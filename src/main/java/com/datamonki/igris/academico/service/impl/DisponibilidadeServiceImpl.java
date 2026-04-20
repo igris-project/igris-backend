@@ -202,8 +202,9 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
             throw new IllegalArgumentException("Todos os itens devem ter o mesmo idUsuario, ano e semestre.");
         }
 
-        // Apaga o que já existe
         disponibilidadeRepository.deleteByUsuarioIdAndInstituicaoIdAndAnoAndSemestre(idUsuarioRef, idInstituicao, anoRef, semestreRef);
+
+        disponibilidadeRepository.flush();
 
         for (DisponibilidadeDto dto : disponibilidadesDto) {
             verificarDisponibilidadeCompleta(dto, idInstituicao);
@@ -263,25 +264,19 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
         return new ArrayList<>(); // Retorna lista vazia se não havia nada
     }
 
-    @Override
+@Override
     @Transactional
     public List<Disponibilidade> deleteDisponibilidadesByUsuarioIdAnoSemestre(Long idUsuario, Integer semestre, Integer ano) {
         verificarUsuarioId(idUsuario);
 
         if (disponibilidadeRepository.verifyDisponibilidadeUsuario(idUsuario)) {
-            List<Disponibilidade> disponibilidades = disponibilidadeRepository.findByUsuarioIdAndAnoAndSemestre(idUsuario,
-                    ano, semestre);
+            List<Disponibilidade> disponibilidades = disponibilidadeRepository.findByUsuarioIdAndAnoAndSemestre(idUsuario, ano, semestre);
             disponibilidadeRepository.deleteByUsuarioIdAndAnoAndSemestre(idUsuario, ano, semestre);
+            
+            disponibilidadeRepository.flush();
             return disponibilidades;
         }
-        return new ArrayList<>(); // Retorna lista vazia se não havia nada
+        return new ArrayList<>(); 
     }
 
-    @Override
-    @Transactional
-    public List<Disponibilidade> deleteAllDisponibilidades() {
-        List<Disponibilidade> disponibilidades = disponibilidadeRepository.findAll();
-        disponibilidadeRepository.deleteAll();
-        return disponibilidades;
-    }
 }

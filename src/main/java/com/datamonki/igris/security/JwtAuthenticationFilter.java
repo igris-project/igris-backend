@@ -78,7 +78,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
 					// Cria o objeto UserDetails (UsuarioSecurityDto)
 					UsuarioSecurityDto userDetails = new UsuarioSecurityDto(id, username, nome, "", perfil, instituicao,
-							idInstituicao, email);
+							idInstituicao, email, false);
 
 					// Cria o objeto Authentication
 					UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(

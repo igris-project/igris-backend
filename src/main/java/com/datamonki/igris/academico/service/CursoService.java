@@ -44,12 +44,6 @@ public interface CursoService {
     Curso deleteCursoById(Integer idCurso);
 
     /**
-     * Deleta todos os cursos.
-     * @return Lista dos cursos que foram deletados.
-     */
-    List<Curso> deleteAllCursos();
-
-    /**
      * Lista cursos filtrando por ID da instituição.
      * @param idInstituicao ID da instituição.
      * @return Lista de Cursos da instituição.

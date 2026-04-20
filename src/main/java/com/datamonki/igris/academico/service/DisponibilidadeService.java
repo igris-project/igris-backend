@@ -108,9 +108,4 @@ public interface DisponibilidadeService {
      */
     List<Disponibilidade> deleteDisponibilidadesByUsuarioIdAnoSemestre(Long idUsuario, Integer semestre, Integer ano);
 
-    /**
-     * Deleta absolutamente todas as disponibilidades do sistema (acesso geralmente restrito ao Admin).
-     * @return Lista de todas as Disponibilidade que foram deletadas.
-     */
-    List<Disponibilidade> deleteAllDisponibilidades();
 }
