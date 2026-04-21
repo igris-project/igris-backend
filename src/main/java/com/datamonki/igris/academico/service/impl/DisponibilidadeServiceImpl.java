@@ -3,6 +3,7 @@ package com.datamonki.igris.academico.service.impl;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.datamonki.igris.grade.repository.GradeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -39,6 +40,9 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
 
     @Autowired
     private DiaSemanaRepository diaSemanaRepository;
+
+    @Autowired
+    private GradeRepository gradeRepository;
 
     // Verifica se o ID do usuário existe
     private void verificarUsuarioId(Long id) {
@@ -78,7 +82,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
 
     // Validação para Professor
     private void verificarDisponibilidadeLimitada(DisponibilidadeLimitadaDto disponibilidadeDto, Integer idInstituicao,
-            Long idUsuario) {
+                                                  Long idUsuario) {
         List<String> messages = new ArrayList<>();
 
         if (!turnoRepository.existsById(disponibilidadeDto.idTurno())) {
@@ -93,6 +97,10 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
                 disponibilidadeDto.idTurno(), disponibilidadeDto.semestre(), disponibilidadeDto.ano(), idInstituicao)) {
             messages.add("Disponibilidade já registrada.");
         }
+        if (gradeRepository.existeGradeComDisponibilidadeProfessor(disponibilidadeDto.ano(), disponibilidadeDto.semestre(), idInstituicao, idUsuario)) {
+            messages.add("Disponibilidade já alocada na grade");
+        }
+
         if (disponibilidadeDto.semestre() < 1 || disponibilidadeDto.semestre() > 2) {
             messages.add("Só são permitidos primeiro e segundo semestre.");
         }
@@ -117,7 +125,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
         disponibilidade.setSemestre(disponibilidadeDto.semestre());
         disponibilidade.setAno(disponibilidadeDto.ano());
         disponibilidade.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
-        
+
         return disponibilidadeRepository.save(disponibilidade);
     }
 
@@ -135,7 +143,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
 
         Integer anoRef = disponibilidadesDto.get(0).ano();
         Integer semestreRef = disponibilidadesDto.get(0).semestre();
-        
+
         // Valida consistência
         boolean consistente = disponibilidadesDto.stream()
                 .allMatch(d -> d.ano().equals(anoRef) && d.semestre().equals(semestreRef));
@@ -167,7 +175,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
     public Disponibilidade createDisponibilidadeCoordenador(DisponibilidadeDto disponibilidadeDto) {
         UsuarioSecurityDto usuarioLogado = CustomUserDetailService.getAuthenticatedUser();
         Integer idInstituicao = usuarioLogado.getIdInstituicao();
-        
+
         verificarDisponibilidadeCompleta(disponibilidadeDto, idInstituicao);
 
         Disponibilidade disponibilidade = new Disponibilidade();
@@ -177,7 +185,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
         disponibilidade.setSemestre(disponibilidadeDto.semestre());
         disponibilidade.setAno(disponibilidadeDto.ano());
         disponibilidade.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
-        
+
         return disponibilidadeRepository.save(disponibilidade);
     }
 
@@ -191,7 +199,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
         if (disponibilidadesDto.isEmpty()) {
             return disponibilidades; // Retorna lista vazia se nada foi enviado
         }
-        
+
         Long idUsuarioRef = disponibilidadesDto.get(0).idUsuario();
         Integer anoRef = disponibilidadesDto.get(0).ano();
         Integer semestreRef = disponibilidadesDto.get(0).semestre();
@@ -224,7 +232,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
 
     @Override
     public List<Disponibilidade> getAllByUsuarioIdAnoSemestreInstituicao(Long idUsuario, Integer semestre,
-            Integer ano, Integer idInstituicao) {
+                                                                         Integer ano, Integer idInstituicao) {
         return disponibilidadeRepository
                 .findDisponibilidadeByUsuarioIdAnoSemestreInstituicao(idUsuario, ano, semestre, idInstituicao);
     }
@@ -237,7 +245,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
 
     @Override
     public List<Disponibilidade> getAllByAnoSemestreInstituicaoCoordenacao(Integer semestre, Integer ano,
-            Integer idInstituicao, Integer idCoordenacao) {
+                                                                           Integer idInstituicao, Integer idCoordenacao) {
         return disponibilidadeRepository
                 .findDisponibilidadeByAnoSemestreInstituicaoCoordenacao(ano, semestre, idInstituicao, idCoordenacao);
     }
@@ -264,7 +272,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
         return new ArrayList<>(); // Retorna lista vazia se não havia nada
     }
 
-@Override
+    @Override
     @Transactional
     public List<Disponibilidade> deleteDisponibilidadesByUsuarioIdAnoSemestre(Long idUsuario, Integer semestre, Integer ano) {
         verificarUsuarioId(idUsuario);
@@ -272,11 +280,11 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
         if (disponibilidadeRepository.verifyDisponibilidadeUsuario(idUsuario)) {
             List<Disponibilidade> disponibilidades = disponibilidadeRepository.findByUsuarioIdAndAnoAndSemestre(idUsuario, ano, semestre);
             disponibilidadeRepository.deleteByUsuarioIdAndAnoAndSemestre(idUsuario, ano, semestre);
-            
+
             disponibilidadeRepository.flush();
             return disponibilidades;
         }
-        return new ArrayList<>(); 
+        return new ArrayList<>();
     }
 
 }
