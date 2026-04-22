@@ -21,6 +21,11 @@ class GradeRepositoryTest extends IntegrationTestConfig{
 		
 		assertTrue(existe);
 	}
+	@Test
+	void verificarSeGradeNaoExiste() {
+		boolean existe = gradeRepository.existeGradeAtiva(2020, 1, 1, 1);
+		assertFalse(existe);
+	}
 	
 	
 }
