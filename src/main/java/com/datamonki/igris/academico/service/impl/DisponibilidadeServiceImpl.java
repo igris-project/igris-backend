@@ -93,10 +93,6 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
             messages.add("Não há dia da semana registrado com o id: " + disponibilidadeDto.idDiaSemana()
                     + ". Verifique e tente novamente.");
         }
-        if (disponibilidadeRepository.verifyRepeticao(idUsuario, disponibilidadeDto.idDiaSemana(),
-                disponibilidadeDto.idTurno(), disponibilidadeDto.semestre(), disponibilidadeDto.ano(), idInstituicao)) {
-            messages.add("Disponibilidade já registrada.");
-        }
         if (gradeRepository.existeGradeComDisponibilidadeProfessor(disponibilidadeDto.ano(), disponibilidadeDto.semestre(), idInstituicao, idUsuario)) {
             messages.add("Disponibilidade já alocada na grade");
         }
@@ -150,10 +146,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
         if (!consistente) {
             throw new IllegalArgumentException("Todos os itens devem ter o mesmo ano e semestre.");
         }
-
-        // Remove as disponibilidades anteriores
-        disponibilidadeRepository.deleteByUsuarioIdAndInstituicaoIdAndAnoAndSemestre(idUsuario, idInstituicao, anoRef, semestreRef);
-
+        
         for (DisponibilidadeLimitadaDto dto : disponibilidadesDto) {
             // Verifica se a disponibilidade já não está duplicada na *própria lista*
             verificarDisponibilidadeLimitada(dto, idInstituicao, idUsuario);
@@ -167,6 +160,11 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
             disponibilidade.setInstituicao(instituicaoRepository.findById(idInstituicao).get());
             disponibilidades.add(disponibilidade);
         }
+
+        // Remove as disponibilidades anteriores
+        disponibilidadeRepository.deleteByUsuarioIdAndInstituicaoIdAndAnoAndSemestre(idUsuario, idInstituicao, anoRef, semestreRef);
+        disponibilidadeRepository.flush();
+
         return disponibilidadeRepository.saveAll(disponibilidades);
     }
 
