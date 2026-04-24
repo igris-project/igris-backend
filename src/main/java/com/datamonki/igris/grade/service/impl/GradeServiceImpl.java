@@ -76,20 +76,10 @@ public class GradeServiceImpl implements GradeService {
     // Método auxiliar para converter DTO -> Entidade
     private AlocacaoGrade mapToEntity(AlocacaoGradeDto dto, Grade grade) {
         AlocacaoGrade alocacao = new AlocacaoGrade();
-        alocacao.setTurma(dto.turma());
         alocacao.setMatriz(dto.matriz());
         alocacao.setDisponibilidade(dto.disponibilidade());
-        alocacao.setDisciplina(dto.disciplina());
         alocacao.setGrade(grade);
         alocacao.setStatus(dto.status());
-
-        if (dto.diasSemana() != null && !dto.diasSemana().isEmpty()) {
-            for (Integer diaSemanaId : dto.diasSemana().values()) {
-                DiaSemana dia = diaSemanaRepository.findById(diaSemanaId).orElseThrow(
-                        () -> new IllegalArgumentException("Dia da Semana não localizado: " + diaSemanaId));
-                alocacao.setDiaSemana(dia);
-            }
-        }
 
         return alocacao;
     }
