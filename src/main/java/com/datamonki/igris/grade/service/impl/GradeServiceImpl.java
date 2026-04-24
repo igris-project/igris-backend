@@ -70,6 +70,7 @@ public class GradeServiceImpl implements GradeService {
 
         alocacaoGradeRepository.saveAll(alocacoes);
 
+        savedGrade.setAlocacoes(alocacoes);
         return savedGrade;
     }
 

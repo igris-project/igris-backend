@@ -70,7 +70,7 @@ class GradeRepositoryTest extends IntegrationTestConfig{
 		
 	}
 	
-	
+	@Test
 	void deveDesativarGradesAtivas() {
 		int linhasAfetadas = gradeRepository.desativarGradesAtivas(2026, 1, 1, 1);
 
@@ -79,7 +79,7 @@ class GradeRepositoryTest extends IntegrationTestConfig{
 		Grade gradeAposUpdate = gradeRepository.findById("g1")
 	            .orElseThrow(() -> new RuntimeException("Grade não encontrada"));
 		
-		assertThat(gradeAposUpdate.getAtivo()).isTrue();
+		assertThat(gradeAposUpdate.getAtivo()).as("A grade deveria ter tido seu status para ativo false").isFalse();
 	}
 	
 	

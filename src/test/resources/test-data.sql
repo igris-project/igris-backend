@@ -140,10 +140,10 @@ ON CONFLICT (id_grade) DO NOTHING;
 -- ALOCACAO_GRADE (Ajustado para o novo modelo)
 -- =========================
 INSERT INTO alocacao_grade (
-    id_alocacao, id_matriz, id_disponibilidade, id_grade, status
+    id_matriz, id_disponibilidade, id_grade, status
 ) VALUES
-(1, 1, 1, 'g1', 'OK'),
-(2, 2, 2, 'g2', 'OK')
+(1, 1, 'g1', 'OK'),
+(2, 2, 'g2', 'OK')
 ON CONFLICT (id_alocacao) DO NOTHING;
 
 -- =========================
