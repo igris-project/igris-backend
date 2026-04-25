@@ -1,6 +1,7 @@
 package com.datamonki.igris.grade.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
 
@@ -84,5 +85,114 @@ public class GradeServiceTest extends IntegrationTestConfig{
     	
     }
     
+    
+    @Test
+    void deveRetornarGradeAtiva() {
+    	Grade grade = gradeService.getGradeAtiva(2026, 1, 1, 1);
+    	
+    	assertThat(grade).isNotNull();
+    	assertThat(grade.getAlocacoes().get(0).getMatriz().getTurma().getNome()).isEqualTo("Turma A");
+    	assertThat(grade.getAtivo()).isTrue();   	
+    }
+    
+    
+    @Test
+    void naoDeveRetornarGradeComAnoErrado() {
+    	  assertThatThrownBy(() -> 
+          gradeService.getGradeAtiva(2020, 1, 1, 1)
+      ).isInstanceOf(RuntimeException.class)
+       .hasMessageContaining("Grade ativa não encontrada para os parâmetros informados");	
+    }
+    
+    
+    @Test
+    void naoDeveRetornarGradeComIdInstituicaoErrado() {
+    	 assertThatThrownBy(() -> 
+         gradeService.getGradeAtiva(2020, 1, 100, 1)
+     ).isInstanceOf(RuntimeException.class)
+      .hasMessageContaining("Grade ativa não encontrada para os parâmetros informados");	
+    }
+    
+    
+    @Test
+    void naoDeveRetornarGradeComSemestreErrado() {
+    	 assertThatThrownBy(() -> 
+         gradeService.getGradeAtiva(2020, 100, 1, 1)
+     ).isInstanceOf(RuntimeException.class)
+      .hasMessageContaining("Grade ativa não encontrada para os parâmetros informados");	
+    }
 	
+    
+    @Test
+    void naoDeveRetornarGradeComIdCoordenacaoErrado() {
+    	 assertThatThrownBy(() -> 
+         gradeService.getGradeAtiva(2020, 1, 1, 100)
+     ).isInstanceOf(RuntimeException.class)
+      .hasMessageContaining("Grade ativa não encontrada para os parâmetros informados");	
+    }
+	
+    
+    @Test
+    void deveRetornarGradeComAlocacoesDoUsuario() {
+        Grade grade = gradeService.getGradeAtivaComAlocacoesDoUsuario(2026, 1, 1, 1, 1L);
+
+        assertThat(grade).isNotNull();
+        assertThat(grade.getAtivo()).isTrue();
+
+        assertThat(grade.getAlocacoes())
+                .isNotNull()
+                .isNotEmpty();
+
+        grade.getAlocacoes().forEach(alocacao -> {
+            assertThat(alocacao.getDisponibilidade()).isNotNull();
+            assertThat(alocacao.getDisponibilidade().getUsuario()).isNotNull();
+            assertThat(alocacao.getDisponibilidade().getUsuario().getIdUsuario()).isEqualTo(1L);
+        });
+    }
+    
+    
+    @Test
+    void deveLancarExcecaoQuandoUsuarioNaoPossuiAlocacoes() {
+        assertThatThrownBy(() ->
+                gradeService.getGradeAtivaComAlocacoesDoUsuario(2026, 1, 1, 1, 999L)
+        )
+        .isInstanceOf(RuntimeException.class)
+        .hasMessageContaining("Grade ativa com alocações do usuário não encontrada");
+    }
+    
+    
+    @Test
+    void deveLancarExcecaoQuandoAnoForInvalido() {
+        assertThatThrownBy(() ->
+                gradeService.getGradeAtivaComAlocacoesDoUsuario(2020, 1, 1, 1, 1L)
+        ).isInstanceOf(RuntimeException.class);
+    }
+    
+    
+    @Test
+    void deveLancarExcecaoQuandoSemestreForInvalido() {
+        assertThatThrownBy(() ->
+                gradeService.getGradeAtivaComAlocacoesDoUsuario(2026, 99, 1, 1, 1L)
+        ).isInstanceOf(RuntimeException.class);
+    }
+    
+    
+    @Test
+    void deveLancarExcecaoQuandoCoordenacaoForInvalida() {
+        assertThatThrownBy(() ->
+                gradeService.getGradeAtivaComAlocacoesDoUsuario(2026, 1, 1, 999, 1L)
+        ).isInstanceOf(RuntimeException.class);
+    }
+    
+    
+    @Test
+    void naoDeveRetornarAlocacoesDeOutroUsuario() {
+        Grade grade = gradeService.getGradeAtivaComAlocacoesDoUsuario(2026, 1, 1, 1, 1L);
+
+        boolean existeOutroUsuario = grade.getAlocacoes().stream()
+                .anyMatch(a -> !a.getDisponibilidade().getUsuario().getIdUsuario().equals(1L));
+
+        assertThat(existeOutroUsuario).isFalse();
+    }
+    
 }

@@ -87,6 +87,11 @@ public class GradeServiceImpl implements GradeService {
 
     public Grade getGradeAtiva(Integer ano, Integer semestre, Integer idInstituicao, Integer idCoordenacao) {
         Grade grade = gradeRepository.buscarGradeAtivaComAlocacoes(ano, semestre, idInstituicao, idCoordenacao);
+        
+        if (grade == null) {
+            throw new RuntimeException("Grade ativa não encontrada para os parâmetros informados");
+        }       
+        
         return grade;
     }
 
@@ -94,18 +99,12 @@ public class GradeServiceImpl implements GradeService {
     public Grade getGradeAtivaComAlocacoesDoUsuario(
             Integer ano, Integer semestre, Integer idInstituicao, Integer idCoordenacao, Long idUsuario) {
 
-        Grade grade = gradeRepository.buscarGradeAtivaComAlocacoes(ano, semestre, idInstituicao, idCoordenacao);
-
-        // filtra as alocações do usuário
-        if (grade != null && grade.getAlocacoes() != null) {
-            grade.setAlocacoes(
-                    grade.getAlocacoes().stream()
-                            .filter(a -> a.getDisponibilidade().getUsuario() != null
-                                    && a.getDisponibilidade().getUsuario().getIdUsuario().equals(idUsuario))
-                            .toList()
-            );
-        }
-
+        Grade grade = gradeRepository.buscarGradeAtivaComAlocacoesDoUsuario(ano, semestre, idInstituicao, idCoordenacao, idUsuario);
+        
+        if (grade == null) {
+            throw new RuntimeException("Grade ativa com alocações do usuário não encontrada para os parâmetros informados");
+        }       
+        
         return grade;
     }
 

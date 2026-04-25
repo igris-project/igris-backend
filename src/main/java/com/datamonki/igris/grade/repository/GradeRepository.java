@@ -75,11 +75,34 @@ public interface GradeRepository extends JpaRepository<Grade, String> {
                   AND d.usuario.idUsuario = :idUsuario
                   AND g.ativo = true
             """)
-    boolean existeGradeComDisponibilidadeProfessor(
+    boolean existeGradeComDisponibilidadeUsuario(
             @Param("ano") Integer ano,
             @Param("semestre") Integer semestre,
             @Param("idInstituicao") Integer idInstituicao,
             @Param("idUsuario") Long idUsuario
     );
+    
+    
+    @Query("""
+    	    SELECT DISTINCT g
+    	    FROM Grade g
+    	    JOIN FETCH g.alocacoes a
+    	    JOIN FETCH a.disponibilidade d
+    	    JOIN FETCH d.usuario u
+    	    WHERE g.ano = :ano
+    	      AND g.semestre = :semestre
+    	      AND g.instituicao.idInstituicao = :idInstituicao
+    	      AND g.coordenacao.idCoordenacao = :idCoordenacao
+    	      AND g.ativo = true
+    	      AND u.idUsuario = :idUsuario
+    	""")
+    	Grade buscarGradeAtivaComAlocacoesDoUsuario(
+    	    @Param("ano") Integer ano,
+    	    @Param("semestre") Integer semestre,
+    	    @Param("idInstituicao") Integer idInstituicao,
+    	    @Param("idCoordenacao") Integer idCoordenacao,
+    	    @Param("idUsuario") Long idUsuario
+    	);
+    
 
 }

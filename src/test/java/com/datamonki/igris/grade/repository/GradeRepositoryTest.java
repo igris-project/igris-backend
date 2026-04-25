@@ -36,13 +36,13 @@ class GradeRepositoryTest extends IntegrationTestConfig{
 	
 	@Test
 	void verificarSeExisteGradeCmDisponibilidadeProfessor () {
-		boolean existe =  gradeRepository.existeGradeComDisponibilidadeProfessor(2026, 1, 1, 1L);
+		boolean existe =  gradeRepository.existeGradeComDisponibilidadeUsuario(2026, 1, 1, 1L);
 		assertTrue(existe);
 	}
 	
 	@Test
 	void verificarSeNaoExisteGradeCmDisponibilidadeProfessor () {
-		boolean existe =  gradeRepository.existeGradeComDisponibilidadeProfessor(2020, 1, 1, 1L);
+		boolean existe =  gradeRepository.existeGradeComDisponibilidadeUsuario(2020, 1, 1, 1L);
 		assertFalse(existe);
 	}
 	

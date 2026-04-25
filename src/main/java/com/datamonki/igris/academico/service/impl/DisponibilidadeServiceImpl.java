@@ -93,7 +93,7 @@ public class DisponibilidadeServiceImpl implements DisponibilidadeService {
             messages.add("Não há dia da semana registrado com o id: " + disponibilidadeDto.idDiaSemana()
                     + ". Verifique e tente novamente.");
         }
-        if (gradeRepository.existeGradeComDisponibilidadeProfessor(disponibilidadeDto.ano(), disponibilidadeDto.semestre(), idInstituicao, idUsuario)) {
+        if (gradeRepository.existeGradeComDisponibilidadeUsuario(disponibilidadeDto.ano(), disponibilidadeDto.semestre(), idInstituicao, idUsuario)) {
             messages.add("Disponibilidade já alocada na grade");
         }
 
