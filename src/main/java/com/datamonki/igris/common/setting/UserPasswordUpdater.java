@@ -1,4 +1,4 @@
-package com.datamonki.igris.common.config;
+package com.datamonki.igris.common.setting;
 
 import java.util.List;
 

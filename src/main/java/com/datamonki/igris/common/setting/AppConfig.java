@@ -1,11 +1,11 @@
-package com.datamonki.igris.common.config;
+package com.datamonki.igris.common.setting;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestTemplate;
 
 @Configuration
-public class MicroserviceConfig {
+public class AppConfig {
 
     @Bean
     public RestTemplate restTemplate() {
