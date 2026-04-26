@@ -256,27 +256,20 @@ WHERE ativo = TRUE;
 -- ==========================================
 CREATE TABLE alocacao_grade (
     id_alocacao BIGSERIAL PRIMARY KEY,
-    id_turma INTEGER NOT NULL,
     id_matriz BIGINT NOT NULL,
     id_disponibilidade BIGINT,
-    id_disciplina INTEGER NOT NULL,
-    id_dia_semana INTEGER NOT NULL,
     id_grade VARCHAR(1000) NOT NULL,
     status VARCHAR(100),
     
     -- FKs
-    CONSTRAINT fk_aloc_turma           FOREIGN KEY (id_turma) REFERENCES turma(id_turma) ON DELETE CASCADE,
     CONSTRAINT fk_aloc_matriz          FOREIGN KEY (id_matriz) REFERENCES matriz(id_matriz) ON DELETE CASCADE,
     CONSTRAINT fk_aloc_disp            FOREIGN KEY (id_disponibilidade) REFERENCES disponibilidade(id_disponibilidade) ON DELETE CASCADE,
-    CONSTRAINT fk_aloc_disciplina      FOREIGN KEY (id_disciplina) REFERENCES disciplina(id_disciplina) ON DELETE CASCADE,
-    CONSTRAINT fk_aloc_dia_semana      FOREIGN KEY (id_dia_semana) REFERENCES dia_semana(id_dia_semana) ON DELETE CASCADE,
     CONSTRAINT fk_aloc_grade           FOREIGN KEY (id_grade) REFERENCES grade(id_grade) ON DELETE CASCADE,
 
     -- Regras adicionais de consistência
-    CONSTRAINT uq_aloc_unica UNIQUE (id_turma, id_disciplina, id_dia_semana, id_disponibilidade, id_grade)
+    CONSTRAINT uq_aloc_unica UNIQUE (id_disponibilidade, id_grade, id_matriz)
 
 );
-
 
 
 

@@ -8,6 +8,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import com.datamonki.igris.common.dynamicsetting.model.ConfigSistema;
+import com.datamonki.igris.common.dynamicsetting.service.ConfigSistemaService;
 import com.datamonki.igris.common.response.ApiResponse;
 import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
 import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
@@ -23,12 +25,13 @@ import com.datamonki.igris.usuario.service.UsuarioService;
  * Requer autoridade ACESSO_ADMIN.
  */
 @RestController
-@RequestMapping("/admin")
+@RequestMapping("/adm-instituicao")
 @PreAuthorize("hasAuthority('ACESSO_ADMIN')")
 public class AdminInstituicaoController {
 
     private final UsuarioService usuarioService;
     private final UsuarioPerfilService usuarioPerfilService;
+    
     @Autowired
     public AdminInstituicaoController(UsuarioService usuarioService, UsuarioPerfilService usuarioPerfilService) {
         this.usuarioService = usuarioService;
@@ -92,5 +95,9 @@ public class AdminInstituicaoController {
         ApiResponse<String> response = new ApiResponse.Builder<String>(HttpStatus.OK.value(), "Perfil removido com sucesso do usuário").data(loginUsuarioAfetado).build();
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
+    
+    
+    
+    
 }
 

@@ -137,13 +137,13 @@ INSERT INTO grade (id_grade, id_coordenacao, id_instituicao, ano, semestre, ativ
 ON CONFLICT (id_grade) DO NOTHING;
 
 -- =========================
--- ALOCACAO_GRADE (Ajustado)
+-- ALOCACAO_GRADE (Ajustado para o novo modelo)
 -- =========================
 INSERT INTO alocacao_grade (
-    id_alocacao, id_turma, id_matriz, id_disponibilidade, id_disciplina, id_dia_semana, id_grade, status
+    id_matriz, id_disponibilidade, id_grade, status
 ) VALUES
-(1, 1, 1, 1, 1, 1, 'g1', 'OK'),
-(2, 2, 2, 2, 2, 2, 'g2', 'OK')
+(1, 1, 'g1', 'OK'),
+(2, 2, 'g2', 'OK')
 ON CONFLICT (id_alocacao) DO NOTHING;
 
 -- =========================

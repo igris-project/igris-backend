@@ -28,8 +28,12 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "alocacao_grade", uniqueConstraints = { @UniqueConstraint(name = "uq_aloc_unica", columnNames = {
-		"id_turma", "id_disciplina", "id_dia_semana", "id_disponibilidade", "id_grade" }) })
+@Table(name = "alocacao_grade", uniqueConstraints = { 
+	    @UniqueConstraint(
+	        name = "uq_aloc_unica", 
+	        columnNames = { "id_disponibilidade", "id_grade", "id_matriz" } // ATUALIZADO
+	    ) 
+	})
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -42,24 +46,12 @@ public class AlocacaoGrade {
 	private Long idAlocacao;
 
 	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "id_turma", nullable = false)
-	private Turma turma;
-
-	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "id_matriz", nullable = false)
 	private Matriz matriz;
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "id_disponibilidade", nullable = false)
 	private Disponibilidade disponibilidade;
-
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "id_disciplina", nullable = false)
-	private Disciplina disciplina;
-
-	@ManyToOne(fetch = FetchType.EAGER)
-	@JoinColumn(name = "id_dia_semana", nullable = false)
-	private DiaSemana diaSemana;
 
 	@JsonBackReference
 	@ManyToOne
