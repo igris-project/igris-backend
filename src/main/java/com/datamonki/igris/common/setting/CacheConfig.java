@@ -1,4 +1,4 @@
-package com.datamonki.igris.common.config;
+package com.datamonki.igris.common.setting;
 
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.caffeine.CaffeineCacheManager;

@@ -36,13 +36,13 @@ class GradeRepositoryTest extends IntegrationTestConfig{
 	
 	@Test
 	void verificarSeExisteGradeCmDisponibilidadeProfessor () {
-		boolean existe =  gradeRepository.existeGradeComDisponibilidadeProfessor(2026, 1, 1, 1L);
+		boolean existe =  gradeRepository.existeGradeComDisponibilidadeUsuario(2026, 1, 1, 1L);
 		assertTrue(existe);
 	}
 	
 	@Test
 	void verificarSeNaoExisteGradeCmDisponibilidadeProfessor () {
-		boolean existe =  gradeRepository.existeGradeComDisponibilidadeProfessor(2020, 1, 1, 1L);
+		boolean existe =  gradeRepository.existeGradeComDisponibilidadeUsuario(2020, 1, 1, 1L);
 		assertFalse(existe);
 	}
 	
@@ -70,7 +70,7 @@ class GradeRepositoryTest extends IntegrationTestConfig{
 		
 	}
 	
-	
+	@Test
 	void deveDesativarGradesAtivas() {
 		int linhasAfetadas = gradeRepository.desativarGradesAtivas(2026, 1, 1, 1);
 
@@ -79,7 +79,7 @@ class GradeRepositoryTest extends IntegrationTestConfig{
 		Grade gradeAposUpdate = gradeRepository.findById("g1")
 	            .orElseThrow(() -> new RuntimeException("Grade não encontrada"));
 		
-		assertThat(gradeAposUpdate.getAtivo()).isTrue();
+		assertThat(gradeAposUpdate.getAtivo()).as("A grade deveria ter tido seu status para ativo false").isFalse();
 	}
 	
 	

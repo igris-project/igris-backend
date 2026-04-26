@@ -70,32 +70,28 @@ public class GradeServiceImpl implements GradeService {
 
         alocacaoGradeRepository.saveAll(alocacoes);
 
+        savedGrade.setAlocacoes(alocacoes);
         return savedGrade;
     }
 
     // Método auxiliar para converter DTO -> Entidade
     private AlocacaoGrade mapToEntity(AlocacaoGradeDto dto, Grade grade) {
         AlocacaoGrade alocacao = new AlocacaoGrade();
-        alocacao.setTurma(dto.turma());
         alocacao.setMatriz(dto.matriz());
         alocacao.setDisponibilidade(dto.disponibilidade());
-        alocacao.setDisciplina(dto.disciplina());
         alocacao.setGrade(grade);
         alocacao.setStatus(dto.status());
-
-        if (dto.diasSemana() != null && !dto.diasSemana().isEmpty()) {
-            for (Integer diaSemanaId : dto.diasSemana().values()) {
-                DiaSemana dia = diaSemanaRepository.findById(diaSemanaId).orElseThrow(
-                        () -> new IllegalArgumentException("Dia da Semana não localizado: " + diaSemanaId));
-                alocacao.setDiaSemana(dia);
-            }
-        }
 
         return alocacao;
     }
 
     public Grade getGradeAtiva(Integer ano, Integer semestre, Integer idInstituicao, Integer idCoordenacao) {
         Grade grade = gradeRepository.buscarGradeAtivaComAlocacoes(ano, semestre, idInstituicao, idCoordenacao);
+        
+        if (grade == null) {
+            throw new RuntimeException("Grade ativa não encontrada para os parâmetros informados");
+        }       
+        
         return grade;
     }
 
@@ -103,18 +99,12 @@ public class GradeServiceImpl implements GradeService {
     public Grade getGradeAtivaComAlocacoesDoUsuario(
             Integer ano, Integer semestre, Integer idInstituicao, Integer idCoordenacao, Long idUsuario) {
 
-        Grade grade = gradeRepository.buscarGradeAtivaComAlocacoes(ano, semestre, idInstituicao, idCoordenacao);
-
-        // filtra as alocações do usuário
-        if (grade != null && grade.getAlocacoes() != null) {
-            grade.setAlocacoes(
-                    grade.getAlocacoes().stream()
-                            .filter(a -> a.getDisponibilidade().getUsuario() != null
-                                    && a.getDisponibilidade().getUsuario().getIdUsuario().equals(idUsuario))
-                            .toList()
-            );
-        }
-
+        Grade grade = gradeRepository.buscarGradeAtivaComAlocacoesDoUsuario(ano, semestre, idInstituicao, idCoordenacao, idUsuario);
+        
+        if (grade == null) {
+            throw new RuntimeException("Grade ativa com alocações do usuário não encontrada para os parâmetros informados");
+        }       
+        
         return grade;
     }
 
