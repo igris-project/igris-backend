@@ -27,7 +27,7 @@ import com.datamonki.igris.instituicao.repository.CoordenacaoRepository;
 import com.datamonki.igris.instituicao.repository.InstituicaoRepository;
 
 @Sql(scripts = "/test-data.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+//@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 public class GradeServiceTest extends IntegrationTestConfig{
 	
 	@Autowired

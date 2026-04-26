@@ -1,3 +1,5 @@
+DELETE FROM config_sistema;
+
 -- ========= INSERÇÃO DE DADOS BÁSICOS E DE CONFIGURAÇÃO =========
 
 -- == Configurações do Sunny ==
