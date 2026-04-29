@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.datamonki.igris.academico.model.Disponibilidade;
+import com.datamonki.igris.academico.model.Matriz;
+import com.datamonki.igris.academico.model.Turma;
 import com.datamonki.igris.academico.repository.DisponibilidadeRepository;
 import com.datamonki.igris.academico.repository.MatrizRepository;
 import com.datamonki.igris.academico.repository.TurmaRepository;
@@ -22,10 +25,12 @@ import com.datamonki.igris.microservices.sunny.dto.GradeRequest;
 import com.datamonki.igris.microservices.sunny.dto.GradeResponse;
 import com.datamonki.igris.security.CustomUserDetailService;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
+import com.datamonki.igris.usuario.model.UsuarioDisciplina;
 import com.datamonki.igris.usuario.repository.UsuarioDisciplinaRepository;
 
 import com.datamonki.igris.instituicao.service.CoordenacaoService;
 import com.datamonki.igris.instituicao.model.Coordenacao;
+import com.datamonki.igris.common.dynamicsetting.service.ConfigSistemaService;
 
 @RestController
 @RequestMapping("/sunny")
@@ -46,9 +51,59 @@ public class MainController {
 	
 	@Autowired
     private CoordenacaoService coordenacaoService;
+	
+	@Autowired
+	private ConfigSistemaService configSistemaService;
 
 	public MainController(SunnyClient sunnyClient) {
 		this.sunnyClient = sunnyClient;
+	}
+
+	/**
+	 * Método privado para construir os parâmetros do algoritmo a partir das configurações do banco
+	 */
+	private ParametrosAlgoritmo obterParametrosAlgoritmo() {
+		java.util.Map<String, String> configsSunny = configSistemaService.getByPrefixo("sunny.");
+		
+		ParametrosAlgoritmo parametros = new ParametrosAlgoritmo();
+		parametros.setTamanhoPopulacao(
+			configsSunny.containsKey("sunny.tamanho_populacao") ? 
+			Integer.parseInt(configsSunny.get("sunny.tamanho_populacao")) : null
+		);
+		parametros.setNumeroGeracoes(
+			configsSunny.containsKey("sunny.numero_geracoes") ? 
+			Integer.parseInt(configsSunny.get("sunny.numero_geracoes")) : null
+		);
+		parametros.setTaxaCrossover(
+			configsSunny.containsKey("sunny.taxa_crossover") ? 
+			Double.parseDouble(configsSunny.get("sunny.taxa_crossover")) : null
+		);
+		parametros.setTaxaMutacao(
+			configsSunny.containsKey("sunny.taxa_mutacao") ? 
+			Double.parseDouble(configsSunny.get("sunny.taxa_mutacao")) : null
+		);
+		parametros.setTaxaElitismo(
+			configsSunny.containsKey("sunny.taxa_elitismo") ? 
+			Double.parseDouble(configsSunny.get("sunny.taxa_elitismo")) : null
+		);
+		parametros.setTamanhoTorneio(
+			configsSunny.containsKey("sunny.tamanho_torneio") ? 
+			Integer.parseInt(configsSunny.get("sunny.tamanho_torneio")) : null
+		);
+		parametros.setPenalidadeConflito(
+			configsSunny.containsKey("sunny.penalidade_conflito") ? 
+			Integer.parseInt(configsSunny.get("sunny.penalidade_conflito")) : null
+		);
+		parametros.setPontuacaoBase(
+			configsSunny.containsKey("sunny.pontuacao_base") ? 
+			Integer.parseInt(configsSunny.get("sunny.pontuacao_base")) : null
+		);
+		parametros.setBonusDiversidade(
+			configsSunny.containsKey("sunny.bonus_diversidade") ? 
+			Integer.parseInt(configsSunny.get("sunny.bonus_diversidade")) : null
+		);
+		
+		return parametros;
 	}
 
 	/**
@@ -61,7 +116,6 @@ public class MainController {
 			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
 		
 		GradeRequest request = new GradeRequest();
-		request.setLoginUsuarioAlvo(usuarioLogado.getLogin());
 		
 		request.setDisponibilidades(
 				disponibilidadeRepository.findDisponibilidadeByAnoSemestreInstituicao(
@@ -70,6 +124,7 @@ public class MainController {
 		request.setTurmas(turmaRepository.findAll()); 
 		request.setMatrizes(matrizRepository.findAll());
 		request.setUsuariosDisciplinas(usuarioDisciplinaRepository.findAll());
+		request.setParametrosAlgoritmo(obterParametrosAlgoritmo());
 		
 		GradeResponse resposta = sunnyClient.gerarGrade(request);
 		return ResponseEntity.ok(resposta);
@@ -87,7 +142,6 @@ public class MainController {
 			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
 		
 		GradeRequest request = new GradeRequest();
-		request.setLoginUsuarioAlvo(usuarioLogado.getLogin());
 		
 		request.setDisponibilidades(
 				disponibilidadeRepository.findDisponibilidadeByAnoSemestreInstituicao(ano, semestre, idInstituicao));
@@ -95,6 +149,7 @@ public class MainController {
 		request.setTurmas(turmaRepository.findAll());
 		request.setMatrizes(matrizRepository.findAll());
 		request.setUsuariosDisciplinas(usuarioDisciplinaRepository.findAll());
+		request.setParametrosAlgoritmo(obterParametrosAlgoritmo());
 		
 		GradeResponse resposta = sunnyClient.gerarGrade(request);
 		return ResponseEntity.ok(resposta);
@@ -111,7 +166,6 @@ public class MainController {
 			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
 		
 		GradeRequest request = new GradeRequest();
-		request.setLoginUsuarioAlvo(usuarioLogado.getLogin());
 		
 		Integer idInstituicao = usuarioLogado.getIdInstituicao();
         Long idUsuario = usuarioLogado.getId();
@@ -119,26 +173,27 @@ public class MainController {
         Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(idUsuario, idInstituicao);
         Integer idCoordenacao = coordenacao.getIdCoordenacao();
 		
-		var disponibilidades = disponibilidadeRepository.findDisponibilidadeByAnoSemestreInstituicaoCoordenacao(
+		List<Disponibilidade> disponibilidades = disponibilidadeRepository.findDisponibilidadeByAnoSemestreInstituicaoCoordenacao(
 				ano, semestre, idInstituicao, idCoordenacao);
+
 		request.setDisponibilidades(disponibilidades);
 		
-		var turmas = turmaRepository.findTurmasByCoordenacao(idCoordenacao);
+		List<Turma> turmas = turmaRepository.findTurmasByCoordenacao(idCoordenacao);
+
 		request.setTurmas(turmas);
 		
-		var matrizes = matrizRepository.findByCoordenacoesAnoSemestreInstituicao(
+		List<Matriz> matrizes = matrizRepository.findByCoordenacoesAnoSemestreInstituicao(
 				List.of(idCoordenacao), ano, semestre, idInstituicao);
+
 		request.setMatrizes(matrizes);
 		
-		var usuariosDisciplinas = usuarioDisciplinaRepository.findByCoordenacaoAndInstituicao(
+		List<UsuarioDisciplina> usuariosDisciplinas = usuarioDisciplinaRepository.findByCoordenacaoAndInstituicao(
 				idCoordenacao, idInstituicao);
+				
 		request.setUsuariosDisciplinas(usuariosDisciplinas);
+		request.setParametrosAlgoritmo(obterParametrosAlgoritmo());
 
-		logger.info("[DIAGNÓSTICO API] Coordenador: {} (Inst: {}, Coord: {})", usuarioLogado.getLogin(), idInstituicao, idCoordenacao);
-		logger.info("[DIAGNÓSTICO API] Encontradas {} disponibilidades no banco.", disponibilidades.size());
-		logger.info("[DIAGNÓSTICO API] Encontradas {} turmas no banco.", turmas.size());
-		logger.info("[DIAGNÓSTICO API] Encontradas {} matrizes no banco.", matrizes.size());
-		logger.info("[DIAGNÓSTICO API] Encontrados {} usuarios-disciplinas no banco.", usuariosDisciplinas.size());
+		
 		
 		GradeResponse resposta = sunnyClient.gerarGrade(request);
 		return ResponseEntity.ok(resposta);

@@ -5,7 +5,7 @@ import java.util.List;
 
 public record GradeResponse (
 		Integer geracaoMelhorGrade,
-        List<Grade> grade,
+        List<AlocacaoGrade> grade,
         List<String> conflitos,
         Integer qtdErros,
         Integer pontuacao,

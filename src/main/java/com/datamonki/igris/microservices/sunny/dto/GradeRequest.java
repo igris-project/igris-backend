@@ -4,6 +4,7 @@ import java.util.List;
 import com.datamonki.igris.academico.model.Disponibilidade;
 import com.datamonki.igris.academico.model.Matriz;
 import com.datamonki.igris.academico.model.Turma;
+import com.datamonki.igris.microservices.sunny.ParametrosAlgoritmo;
 import com.datamonki.igris.usuario.model.UsuarioDisciplina;
 
 import lombok.AllArgsConstructor;
@@ -22,5 +23,5 @@ public class GradeRequest {
     private List<Matriz> matrizes;
     private List<Turma> turmas;
     private List<UsuarioDisciplina> usuariosDisciplinas;
-    private String loginUsuarioAlvo;
+    private ParametrosAlgoritmo parametrosAlgoritmo;
 }
