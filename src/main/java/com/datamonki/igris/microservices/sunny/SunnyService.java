@@ -14,6 +14,7 @@ import com.datamonki.igris.academico.model.Turma;
 import com.datamonki.igris.academico.repository.DisponibilidadeRepository;
 import com.datamonki.igris.academico.repository.MatrizRepository;
 import com.datamonki.igris.academico.repository.TurmaRepository;
+import com.datamonki.igris.common.dynamicsetting.model.ConfigSistemaEnum;
 import com.datamonki.igris.common.dynamicsetting.service.ConfigSistemaService;
 import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.instituicao.service.CoordenacaoService;
@@ -84,28 +85,18 @@ public class SunnyService {
 	 * Método privado isolado no serviço para ler os parâmetros "sunny.*" do banco de dados.
 	 */
 	private ParametrosAlgoritmo obterParametrosAlgoritmo() {
-		Map<String, String> configsSunny = configSistemaService.getByPrefixo("sunny.");
+	    ParametrosAlgoritmo parametros = new ParametrosAlgoritmo();
+	    
+	    parametros.setTamanhoPopulacao(configSistemaService.get(ConfigSistemaEnum.SUNNY_TAMANHO_POPULACAO));
+	    parametros.setNumeroGeracoes(configSistemaService.get(ConfigSistemaEnum.SUNNY_NUMERO_GERACOES));
+	    parametros.setTaxaCrossover(configSistemaService.get(ConfigSistemaEnum.SUNNY_TAXA_CROSSOVER));
+	    parametros.setTaxaMutacao(configSistemaService.get(ConfigSistemaEnum.SUNNY_TAXA_MUTACAO));
+	    parametros.setTaxaElitismo(configSistemaService.get(ConfigSistemaEnum.SUNNY_TAXA_ELITISMO));
+	    parametros.setTamanhoTorneio(configSistemaService.get(ConfigSistemaEnum.SUNNY_TAMANHO_TORNEIO));
+	    parametros.setPenalidadeConflito(configSistemaService.get(ConfigSistemaEnum.SUNNY_PENALIDADE_CONFLITO));
+	    parametros.setPontuacaoBase(configSistemaService.get(ConfigSistemaEnum.SUNNY_PONTUACAO_BASE));
+	    parametros.setBonusDiversidade(configSistemaService.get(ConfigSistemaEnum.SUNNY_BONUS_DIVERSIDADE));
 
-		ParametrosAlgoritmo parametros = new ParametrosAlgoritmo();
-		parametros.setTamanhoPopulacao(configsSunny.containsKey("sunny.tamanho_populacao") 
-				? Integer.parseInt(configsSunny.get("sunny.tamanho_populacao")) : null);
-		parametros.setNumeroGeracoes(configsSunny.containsKey("sunny.numero_geracoes") 
-				? Integer.parseInt(configsSunny.get("sunny.numero_geracoes")) : null);
-		parametros.setTaxaCrossover(configsSunny.containsKey("sunny.taxa_crossover") 
-				? Double.parseDouble(configsSunny.get("sunny.taxa_crossover")) : null);
-		parametros.setTaxaMutacao(configsSunny.containsKey("sunny.taxa_mutacao") 
-				? Double.parseDouble(configsSunny.get("sunny.taxa_mutacao")) : null);
-		parametros.setTaxaElitismo(configsSunny.containsKey("sunny.taxa_elitismo") 
-				? Double.parseDouble(configsSunny.get("sunny.taxa_elitismo")) : null);
-		parametros.setTamanhoTorneio(configsSunny.containsKey("sunny.tamanho_torneio") 
-				? Integer.parseInt(configsSunny.get("sunny.tamanho_torneio")) : null);
-		parametros.setPenalidadeConflito(configsSunny.containsKey("sunny.penalidade_conflito") 
-				? Integer.parseInt(configsSunny.get("sunny.penalidade_conflito")) : null);
-		parametros.setPontuacaoBase(configsSunny.containsKey("sunny.pontuacao_base") 
-				? Integer.parseInt(configsSunny.get("sunny.pontuacao_base")) : null);
-		parametros.setBonusDiversidade(configsSunny.containsKey("sunny.bonus_diversidade") 
-				? Integer.parseInt(configsSunny.get("sunny.bonus_diversidade")) : null);
-
-		return parametros;
+	    return parametros;
 	}
 }
