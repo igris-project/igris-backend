@@ -1,4 +1,4 @@
-package com.datamonki.igris.security;
+package com.datamonki.igris.controller;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +22,7 @@ import com.datamonki.igris.common.exception.IdNotFoundException;
 import com.datamonki.igris.common.exception.ValidationException;
 import com.datamonki.igris.common.response.ApiErrorResponse;
 import com.datamonki.igris.common.response.ApiResponse;
+import com.datamonki.igris.security.JwtUtil;
 import com.datamonki.igris.security.dto.AuthRequestDto;
 import com.datamonki.igris.usuario.dto.SenhaDto;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;

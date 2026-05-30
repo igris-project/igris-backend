@@ -1,4 +1,4 @@
-package com.datamonki.igris.microservices.sunny.dto;
+package com.datamonki.igris.microservices.dto;
 
 import java.util.List;
 
