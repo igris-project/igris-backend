@@ -1,4 +1,4 @@
-package com.datamonki.igris.usuario.controller;
+package com.datamonki.igris.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

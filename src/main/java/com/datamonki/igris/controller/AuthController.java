@@ -1,4 +1,4 @@
-package com.datamonki.igris.security;
+package com.datamonki.igris.controller;
 
 import java.util.HashMap;
 import java.util.List;
@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.datamonki.igris.common.response.ApiErrorResponse;
 import com.datamonki.igris.common.response.ApiResponse;
+import com.datamonki.igris.security.JwtUtil;
 import com.datamonki.igris.security.dto.TrocaPerfilRequestDto;
 import com.datamonki.igris.usuario.dto.CurrentUserDto;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;

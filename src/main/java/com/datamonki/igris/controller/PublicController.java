@@ -1,4 +1,4 @@
-package com.datamonki.igris.security;
+package com.datamonki.igris.controller;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

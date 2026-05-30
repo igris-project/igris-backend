@@ -1,4 +1,4 @@
-package com.datamonki.igris.usuario.controller;
+package com.datamonki.igris.controller;
 
 import java.util.List;
 
