@@ -1,4 +1,4 @@
-package com.datamonki.igris.microservices.sunny;
+package com.datamonki.igris.microservices.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

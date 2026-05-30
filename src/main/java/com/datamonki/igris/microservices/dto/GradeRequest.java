@@ -1,10 +1,9 @@
-package com.datamonki.igris.microservices.sunny.dto;
+package com.datamonki.igris.microservices.dto;
 
 import java.util.List;
 import com.datamonki.igris.academico.model.Disponibilidade;
 import com.datamonki.igris.academico.model.Matriz;
 import com.datamonki.igris.academico.model.Turma;
-import com.datamonki.igris.microservices.sunny.ParametrosAlgoritmo;
 import com.datamonki.igris.usuario.model.UsuarioDisciplina;
 
 import lombok.AllArgsConstructor;

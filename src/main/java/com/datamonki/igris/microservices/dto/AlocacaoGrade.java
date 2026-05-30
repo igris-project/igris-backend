@@ -1,4 +1,4 @@
-package com.datamonki.igris.microservices.sunny.dto;
+package com.datamonki.igris.microservices.dto;
 
 import com.datamonki.igris.academico.model.Disponibilidade;
 import com.datamonki.igris.academico.model.Matriz;

@@ -29,6 +29,8 @@ import com.datamonki.igris.grade.model.Grade;
 import com.datamonki.igris.grade.service.GradeService;
 import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.instituicao.service.CoordenacaoService;
+import com.datamonki.igris.microservices.dto.GradeResponse;
+import com.datamonki.igris.microservices.sunny.SunnyService;
 import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
 import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
 import com.datamonki.igris.usuario.dto.UsuarioProfessorCompletoDto;
@@ -56,6 +58,9 @@ public class CoordenadorController {
 	private TurmaService turmaService;
 	@Autowired
 	private GradeService gradeService;
+
+	@Autowired
+	private SunnyService sunnyService;
 
 	private static final Logger logger = LoggerFactory.getLogger(CoordenadorController.class);
 
@@ -287,12 +292,9 @@ public class CoordenadorController {
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 
-
-
 	@GetMapping("/grade")
-	public ResponseEntity<ApiResponse<Grade>> getGradeDaMinhaCoordenacao(
-			@RequestParam Integer semestre, @RequestParam Integer ano,
-			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+	public ResponseEntity<ApiResponse<Grade>> getGradeDaMinhaCoordenacao(@RequestParam Integer semestre,
+			@RequestParam Integer ano, @AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
 
 		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(usuarioLogado.getId(),
 				usuarioLogado.getIdInstituicao());
@@ -300,8 +302,30 @@ public class CoordenadorController {
 		Grade grade = gradeService.getGradeAtiva(ano, semestre, usuarioLogado.getIdInstituicao(),
 				coordenacao.getIdCoordenacao());
 
-		ApiResponse<Grade> response = ApiResponse.success("Grade ativa do " + semestre + "° de "+ ano + " retornada com sucesso." , grade);
+		ApiResponse<Grade> response = ApiResponse
+				.success("Grade ativa do " + semestre + "° de " + ano + " retornada com sucesso.", grade);
 		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
+	// =========== Gerador de Grade (Sunny) ===========
+
+	/**
+	 * Aciona a geração automatizada de grade horária para a coordenação atual. URL:
+	 * POST /coordenador/gerar-grade/{ano}/{semestre}
+	 */
+	@PostMapping("/sunny/gerar-grade/{ano}/{semestre}")
+	public ResponseEntity<GradeResponse> gerarGradeCoordenador(@PathVariable Integer ano,
+			@PathVariable Integer semestre, @AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+
+		logger.info("Coordenador [{}] solicitou geração de grade para o período {}/{}", usuarioLogado.getUsername(),
+				ano, semestre);
+
+		// O controller apenas delega a execução e passa os dados extraídos do Token de
+		// segurança
+		GradeResponse resposta = sunnyService.gerarGradeParaCoordenador(ano, semestre, usuarioLogado.getId(),
+				usuarioLogado.getIdInstituicao());
+
+		return ResponseEntity.ok(resposta);
 	}
 
 }
