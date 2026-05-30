@@ -6,8 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import com.datamonki.igris.microservices.sunny.dto.GradeRequest;
-import com.datamonki.igris.microservices.sunny.dto.GradeResponse;
+import com.datamonki.igris.microservices.dto.GradeRequest;
+import com.datamonki.igris.microservices.dto.GradeResponse;
 
 
 

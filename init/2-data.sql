@@ -15,6 +15,33 @@ INSERT INTO config_sistema (campo, descricao, valor) VALUES
 ('sunny.pontuacao_base', 'Pontuação base para avaliação de soluções', '100'),
 ('sunny.bonus_diversidade', 'Bônus aplicado para diversidade de soluções', '20');
 
+
+
+-- Configurações do algoritmo Iron
+INSERT INTO config_sistema (campo, descricao, valor) VALUES
+('iron.tamanho_populacao', 'Tamanho da população do algoritmo Iron', '100'),
+('iron.numero_geracoes', 'Número de gerações do algoritmo Iron', '200'),
+('iron.taxa_crossover', 'Taxa de crossover do algoritmo Iron', '0.8'),
+('iron.taxa_mutacao', 'Taxa de mutação do algoritmo Iron', '0.05'),
+('iron.taxa_elitismo', 'Taxa de elitismo do algoritmo Iron', '0.1'),
+('iron.tamanho_torneio', 'Tamanho do torneio no algoritmo Iron', '5'),
+('iron.penalidade_conflito', 'Penalidade aplicada para conflitos na grade (Iron)', '10'),
+('iron.pontuacao_base', 'Pontuação base para avaliação de soluções (Iron)', '100'),
+('iron.bonus_diversidade', 'Bônus aplicado para diversidade de soluções (Iron)', '20');
+
+-- Configurações do algoritmo Beaver
+INSERT INTO config_sistema (campo, descricao, valor) VALUES
+('beaver.tamanho_populacao', 'Tamanho da população do algoritmo Beaver', '100'),
+('beaver.numero_geracoes', 'Número de gerações do algoritmo Beaver', '200'),
+('beaver.taxa_crossover', 'Taxa de crossover do algoritmo Beaver', '0.8'),
+('beaver.taxa_mutacao', 'Taxa de mutação do algoritmo Beaver', '0.05'),
+('beaver.taxa_elitismo', 'Taxa de elitismo do algoritmo Beaver', '0.1'),
+('beaver.tamanho_torneio', 'Tamanho do torneio no algoritmo Beaver', '5'),
+('beaver.penalidade_conflito', 'Penalidade aplicada para conflitos na grade (Beaver)', '10'),
+('beaver.pontuacao_base', 'Pontuação base para avaliação de soluções (Beaver)', '100'),
+('beaver.bonus_diversidade', 'Bônus aplicado para diversidade de soluções (Beaver)', '20');
+
+
 -- == Configurações gerais do sistema ==
 INSERT INTO config_sistema (campo, descricao, valor) VALUES
 ('sistema.limite_conexao', 'Limite de conexões simultâneas', '100'),

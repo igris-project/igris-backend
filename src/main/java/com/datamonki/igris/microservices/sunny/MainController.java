@@ -21,14 +21,15 @@ import com.datamonki.igris.academico.model.Turma;
 import com.datamonki.igris.academico.repository.DisponibilidadeRepository;
 import com.datamonki.igris.academico.repository.MatrizRepository;
 import com.datamonki.igris.academico.repository.TurmaRepository;
-import com.datamonki.igris.microservices.sunny.dto.GradeRequest;
-import com.datamonki.igris.microservices.sunny.dto.GradeResponse;
 import com.datamonki.igris.security.CustomUserDetailService;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
 import com.datamonki.igris.usuario.model.UsuarioDisciplina;
 import com.datamonki.igris.usuario.repository.UsuarioDisciplinaRepository;
 
 import com.datamonki.igris.instituicao.service.CoordenacaoService;
+import com.datamonki.igris.microservices.dto.GradeRequest;
+import com.datamonki.igris.microservices.dto.GradeResponse;
+import com.datamonki.igris.microservices.dto.ParametrosAlgoritmo;
 import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.common.dynamicsetting.service.ConfigSistemaService;
 
