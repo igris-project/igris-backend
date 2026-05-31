@@ -16,7 +16,6 @@ INSERT INTO config_sistema (campo, descricao, valor) VALUES
 ('sunny.bonus_diversidade', 'Bônus aplicado para diversidade de soluções', '20');
 
 
-
 -- Configurações do algoritmo Iron
 INSERT INTO config_sistema (campo, descricao, valor) VALUES
 ('iron.tamanho_populacao', 'Tamanho da população do algoritmo Iron', '100'),
@@ -29,17 +28,18 @@ INSERT INTO config_sistema (campo, descricao, valor) VALUES
 ('iron.pontuacao_base', 'Pontuação base para avaliação de soluções (Iron)', '100'),
 ('iron.bonus_diversidade', 'Bônus aplicado para diversidade de soluções (Iron)', '20');
 
--- Configurações do algoritmo Beaver
+
+-- Configurações do algoritmo Rocket
 INSERT INTO config_sistema (campo, descricao, valor) VALUES
-('beaver.tamanho_populacao', 'Tamanho da população do algoritmo Beaver', '100'),
-('beaver.numero_geracoes', 'Número de gerações do algoritmo Beaver', '200'),
-('beaver.taxa_crossover', 'Taxa de crossover do algoritmo Beaver', '0.8'),
-('beaver.taxa_mutacao', 'Taxa de mutação do algoritmo Beaver', '0.05'),
-('beaver.taxa_elitismo', 'Taxa de elitismo do algoritmo Beaver', '0.1'),
-('beaver.tamanho_torneio', 'Tamanho do torneio no algoritmo Beaver', '5'),
-('beaver.penalidade_conflito', 'Penalidade aplicada para conflitos na grade (Beaver)', '10'),
-('beaver.pontuacao_base', 'Pontuação base para avaliação de soluções (Beaver)', '100'),
-('beaver.bonus_diversidade', 'Bônus aplicado para diversidade de soluções (Beaver)', '20');
+('rocket.tamanho_populacao', 'Tamanho da população do algoritmo Rocket', '100'),
+('rocket.numero_geracoes', 'Número de gerações do algoritmo Rocket', '200'),
+('rocket.taxa_crossover', 'Taxa de crossover do algoritmo Rocket', '0.8'),
+('rocket.taxa_mutacao', 'Taxa de mutação do algoritmo Rocket', '0.05'),
+('rocket.taxa_elitismo', 'Taxa de elitismo do algoritmo Rocket', '0.1'),
+('rocket.tamanho_torneio', 'Tamanho do torneio no algoritmo Rocket', '5'),
+('rocket.penalidade_conflito', 'Penalidade aplicada para conflitos na grade (Rocket)', '10'),
+('rocket.pontuacao_base', 'Pontuação base para avaliação de soluções (Rocket)', '100'),
+('rocket.bonus_diversidade', 'Bônus aplicado para diversidade de soluções (Rocket)', '20');
 
 
 -- == Configurações gerais do sistema ==
