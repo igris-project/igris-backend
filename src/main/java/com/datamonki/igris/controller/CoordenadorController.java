@@ -31,6 +31,7 @@ import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.instituicao.service.CoordenacaoService;
 import com.datamonki.igris.microservices.dto.GradeResponse;
 import com.datamonki.igris.microservices.iron.IronService;
+import com.datamonki.igris.microservices.rocket.RocketService;
 import com.datamonki.igris.microservices.sunny.SunnyService;
 import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
 import com.datamonki.igris.usuario.dto.UsuarioOverViewDto;
@@ -63,7 +64,9 @@ public class CoordenadorController {
 	private SunnyService sunnyService;
 	@Autowired
 	private IronService ironService;
-
+	@Autowired
+	private RocketService rocketService;
+	
 	private static final Logger logger = LoggerFactory.getLogger(CoordenadorController.class);
 
 	// =========== Professor ===========
@@ -328,6 +331,7 @@ public class CoordenadorController {
 
 		return ResponseEntity.ok(resposta);
 	}
+
 	// =========== Gerador de Grade (Iron) ===========
 
 	/**
@@ -343,6 +347,26 @@ public class CoordenadorController {
 
 		// Delega a execução para o IronService passando os dados do token de segurança
 		GradeResponse resposta = ironService.gerarGradeParaCoordenador(ano, semestre, usuarioLogado.getId(),
+				usuarioLogado.getIdInstituicao());
+
+		return ResponseEntity.ok(resposta);
+	}
+
+	// =========== Gerador de Grade (Rocket) ===========
+	/**
+	 * Aciona a geração automatizada de grade horária utilizando o motor Rocket.
+	 * URL: POST /coordenador/rocket/gerar-grade/{ano}/{semestre}
+	 */
+	@PostMapping("/rocket/gerar-grade/{ano}/{semestre}")
+	public ResponseEntity<GradeResponse> gerarGradeCoordenadorRocket(@PathVariable Integer ano,
+			@PathVariable Integer semestre, @AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+
+		logger.info("Coordenador [{}] solicitou geração de grade via ROCKET para o período {}/{}",
+				usuarioLogado.getUsername(), ano, semestre);
+
+		// Delega a execução para o RocketService passando os dados do token de
+		// segurança
+		GradeResponse resposta = rocketService.gerarGradeParaCoordenador(ano, semestre, usuarioLogado.getId(),
 				usuarioLogado.getIdInstituicao());
 
 		return ResponseEntity.ok(resposta);

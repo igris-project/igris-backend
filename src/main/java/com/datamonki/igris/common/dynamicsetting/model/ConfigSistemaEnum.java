@@ -31,16 +31,16 @@ public enum ConfigSistemaEnum {
 	IRON_BONUS_DIVERSIDADE("iron.bonus_diversidade", Integer.class),
 	
 	
-	// Beaver
-	BEAVER_TAMANHO_POPULACAO("beaver.tamanho_populacao", Integer.class),
-	BEAVER_NUMERO_GERACOES("beaver.numero_geracoes", Integer.class),
-	BEAVER_TAXA_CROSSOVER("beaver.taxa_crossover", Double.class),
-	BEAVER_TAXA_MUTACAO("beaver.taxa_mutacao", Double.class),
-	BEAVER_TAXA_ELITISMO("beaver.taxa_elitismo", Double.class),
-	BEAVER_TAMANHO_TORNEIO("beaver.tamanho_torneio", Integer.class),
-	BEAVER_PENALIDADE_CONFLITO("beaver.penalidade_conflito", Integer.class),
-	BEAVER_PONTUACAO_BASE("beaver.pontuacao_base", Integer.class),
-	BEAVER_BONUS_DIVERSIDADE("beaver.bonus_diversidade", Integer.class),
+	// Rocket
+	ROCKET_TAMANHO_POPULACAO("rocket.tamanho_populacao", Integer.class),
+	ROCKET_NUMERO_GERACOES("rocket.numero_geracoes", Integer.class),
+	ROCKET_TAXA_CROSSOVER("rocket.taxa_crossover", Double.class),
+	ROCKET_TAXA_MUTACAO("rocket.taxa_mutacao", Double.class),
+	ROCKET_TAXA_ELITISMO("rocket.taxa_elitismo", Double.class),
+	ROCKET_TAMANHO_TORNEIO("rocket.tamanho_torneio", Integer.class),
+	ROCKET_PENALIDADE_CONFLITO("rocket.penalidade_conflito", Integer.class),
+	ROCKET_PONTUACAO_BASE("rocket.pontuacao_base", Integer.class),
+	ROCKET_BONUS_DIVERSIDADE("rocket.bonus_diversidade", Integer.class),
 	
 	
 	//Sistema
