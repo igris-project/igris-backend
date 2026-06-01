@@ -1,4 +1,4 @@
-package com.datamonki.igris.microservices.iron;
+package com.datamonki.igris.microservices.morpheus;
 
 import java.util.List;
 import java.util.Map;
@@ -25,12 +25,12 @@ import com.datamonki.igris.usuario.model.UsuarioDisciplina;
 import com.datamonki.igris.usuario.repository.UsuarioDisciplinaRepository;
 
 @Service
-public class IronService {
+public class MorpheusService {
 
-	private static final Logger logger = LoggerFactory.getLogger(IronService.class);
+	private static final Logger logger = LoggerFactory.getLogger(MorpheusService.class);
 
 	@Autowired
-	private IronClient ironClient;
+	private MorpheusClient morpheusClient;
 	@Autowired
 	private DisponibilidadeRepository disponibilidadeRepository;
 	@Autowired
@@ -46,11 +46,11 @@ public class IronService {
 
 	/**
 	 * Orquestra a busca de dados do coordenador e dispara a geração da grade no
-	 * Iron.
+	 * Morpheus.
 	 */
 	public GradeResponse gerarGradeParaCoordenador(Integer ano, Integer semestre, Long idUsuario,
 			Integer idInstituicao) {
-		logger.info("Iniciando montagem de payload para geração de grade via Iron. Coordenador ID: {}", idUsuario);
+		logger.info("Iniciando montagem de payload para geração de grade via Morpheus. Coordenador ID: {}", idUsuario);
 
 		// 1. Identifica a coordenação do usuário logado
 		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(idUsuario, idInstituicao);
@@ -74,33 +74,28 @@ public class IronService {
 				.findByCoordenacaoAndInstituicao(idCoordenacao, idInstituicao);
 		request.setUsuariosDisciplinas(usuariosDisciplinas);
 
-		// 3. Injeta as propriedades dinâmicas do algoritmo (usando o prefixo iron se
-		// aplicável)
+		// 3. Injeta as propriedades dinâmicas do algoritmo (usando o prefixo morpheus)
 		request.setParametrosAlgoritmo(obterParametrosAlgoritmo());
 
-		// 4. Consome o WebClient do Iron
-		return ironClient.gerarGrade(request);
+		// 4. Consome o WebClient do Morpheus
+		return morpheusClient.gerarGrade(request);
 	}
 
 	/**
 	 * Método privado isolado para ler os parâmetros do algoritmo do banco de dados.
-	 * Nota: Mantive o prefixo "sunny." idêntico ao outro service presumindo que
-	 * ambos compartilham a mesma tabela de chaves de configuração do algoritmo
-	 * genético. Se o Iron usar chaves próprias (ex: "iron.tamanho_populacao"),
-	 * basta alterar a string abaixo.
 	 */
 	private ParametrosAlgoritmo obterParametrosAlgoritmo() {
 		ParametrosAlgoritmo parametros = new ParametrosAlgoritmo();
 
-		parametros.setTamanhoPopulacao(configSistemaService.get(ConfigSistemaEnum.IRON_TAMANHO_POPULACAO));
-		parametros.setNumeroGeracoes(configSistemaService.get(ConfigSistemaEnum.IRON_NUMERO_GERACOES));
-		parametros.setTaxaCrossover(configSistemaService.get(ConfigSistemaEnum.IRON_TAXA_CROSSOVER));
-		parametros.setTaxaMutacao(configSistemaService.get(ConfigSistemaEnum.IRON_TAXA_MUTACAO));
-		parametros.setTaxaElitismo(configSistemaService.get(ConfigSistemaEnum.IRON_TAXA_ELITISMO));
-		parametros.setTamanhoTorneio(configSistemaService.get(ConfigSistemaEnum.IRON_TAMANHO_TORNEIO));
-		parametros.setPenalidadeConflito(configSistemaService.get(ConfigSistemaEnum.IRON_PENALIDADE_CONFLITO));
-		parametros.setPontuacaoBase(configSistemaService.get(ConfigSistemaEnum.IRON_PONTUACAO_BASE));
-		parametros.setBonusDiversidade(configSistemaService.get(ConfigSistemaEnum.IRON_BONUS_DIVERSIDADE));
+		parametros.setTamanhoPopulacao(configSistemaService.get(ConfigSistemaEnum.MORPHEUS_TAMANHO_POPULACAO));
+		parametros.setNumeroGeracoes(configSistemaService.get(ConfigSistemaEnum.MORPHEUS_NUMERO_GERACOES));
+		parametros.setTaxaCrossover(configSistemaService.get(ConfigSistemaEnum.MORPHEUS_TAXA_CROSSOVER));
+		parametros.setTaxaMutacao(configSistemaService.get(ConfigSistemaEnum.MORPHEUS_TAXA_MUTACAO));
+		parametros.setTaxaElitismo(configSistemaService.get(ConfigSistemaEnum.MORPHEUS_TAXA_ELITISMO));
+		parametros.setTamanhoTorneio(configSistemaService.get(ConfigSistemaEnum.MORPHEUS_TAMANHO_TORNEIO));
+		parametros.setPenalidadeConflito(configSistemaService.get(ConfigSistemaEnum.MORPHEUS_PENALIDADE_CONFLITO));
+		parametros.setPontuacaoBase(configSistemaService.get(ConfigSistemaEnum.MORPHEUS_PONTUACAO_BASE));
+		parametros.setBonusDiversidade(configSistemaService.get(ConfigSistemaEnum.MORPHEUS_BONUS_DIVERSIDADE));
 
 		return parametros;
 	}
