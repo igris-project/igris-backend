@@ -30,7 +30,7 @@ import com.datamonki.igris.grade.service.GradeService;
 import com.datamonki.igris.instituicao.model.Coordenacao;
 import com.datamonki.igris.instituicao.service.CoordenacaoService;
 import com.datamonki.igris.microservices.dto.GradeResponse;
-import com.datamonki.igris.microservices.iron.IronService;
+import com.datamonki.igris.microservices.morpheus.MorpheusService;
 import com.datamonki.igris.microservices.rocket.RocketService;
 import com.datamonki.igris.microservices.sunny.SunnyService;
 import com.datamonki.igris.usuario.dto.UsuarioComEmailDto;
@@ -63,7 +63,7 @@ public class CoordenadorController {
 	@Autowired
 	private SunnyService sunnyService;
 	@Autowired
-	private IronService ironService;
+	private MorpheusService morpheusService;
 	@Autowired
 	private RocketService rocketService;
 	
@@ -338,15 +338,15 @@ public class CoordenadorController {
 	 * Aciona a geração automatizada de grade horária utilizando o motor Iron. URL:
 	 * POST /coordenador/iron/gerar-grade/{ano}/{semestre}
 	 */
-	@PostMapping("/iron/gerar-grade/{ano}/{semestre}")
-	public ResponseEntity<GradeResponse> gerarGradeCoordenadorIron(@PathVariable Integer ano,
+	@PostMapping("/morpheus/gerar-grade/{ano}/{semestre}")
+	public ResponseEntity<GradeResponse> gerarGradeCoordenadorMorpheus(@PathVariable Integer ano,
 			@PathVariable Integer semestre, @AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
 
-		logger.info("Coordenador [{}] solicitou geração de grade via IRON para o período {}/{}",
+		logger.info("Coordenador [{}] solicitou geração de grade via Morpheus para o período {}/{}",
 				usuarioLogado.getUsername(), ano, semestre);
 
 		// Delega a execução para o IronService passando os dados do token de segurança
-		GradeResponse resposta = ironService.gerarGradeParaCoordenador(ano, semestre, usuarioLogado.getId(),
+		GradeResponse resposta = morpheusService.gerarGradeParaCoordenador(ano, semestre, usuarioLogado.getId(),
 				usuarioLogado.getIdInstituicao());
 
 		return ResponseEntity.ok(resposta);

@@ -16,17 +16,17 @@ INSERT INTO config_sistema (campo, descricao, valor) VALUES
 ('sunny.bonus_diversidade', 'Bônus aplicado para diversidade de soluções', '20');
 
 
--- Configurações do algoritmo Iron
+-- Configurações do algoritmo Morpheus
 INSERT INTO config_sistema (campo, descricao, valor) VALUES
-('iron.tamanho_populacao', 'Tamanho da população do algoritmo Iron', '100'),
-('iron.numero_geracoes', 'Número de gerações do algoritmo Iron', '200'),
-('iron.taxa_crossover', 'Taxa de crossover do algoritmo Iron', '0.8'),
-('iron.taxa_mutacao', 'Taxa de mutação do algoritmo Iron', '0.05'),
-('iron.taxa_elitismo', 'Taxa de elitismo do algoritmo Iron', '0.1'),
-('iron.tamanho_torneio', 'Tamanho do torneio no algoritmo Iron', '5'),
-('iron.penalidade_conflito', 'Penalidade aplicada para conflitos na grade (Iron)', '10'),
-('iron.pontuacao_base', 'Pontuação base para avaliação de soluções (Iron)', '100'),
-('iron.bonus_diversidade', 'Bônus aplicado para diversidade de soluções (Iron)', '20');
+('morpheus.tamanho_populacao', 'Tamanho da população do algoritmo Morpheus', '100'),
+('morpheus.numero_geracoes', 'Número de gerações do algoritmo Morpheus', '200'),
+('morpheus.taxa_crossover', 'Taxa de crossover do algoritmo Morpheus', '0.8'),
+('morpheus.taxa_mutacao', 'Taxa de mutação do algoritmo Morpheus', '0.05'),
+('morpheus.taxa_elitismo', 'Taxa de elitismo do algoritmo Morpheus', '0.1'),
+('morpheus.tamanho_torneio', 'Tamanho do torneio no algoritmo Morpheus', '5'),
+('morpheus.penalidade_conflito', 'Penalidade aplicada para conflitos na grade (Morpheus)', '10'),
+('morpheus.pontuacao_base', 'Pontuação base para avaliação de soluções (Morpheus)', '100'),
+('morpheus.bonus_diversidade', 'Bônus aplicado para diversidade de soluções (Morpheus)', '20');
 
 
 -- Configurações do algoritmo Rocket
