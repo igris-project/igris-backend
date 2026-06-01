@@ -1,4 +1,4 @@
-package com.datamonki.igris.microservices.iron;
+package com.datamonki.igris.microservices.morpheus;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -8,19 +8,19 @@ import com.datamonki.igris.microservices.dto.GradeRequest;
 import com.datamonki.igris.microservices.dto.GradeResponse;
 
 @Service
-public class IronClient {
+public class MorpheusClient {
 
     private final WebClient webClient;
 
-    public IronClient(@Value("${IRON_SERVICE_URL}") String ironUrl)  {
+    public MorpheusClient(@Value("${MORPHEUS_SERVICE_URL}") String morpheusUrl) {
         this.webClient = WebClient.builder()
-                                  .baseUrl(ironUrl) // ex.: http://localhost:8081
+                                  .baseUrl(morpheusUrl) // ex.: http://morpheus:8000
                                   .build();
     }
 
     public GradeResponse gerarGrade(GradeRequest request) {
         return webClient.post()
-                        .uri("/iron/grade/gerar") // caminho do endpoint iron
+                        .uri("/morpheus/grade/gerar") // caminho do endpoint morpheus
                         .bodyValue(request) // envia o DTO completo
                         .retrieve()
                         .bodyToMono(GradeResponse.class)
@@ -28,10 +28,10 @@ public class IronClient {
     }
     
 
-    // Novo método para acessar /home do iron
+    // Novo método para acessar /home do morpheus
     public String getHome() {
         return webClient.get()
-                        .uri("/iron") // endpoint home do iron
+                        .uri("/morpheus") // endpoint home do morpheus
                         .retrieve()
                         .bodyToMono(String.class)
                         .block();

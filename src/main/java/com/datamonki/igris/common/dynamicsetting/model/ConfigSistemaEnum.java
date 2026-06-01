@@ -19,17 +19,16 @@ public enum ConfigSistemaEnum {
 	SUNNY_PONTUACAO_BASE("sunny.pontuacao_base", Integer.class),
 	SUNNY_BONUS_DIVERSIDADE("sunny.bonus_diversidade", Integer.class),
 
-	// Iron
-	IRON_TAMANHO_POPULACAO("iron.tamanho_populacao", Integer.class),
-	IRON_NUMERO_GERACOES("iron.numero_geracoes", Integer.class),
-	IRON_TAXA_CROSSOVER("iron.taxa_crossover", Double.class),
-	IRON_TAXA_MUTACAO("iron.taxa_mutacao", Double.class),
-	IRON_TAXA_ELITISMO("iron.taxa_elitismo", Double.class),
-	IRON_TAMANHO_TORNEIO("iron.tamanho_torneio", Integer.class),
-	IRON_PENALIDADE_CONFLITO("iron.penalidade_conflito", Integer.class),
-	IRON_PONTUACAO_BASE("iron.pontuacao_base", Integer.class),
-	IRON_BONUS_DIVERSIDADE("iron.bonus_diversidade", Integer.class),
-	
+	// Morpheus
+	MORPHEUS_TAMANHO_POPULACAO("morpheus.tamanho_populacao", Integer.class),
+	MORPHEUS_NUMERO_GERACOES("morpheus.numero_geracoes", Integer.class),
+	MORPHEUS_TAXA_CROSSOVER("morpheus.taxa_crossover", Double.class),
+	MORPHEUS_TAXA_MUTACAO("morpheus.taxa_mutacao", Double.class),
+	MORPHEUS_TAXA_ELITISMO("morpheus.taxa_elitismo", Double.class),
+	MORPHEUS_TAMANHO_TORNEIO("morpheus.tamanho_torneio", Integer.class),
+	MORPHEUS_PENALIDADE_CONFLITO("morpheus.penalidade_conflito", Integer.class),
+	MORPHEUS_PONTUACAO_BASE("morpheus.pontuacao_base", Integer.class),
+	MORPHEUS_BONUS_DIVERSIDADE("morpheus.bonus_diversidade", Integer.class),
 	
 	// Rocket
 	ROCKET_TAMANHO_POPULACAO("rocket.tamanho_populacao", Integer.class),
@@ -48,7 +47,6 @@ public enum ConfigSistemaEnum {
 	SISTEMA_LIMITE_CONEXAO("sistema.limite_conexao", Integer.class),
 	SISTEMA_IDIOMA("sistema.idioma", String.class);
 
-	
 	private final String chave;
 	private final Class<?> tipo;
 
