@@ -25,7 +25,8 @@ public class SunnyClient {
     public SunnyClient(
             @Value("${SUNNY_SERVICE_URL}") String sunnyUrl,
             @Value("${MICROSERVICE_CONNECT_TIMEOUT_MS:10000}") Integer connectTimeoutMs,
-            @Value("${MICROSERVICE_READ_TIMEOUT_MINUTES:10}") Integer readTimeoutMinutes
+            @Value("${MICROSERVICE_READ_TIMEOUT_MINUTES:10}") Integer readTimeoutMinutes,
+            @Value("${MICROSERVICE_MAX_IN_MEMORY_SIZE_MB:10}") Integer maxInMemorySizeMb
     ) {
         this.readTimeoutMinutes = readTimeoutMinutes;
 
@@ -40,6 +41,8 @@ public class SunnyClient {
         this.webClient = WebClient.builder()
                 .baseUrl(sunnyUrl)
                 .clientConnector(new ReactorClientHttpConnector(httpClient))
+                .codecs(configurer -> configurer.defaultCodecs()
+                        .maxInMemorySize(maxInMemorySizeMb * 1024 * 1024))
                 .build();
     }
 
