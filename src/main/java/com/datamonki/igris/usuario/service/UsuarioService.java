@@ -16,14 +16,14 @@ public interface UsuarioService {
 
 	/**
 	 * Cria um usuário básico (sem perfil específico inicial, assume perfil COMUM via trigger).
-	 * @param usuarioDto DTO com login, nome e senha.
+	 * @param usuarioDto DTO com login, nome, apelido e senha.
 	 * @return A entidade Usuario criada.
 	 */
 	Usuario createUsuario(UsuarioDto usuarioDto);
 
 	/**
 	 * Cria um usuário já associando-o a um perfil e instituição específicos.
-	 * @param usuarioDto DTO com login, nome, senha e email.
+	 * @param usuarioDto DTO com login, nome, apelido, senha e email.
 	 * @param nomePerfil O enum do perfil a ser associado.
 	 * @param idInstituicao O ID da instituição.
 	 * @return A entidade Usuario criada.
@@ -79,7 +79,7 @@ public interface UsuarioService {
 	/**
 	 * Valida o token de cadastro de professor e cria o usuário professor.
 	 * @param token Token recebido no link.
-	 * @param usuarioProfessor DTO com os dados do novo professor (login, nome, senha, email).
+	 * @param usuarioProfessor DTO com os dados do novo professor (login, nome, apelido, senha, email).
 	 * @return Informações extraídas do token.
 	 */
 	InformacoesTokenDto validarTokenECadastrarProfessor(String token, UsuarioComEmailDto usuarioProfessor);

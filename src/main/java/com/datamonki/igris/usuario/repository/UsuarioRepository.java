@@ -85,6 +85,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 	    SELECT
 	        u.id_usuario,
 	        u.nome,
+	        u.apelido,
 	        up.email_usuario,
 	        d.id_disponibilidade,
 	        d.ano,

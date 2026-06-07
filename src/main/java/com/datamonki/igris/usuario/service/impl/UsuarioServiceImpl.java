@@ -82,14 +82,15 @@ public class UsuarioServiceImpl implements UsuarioService {
 	}
 
 	/**
-	 * Valida os dados básicos de um novo usuário (login, nome, senha).
+	 * Valida os dados básicos de um novo usuário (login, nome, apelido, senha).
 	 * Usado tanto para UsuarioDto quanto para UsuarioComEmailDto.
 	 * @param login O login (ou email) do usuário.
 	 * @param nome O nome do usuário.
+	 * @param apelido O apelido do usuário.
 	 * @param senha A senha em texto plano.
 	 * @throws ValidationException Se algum campo for inválido ou o login já existir.
 	 */
-	private void verificarNovoUsuario(String login, String nome, String senha) {
+	private void verificarNovoUsuario(String login, String nome, String apelido, String senha) {
 		List<String> messages = new ArrayList<>();
 
 		if (login == null || login.isBlank()) {
@@ -107,6 +108,12 @@ public class UsuarioServiceImpl implements UsuarioService {
 			messages.add("O campo nome está vazio.");
 		} else if (nome.length() < 3 || nome.length() > 255) {
 		    messages.add("O nome deve ter entre 3 e 255 caracteres.");
+		}
+
+		if (apelido == null || apelido.isBlank()) {
+			messages.add("O campo apelido está vazio.");
+		} else if (apelido.length() > 20) {
+			messages.add("O apelido deve ter no máximo 20 caracteres.");
 		}
 
 		if (senha == null || senha.isBlank()) {
@@ -134,11 +141,12 @@ public class UsuarioServiceImpl implements UsuarioService {
 	@Override
 	@Transactional
 	public Usuario createUsuario(UsuarioDto usuarioDto) {
-		verificarNovoUsuario(usuarioDto.login(), usuarioDto.nome(), usuarioDto.senha());
+		verificarNovoUsuario(usuarioDto.login(), usuarioDto.nome(), usuarioDto.apelido(), usuarioDto.senha());
 		String senhaCodificada = passwordEncoder.encode(usuarioDto.senha());
 		Usuario usuario = new Usuario();
 		usuario.setLogin(usuarioDto.login());
 		usuario.setNome(usuarioDto.nome());
+		usuario.setApelido(usuarioDto.apelido());
 		usuario.setSenha(senhaCodificada);
 		return usuarioRepository.save(usuario);
 	}
@@ -146,7 +154,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 	@Override
 	@Transactional
 	public Usuario createUsuarioComPerfil(UsuarioComEmailDto usuarioDto, PerfilEnum nomePerfil, Integer idInstituicao) {
-		verificarNovoUsuario(usuarioDto.login(), usuarioDto.nome(), usuarioDto.senha());
+		verificarNovoUsuario(usuarioDto.login(), usuarioDto.nome(), usuarioDto.apelido(), usuarioDto.senha());
 		Instituicao instituicao = instituicaoRepository.findById(idInstituicao)
 				.orElseThrow(() -> new IdNotFoundException("Instituicao não encontrada: " + idInstituicao));
 
@@ -154,6 +162,7 @@ public class UsuarioServiceImpl implements UsuarioService {
 		Usuario usuario = new Usuario();
 		usuario.setLogin(usuarioDto.login());
 		usuario.setNome(usuarioDto.nome());
+		usuario.setApelido(usuarioDto.apelido());
 		usuario.setSenha(senhaCodificada);
 		usuarioRepository.save(usuario);
 
@@ -377,34 +386,35 @@ public class UsuarioServiceImpl implements UsuarioService {
 		Object[] first = rows.get(0);
 		Long idUsuarioRetornado = ((Number) first[0]).longValue();
 		String nome = (String) first[1];
-		String email = (String) first[2];
+		String apelido = (String) first[2];
+		String email = (String) first[3];
 
 		Map<Integer, Disponibilidade> disponibilidadesMap = new LinkedHashMap<>();
 		Map<Integer, Disciplina> disciplinasMap = new LinkedHashMap<>();
 
 		for (Object[] row : rows) {
-			if (row[3] != null) {
-				Integer idDisp = ((Number) row[3]).intValue();
+			if (row[4] != null) {
+				Integer idDisp = ((Number) row[4]).intValue();
 				disponibilidadesMap.computeIfAbsent(idDisp, k -> {
 					Disponibilidade disp = new Disponibilidade();
 					disp.setIdDisponibilidade(idDisp);
-					disp.setAno((Integer) row[4]);
-					disp.setSemestre((Integer) row[5]);
-					if (row[6] != null) {
-						disp.setDiaSemana(new DiaSemana(((Number) row[6]).intValue(), (String) row[7]));
+					disp.setAno((Integer) row[5]);
+					disp.setSemestre((Integer) row[6]);
+					if (row[7] != null) {
+						disp.setDiaSemana(new DiaSemana(((Number) row[7]).intValue(), (String) row[8]));
 					}
-					if (row[8] != null) {
-						disp.setTurno(new Turno(((Number) row[8]).intValue(), (String) row[9]));
+					if (row[9] != null) {
+						disp.setTurno(new Turno(((Number) row[9]).intValue(), (String) row[10]));
 					}
 					return disp;
 				});
 			}
-			if (row[10] != null) {
-				Integer idDisc = ((Number) row[10]).intValue();
-				disciplinasMap.computeIfAbsent(idDisc, k -> new Disciplina(idDisc, (String) row[11]));
+			if (row[11] != null) {
+				Integer idDisc = ((Number) row[11]).intValue();
+				disciplinasMap.computeIfAbsent(idDisc, k -> new Disciplina(idDisc, (String) row[12]));
 			}
 		}
-		return new UsuarioProfessorCompletoDto(idUsuarioRetornado, email, nome,
+		return new UsuarioProfessorCompletoDto(idUsuarioRetornado, email, nome, apelido,
 		                                       new ArrayList<>(disponibilidadesMap.values()),
 				                               new ArrayList<>(disciplinasMap.values()));
 	}
