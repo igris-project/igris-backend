@@ -30,7 +30,7 @@ public class PublicUsuarioController {
 	/**
 	 * Endpoint público para criar um novo usuário básico.
 	 * O perfil padrão (ACESSO_COMUM) é associado via trigger no banco.
-	 * @param usuarioDto DTO com login, nome e senha.
+	 * @param usuarioDto DTO com login, nome, apelido e senha.
 	 * @return ResponseEntity com o usuário criado.
 	 */
 	@PostMapping
@@ -44,7 +44,7 @@ public class PublicUsuarioController {
 	/**
 	 * Endpoint público para registrar um professor usando um token de link válido.
 	 * @param token O token JWT recebido no link.
-	 * @param usuarioDto DTO com os dados do professor (login, nome, senha, email).
+	 * @param usuarioDto DTO com os dados do professor (login, nome, apelido, senha, email).
 	 * @return ResponseEntity com as informações do token (se bem-sucedido).
 	 */
 	@PostMapping("/link/cadastro-professor/{token}")

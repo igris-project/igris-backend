@@ -72,7 +72,7 @@ http://localhost:8080/api
 ```bash
 curl -X POST http://localhost:8080/api/public/usuarios \
   -H "Content-Type: application/json" \
-  -d '{"nome":"Maria","email":"maria@email.com","senha":"123456"}'
+  -d '{"login":"maria@email.com","nome":"Maria","apelido":"Maria","senha":"123456"}'
 ```
 
 ### Conceder Acesso ao Usuário via `curl`

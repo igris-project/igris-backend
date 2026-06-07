@@ -30,6 +30,9 @@ public class Usuario {
     
     @Column(name="nome")
     private String nome;
+
+    @Column(name = "apelido", nullable = false, length = 20)
+    private String apelido;
     
     @Column(name="senha") 
     @JsonIgnore

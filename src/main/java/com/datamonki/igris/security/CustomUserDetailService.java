@@ -89,6 +89,7 @@ public class CustomUserDetailService implements UserDetailsService {
                 usuario.getIdUsuario(),             
                 usuario.getLogin(),
                 usuario.getNome(),
+                usuario.getApelido(),
                 usuario.getSenha(),                
                 perfilInicialSelecionado.getPerfil().getNome(),
                 perfilInicialSelecionado.getInstituicao().getNome(),
