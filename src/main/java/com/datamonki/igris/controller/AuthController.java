@@ -107,6 +107,7 @@ public class AuthController {
             String novoToken = jwtUtil.generateToken(
                     login,
                     usuarioPerfil.getUsuario().getNome(),
+                    usuarioPerfil.getUsuario().getApelido(),
                     usuarioPerfil.getPerfil().getNome(),
                     usuarioPerfil.getInstituicao().getNome(),
                     usuarioPerfil.getInstituicao().getIdInstituicao(),

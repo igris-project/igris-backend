@@ -70,6 +70,7 @@ public class PublicAuthController {
             String token = jwtUtil.generateToken(
                     userDetails.getUsername(),         
                     userDetails.getNome(),
+                    userDetails.getApelido(),
                     userDetails.getPerfilAtivo(),
                     userDetails.getInstituicaoAtiva(),
                     userDetails.getIdInstituicao(),

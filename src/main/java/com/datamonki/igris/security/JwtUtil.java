@@ -42,6 +42,7 @@ public class JwtUtil {
      * Gera um token JWT com as informações do usuário.
      * @param login O login do usuário (subject).
      * @param nome O nome do usuário.
+     * @param apelido O apelido do usuário.
      * @param perfil O perfil ativo.
      * @param nomeInstituicao O nome da instituição ativa.
      * @param idInstituicao O ID da instituição ativa.
@@ -49,11 +50,12 @@ public class JwtUtil {
      * @param email O email do usuário.
      * @return O token JWT gerado.
      */
-    public String generateToken(String login, String nome, String perfil, String nomeInstituicao, Integer idInstituicao,
-            Long id, String email) {
+    public String generateToken(String login, String nome, String apelido, String perfil, String nomeInstituicao,
+            Integer idInstituicao, Long id, String email) {
         return Jwts.builder()
                 .setSubject(login)
                 .claim("nome", nome)
+                .claim("apelido", apelido)
                 .claim("perfil", perfil)
                 .claim("instituicao", nomeInstituicao)
                 .claim("idInstituicao", idInstituicao)

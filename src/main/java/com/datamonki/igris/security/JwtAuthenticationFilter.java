@@ -70,6 +70,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 				// 5. Se válido, extrai as claims e cria o UserDetails
 				try {
 					String nome = jwtUtil.extractClaim(token, "nome", String.class);
+					String apelido = jwtUtil.extractClaim(token, "apelido", String.class);
 					String perfil = jwtUtil.extractClaim(token, "perfil", String.class);
 					String instituicao = jwtUtil.extractClaim(token, "instituicao", String.class);
 					Integer idInstituicao = jwtUtil.extractClaim(token, "idInstituicao", Integer.class);
@@ -77,7 +78,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 					String email = jwtUtil.extractClaim(token, "email", String.class);
 
 					// Cria o objeto UserDetails (UsuarioSecurityDto)
-					UsuarioSecurityDto userDetails = new UsuarioSecurityDto(id, username, nome, "", perfil, instituicao,
+					UsuarioSecurityDto userDetails = new UsuarioSecurityDto(id, username, nome, apelido, "", perfil, instituicao,
 							idInstituicao, email, false);
 
 					// Cria o objeto Authentication

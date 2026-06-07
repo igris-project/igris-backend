@@ -21,6 +21,7 @@ public class UsuarioSecurityDto implements UserDetails {
 	private Long id;
     private String login;
     private String nome;
+    private String apelido;
     private String senha;
     private String perfilAtivo;
     private String instituicaoAtiva;

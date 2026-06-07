@@ -67,9 +67,9 @@ ON CONFLICT (id_coordenacao) DO NOTHING;
 -- =========================
 -- USUARIO
 -- =========================
-INSERT INTO usuario (id_usuario, nome, login, senha) VALUES
-(1, 'Professor 1', 'prof1', '123'),
-(2, 'Professor 2', 'prof2', '123')
+INSERT INTO usuario (id_usuario, nome, apelido, login, senha) VALUES
+(1, 'Professor 1', 'Prof 1', 'prof1', '123'),
+(2, 'Professor 2', 'Prof 2', 'prof2', '123')
 ON CONFLICT (id_usuario) DO NOTHING;
 
 -- =========================

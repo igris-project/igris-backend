@@ -1,5 +1,5 @@
 package com.datamonki.igris.usuario.dto;
 
-public record UsuarioDto(String login, String nome, String senha) {
+public record UsuarioDto(String login, String nome, String apelido, String senha) {
 
 }
