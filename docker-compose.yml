@@ -28,6 +28,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: 123456
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SUNNY_SERVICE_URL: http://sunny-service:8081
+      MICROSERVICE_MAX_IN_MEMORY_SIZE_MB: ${MICROSERVICE_MAX_IN_MEMORY_SIZE_MB:-10}
     networks:
       - igris-network
 
