@@ -25,7 +25,7 @@ public class FeedbackController {
     private FeedbackService feedbackService;
 
     @PostMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR', 'ACESSO_PROFESSOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_INSTITUICAO', 'ACESSO_COORDENADOR', 'ACESSO_PROFESSOR')")
     public ResponseEntity<Object> create(@RequestBody FeedbackDto feedbackDto) {
         Feedback feedback = feedbackService.create(feedbackDto);
 
@@ -35,27 +35,23 @@ public class FeedbackController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_MASTER', 'ACESSO_COORDENADOR')")
     public ResponseEntity<Object> getById(@PathVariable Integer id) {
         Feedback feedback = feedbackService.getById(id);
-
         ApiResponse<Feedback> response = ApiResponse.success("Feedback encontrado com sucesso", feedback);
-
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_MASTER', 'ACESSO_COORDENADOR')")
     public ResponseEntity<Object> getAll() {
         List<Feedback> feedbacks = feedbackService.getAll();
-
         ApiResponse<List<Feedback>> response = ApiResponse.success("Feedbacks encontrados com sucesso", feedbacks);
-
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_MASTER', 'ACESSO_COORDENADOR')")
     public ResponseEntity<Object> deleteById(@PathVariable Integer id) {
         Feedback feedback = feedbackService.deleteById(id);
 
@@ -65,17 +61,15 @@ public class FeedbackController {
     }
 
     @DeleteMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_MASTER')")
     public ResponseEntity<Object> deleteAll() {
         List<Feedback> feedbacks = feedbackService.deleteAll();
-
         ApiResponse<List<Feedback>> response = ApiResponse.success("Feedbacks deletados com sucesso", feedbacks);
-
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_MASTER', 'ACESSO_COORDENADOR')")
     public ResponseEntity<Object> update(@PathVariable Integer id, @RequestBody FeedbackDto feedbackDto) {
         Feedback feedback = feedbackService.update(id, feedbackDto);
 
@@ -85,18 +79,16 @@ public class FeedbackController {
     }
 
     @GetMapping("/usuario/{idUsuario}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_MASTER', 'ACESSO_COORDENADOR')")
     public ResponseEntity<Object> getByIdUsuario(@PathVariable Long idUsuario) {
         List<Feedback> feedbacks = feedbackService.getByIdUsuario(idUsuario);
-
         ApiResponse<List<Feedback>> response = ApiResponse.success("Feedbacks encontrados com sucesso", feedbacks);
-
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     // Endpoints para categorias
     @GetMapping("/categorias")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_MASTER', 'ACESSO_COORDENADOR', 'ACESSO_PROFESSOR')")
     public ResponseEntity<Object> getAllCategorias() {
         List<CategoriaFeedback> categorias = feedbackService.getAllCategorias();
 
@@ -106,12 +98,10 @@ public class FeedbackController {
     }
 
     @PostMapping("/categorias")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_MASTER')")
     public ResponseEntity<Object> createCategoria(@RequestBody CategoriaFeedbackDto categoriaDto) {
         CategoriaFeedback categoria = feedbackService.createCategoria(categoriaDto);
-
         ApiResponse<CategoriaFeedback> response = ApiResponse.success("Categoria criada com sucesso", categoria);
-
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

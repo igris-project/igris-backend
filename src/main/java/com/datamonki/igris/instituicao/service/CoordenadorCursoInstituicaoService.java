@@ -35,6 +35,14 @@ public interface CoordenadorCursoInstituicaoService {
     List<CoordenadorCursoInstituicao> getVinculosByInstituicaoId(Integer idInstituicao);
 
     /**
+     * Lista vínculos de um usuário em uma instituição.
+     * @param idUsuario ID do usuário.
+     * @param idInstituicao ID da instituição.
+     * @return Lista de entidades CoordenadorCursoInstituicao.
+     */
+    List<CoordenadorCursoInstituicao> getVinculosByUsuarioIdAndInstituicaoId(Long idUsuario, Integer idInstituicao);
+
+    /**
      * Deleta um vínculo pelo seu ID.
      * @param id ID do vínculo.
      * @return A entidade CoordenadorCursoInstituicao que foi deletada.

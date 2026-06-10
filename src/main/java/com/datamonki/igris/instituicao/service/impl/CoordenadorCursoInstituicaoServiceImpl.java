@@ -113,6 +113,17 @@ public class CoordenadorCursoInstituicaoServiceImpl implements CoordenadorCursoI
     }
 
     @Override
+    public List<CoordenadorCursoInstituicao> getVinculosByUsuarioIdAndInstituicaoId(Long idUsuario, Integer idInstituicao) {
+        if (!instituicaoRepository.existsById(idInstituicao)) {
+             throw new IdNotFoundException("Instituição com o ID " + idInstituicao + " não encontrada");
+        }
+        if (!usuarioRepository.existsById(idUsuario)) {
+             throw new IdNotFoundException("Usuário com o ID " + idUsuario + " não encontrado");
+        }
+        return coordenadorCursoInstituicaoRepository.findByUsuarioIdAndInstituicaoId(idUsuario, idInstituicao);
+    }
+
+    @Override
     @Transactional
     public CoordenadorCursoInstituicao deleteVinculoById(Integer id) {
          verificarIdVinculo(id);

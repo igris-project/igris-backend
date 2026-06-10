@@ -1,5 +1,6 @@
 package com.datamonki.igris.instituicao.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -29,4 +30,15 @@ public interface CoordenacaoRepository extends JpaRepository<Coordenacao, Intege
 		        @Param("idUsuario") Long idUsuario,
 		        @Param("idInstituicao") Integer idInstituicao
 		);
+		
+	/**
+	 * Busca todas as coordenações que têm alguma ligação com a instituição
+	 * (através de coordenador_curso_instituicao ou coordenacao_vinculo).
+	 */
+	@Query("SELECT DISTINCT c FROM Coordenacao c " +
+	       "LEFT JOIN CoordenadorCursoInstituicao cci ON cci.coordenacao = c " +
+	       "LEFT JOIN CoordenacaoVinculo cv ON cv.coordenacao = c " +
+	       "WHERE (cci.instituicao.idInstituicao = :idInstituicao) " +
+	       "   OR (cv.instituicao.idInstituicao = :idInstituicao)")
+	List<Coordenacao> findCoordenacoesByInstituicao(@Param("idInstituicao") Integer idInstituicao);
 }

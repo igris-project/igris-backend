@@ -22,8 +22,6 @@ import com.datamonki.igris.common.response.ApiErrorResponse;
 import com.datamonki.igris.common.response.ApiResponse;
 import com.datamonki.igris.security.JwtUtil;
 import com.datamonki.igris.security.dto.TrocaPerfilRequestDto;
-import com.datamonki.igris.usuario.dto.CurrentUserDto;
-import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
 import com.datamonki.igris.usuario.model.UsuarioPerfil;
 import com.datamonki.igris.usuario.repository.UsuarioPerfilRepository;
 

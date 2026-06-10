@@ -292,7 +292,7 @@ BEGIN
     )
     VALUES (
         NEW.id_usuario,   -- pega o id do usuário recém criado
-        4,                -- id do perfil default (ACESSO_COMUM)
+        5,                -- id do perfil default (ACESSO_COMUM)
         1,                -- id da instituição default (GRADE MAKER)
         NEW.login,        -- usa o login como email (ou ajuste se tiver outro campo)
         TRUE              -- status ativo

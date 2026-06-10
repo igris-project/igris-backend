@@ -41,7 +41,7 @@ public interface UsuarioPerfilRepository extends JpaRepository<UsuarioPerfil, In
 	 * @return Lista de UsuarioPerfil ativos (não-comuns).
 	 */
 	@Query("SELECT up FROM UsuarioPerfil up " + "WHERE up.usuario.login = :login " + "AND up.ativo = true "
-			+ "AND up.perfil.idPerfil != 4")
+			+ "AND up.perfil.idPerfil != 5")
 	List<UsuarioPerfil> findPerfisAtivosByUsuarioLogin(@Param("login") String login);
 
 	/**

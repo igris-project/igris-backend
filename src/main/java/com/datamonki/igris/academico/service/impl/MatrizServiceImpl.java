@@ -171,27 +171,40 @@ public class MatrizServiceImpl implements MatrizService {
         // Valida se o coordenador pode mexer nesta turma
         idCoordenacao.ifPresent(coordId -> verificarAcessoCoordenador(idTurma, coordId));
 
-        // 1. Limpa a grade antiga da turma E CHAMA O FLUSH (Adeus fantasma!)
         List<Matriz> antigas = matrizRepository.findByTurmaIdTurma(idTurma);
-        if (!antigas.isEmpty()) {
-            matrizRepository.deleteAll(antigas);
+        List<Integer> novasIds = dtos.stream().map(MatrizDto::idDisciplina).toList();
+
+        // 1. Remove apenas as disciplinas que não estão mais na nova grade
+        List<Matriz> paraRemover = antigas.stream()
+                .filter(m -> !novasIds.contains(m.getDisciplina().getIdDisciplina()))
+                .toList();
+
+        if (!paraRemover.isEmpty()) {
+            matrizRepository.deleteAll(paraRemover);
             matrizRepository.flush(); 
         }
 
-        // 2. Prepara e salva a grade nova
+        // 2. Prepara e salva apenas as disciplinas novas
+        List<Integer> antigasIds = antigas.stream().map(m -> m.getDisciplina().getIdDisciplina()).toList();
         List<Matriz> novasMatrizes = new ArrayList<>();
-        Turma turmaRef = turmaRepository.getReferenceById(idTurma); // Pega a referência para economizar query
+        Turma turmaRef = turmaRepository.getReferenceById(idTurma);
 
         for (MatrizDto dto : dtos) {
-            // Valida se a disciplina existe
-            verificarIdDisciplina(dto.idDisciplina());
+            if (!antigasIds.contains(dto.idDisciplina())) {
+                verificarIdDisciplina(dto.idDisciplina());
 
-            Matriz matriz = new Matriz();
-            matriz.setTurma(turmaRef);
-            matriz.setDisciplina(disciplinaRepository.getReferenceById(dto.idDisciplina()));
-            novasMatrizes.add(matriz);
+                Matriz matriz = new Matriz();
+                matriz.setTurma(turmaRef);
+                matriz.setDisciplina(disciplinaRepository.getReferenceById(dto.idDisciplina()));
+                novasMatrizes.add(matriz);
+            }
         }
 
-        return matrizRepository.saveAll(novasMatrizes);
+        if (!novasMatrizes.isEmpty()) {
+            matrizRepository.saveAll(novasMatrizes);
+            matrizRepository.flush();
+        }
+
+        return matrizRepository.findByTurmaIdTurma(idTurma);
     }
 }

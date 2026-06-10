@@ -17,6 +17,9 @@ public class AlocacaoGradeServiceImpl implements AlocacaoGradeService {
     public List<AlocacaoGrade> getAlocacoesUsuarioByAnoSemestre(Integer ano, Integer semestre, Integer idInstituicao, Long idUsuario) {
         List<AlocacaoGrade> alocacoes = alocacaoRepository.findAlocacoesByUsuarioAnoSemestre(idUsuario, ano, semestre, idInstituicao);
         return alocacoes;
+    }
 
+    public List<AlocacaoGrade> getAlocacoesAtivasDoUsuario(Integer idInstituicao, Long idUsuario) {
+        return alocacaoRepository.findAlocacoesAtivasByUsuarioEInstituicao(idUsuario, idInstituicao);
     }
 }

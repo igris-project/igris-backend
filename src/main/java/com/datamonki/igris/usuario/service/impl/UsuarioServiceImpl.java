@@ -441,12 +441,18 @@ public class UsuarioServiceImpl implements UsuarioService {
 	}
 
 	@Override
-    public boolean verificarSenhaPadrao(Long idUsuario) {
-        Usuario usuario = usuarioRepository.findById(idUsuario)
-                .orElseThrow(() -> new IdNotFoundException("Usuário não encontrado: " + idUsuario));
-        
-        // Compara a hash do banco com a palavra "mudar123"
-        return passwordEncoder.matches("mudar123", usuario.getSenha());
-    }
-}
+	public boolean verificarSenhaPadrao(Long idUsuario) {
+		Usuario usuario = usuarioRepository.findById(idUsuario).orElseThrow(
+				() -> new IdNotFoundException("Usuário de ID: " + idUsuario + " não foi encontrado no banco de dados."));
+		return passwordEncoder.matches("mudar123", usuario.getSenha());
+	}
 
+	@Override
+	@Transactional
+	public Usuario deleteUsuarioById(Long idUsuario) {
+		Usuario usuario = usuarioRepository.findById(idUsuario).orElseThrow(
+				() -> new IdNotFoundException("Usuário não encontrado: " + idUsuario));
+		usuarioRepository.delete(usuario);
+		return usuario;
+	}
+}

@@ -11,5 +11,6 @@ import java.util.List;
 public interface AlocacaoGradeService {
 
     List<AlocacaoGrade> getAlocacoesUsuarioByAnoSemestre(Integer ano, Integer semestre, Integer idInstituicao, Long idUsuario);
+    List<AlocacaoGrade> getAlocacoesAtivasDoUsuario(Integer idInstituicao, Long idUsuario);
 
 }

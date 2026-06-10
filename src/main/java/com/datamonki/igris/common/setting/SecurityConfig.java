@@ -59,11 +59,12 @@ public class SecurityConfig {
                  .requestMatchers(HttpMethod.GET, "/auth/perfis-disponiveis").authenticated()
                  .requestMatchers(HttpMethod.POST,"/usuario/trocar-senha").authenticated() // Usuário trocando a própria senha
 
-                // Endpoints específicos por Autoridade (Perfil) - @PreAuthorize nos controllers é preferível para granularidade
-                 // .requestMatchers("/admin/**").hasAuthority("ACESSO_ADMIN")
-                 // .requestMatchers("/coordenador/**").hasAuthority("ACESSO_COORDENADOR")
-                 // .requestMatchers("/professor/**").hasAuthority("ACESSO_PROFESSOR")
-                 // .requestMatchers("/usuario/**").authenticated() // Ações genéricas do usuário
+                // Endpoints específicos por Autoridade (Perfil) - Camada adicional de segurança
+                 .requestMatchers("/adm-instituicao/**").hasAuthority("ACESSO_INSTITUICAO")
+                 .requestMatchers("/adm-desenvolvedor/**").hasAuthority("ACESSO_MASTER")
+                 .requestMatchers("/coordenador/**").hasAuthority("ACESSO_COORDENADOR")
+                 .requestMatchers("/professor/**").hasAuthority("ACESSO_PROFESSOR")
+                 .requestMatchers("/usuario/**").authenticated() // Ações genéricas do usuário
 
                 // Qualquer outra requisição DEVE ser autenticada
                 .anyRequest().authenticated()
@@ -87,23 +88,34 @@ public class SecurityConfig {
 
     /**
      * Define a configuração de CORS para a aplicação.
-     * Permite requisições do front-end local (localhost:3000).
+     * Permite origens de desenvolvimento e a URL do frontend configurada via env.
      * @return A fonte de configuração CORS.
      */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
-        if (FRONTEND_URL == null || FRONTEND_URL.isEmpty()) {
-            FRONTEND_URL = "http://127.0.0.1:3000"; // Valor padrão se a variável de ambiente não estiver definida
+        CorsConfiguration configuration = new CorsConfiguration();
+
+        // Origens fixas de desenvolvimento local
+        // Nota: "localhost" e "127.0.0.1" são origens DIFERENTES para o browser/CORS
+        configuration.addAllowedOrigin("http://localhost:3000");
+        configuration.addAllowedOrigin("http://127.0.0.1:3000");
+        configuration.addAllowedOrigin("http://localhost:5173");
+        configuration.addAllowedOrigin("http://127.0.0.1:5173");
+
+        // Origem configurável via variável de ambiente (produção / outros ambientes)
+        if (FRONTEND_URL != null && !FRONTEND_URL.isEmpty()
+                && !FRONTEND_URL.equals("http://localhost:3000")
+                && !FRONTEND_URL.equals("http://127.0.0.1:3000")) {
+            configuration.addAllowedOrigin(FRONTEND_URL);
         }
 
-        CorsConfiguration configuration = new CorsConfiguration();
-        configuration.addAllowedOrigin(FRONTEND_URL); // Permitir origem do front-end
-        configuration.addAllowedMethod("*"); // Permitir todos os métodos HTTP
-        configuration.addAllowedHeader("*"); // Permitir todos os cabeçalhos
-        configuration.setAllowCredentials(true); // Permitir envio de cookies
+        configuration.addAllowedMethod("*");
+        configuration.addAllowedHeader("*");
+        configuration.setAllowCredentials(true);
+        configuration.addExposedHeader("Set-Cookie");
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration); // Aplicar a configuração a todos os paths (/**)
+        source.registerCorsConfiguration("/**", configuration);
         return source;
     }
 

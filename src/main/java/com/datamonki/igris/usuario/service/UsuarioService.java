@@ -142,4 +142,11 @@ public interface UsuarioService {
 	 * @return true se a senha for a padrão, false caso contrário.
 	 */
 	boolean verificarSenhaPadrao(Long idUsuario);
+
+	/**
+	 * Deleta um usuário por ID.
+	 * @param idUsuario ID do usuário.
+	 * @return O usuário deletado.
+	 */
+	Usuario deleteUsuarioById(Long idUsuario);
 }
