@@ -125,4 +125,8 @@ public interface UsuarioPerfilRepository extends JpaRepository<UsuarioPerfil, In
 			                      @Param("idInstituicao") Integer idInstituicao,
 			                      @Param("ativo") boolean ativo);
 
+	@Query("SELECT up FROM UsuarioPerfil up JOIN FETCH up.usuario u JOIN FETCH up.perfil p WHERE up.instituicao.idInstituicao = :idInstituicao")
+	List<UsuarioPerfil> findComUsuarioEPerfilByInstituicaoId(@Param("idInstituicao") Integer idInstituicao);
+
+	List<UsuarioPerfil> findByUsuarioIdUsuarioAndInstituicaoIdInstituicao(Long idUsuario, Integer idInstituicao);
 }

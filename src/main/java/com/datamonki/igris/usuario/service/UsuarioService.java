@@ -11,6 +11,8 @@ import com.datamonki.igris.usuario.dto.UsuarioProfessorCompletoDto;
 import com.datamonki.igris.usuario.dto.UsuarioTrocaSenhaDto;
 import com.datamonki.igris.usuario.model.PerfilEnum;
 import com.datamonki.igris.usuario.model.Usuario;
+import com.datamonki.igris.usuario.dto.UsuarioGeralDto;
+import java.util.Map;
 
 public interface UsuarioService {
 
@@ -149,4 +151,14 @@ public interface UsuarioService {
 	 * @return O usuário deletado.
 	 */
 	Usuario deleteUsuarioById(Long idUsuario);
+
+	/**
+	 * Retorna todos os usuários de uma instituição, agrupados pelo nome do perfil.
+	 */
+	Map<String, List<UsuarioGeralDto>> getUsuariosAgrupadosPorInstituicao(Integer idInstituicao);
+
+	/**
+	 * Sincroniza os perfis de um usuário em uma instituição.
+	 */
+	void sincronizarPerfisUsuario(Long idUsuario, Integer idInstituicao, List<String> perfisDesejados);
 }

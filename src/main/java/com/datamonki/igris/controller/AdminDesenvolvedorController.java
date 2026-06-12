@@ -19,6 +19,10 @@ import com.datamonki.igris.common.dynamicsetting.model.ConfigSistemaEnum;
 import com.datamonki.igris.common.dynamicsetting.service.ConfigSistemaService;
 import com.datamonki.igris.common.response.ApiResponse;
 import com.datamonki.igris.usuario.dto.UsuarioSecurityDto;
+import com.datamonki.igris.usuario.dto.UsuarioGeralDto;
+import com.datamonki.igris.usuario.dto.CreateUsuarioMasterDto;
+import com.datamonki.igris.usuario.dto.SincronizarPerfisDto;
+import com.datamonki.igris.usuario.model.PerfilEnum;
 
 import com.datamonki.igris.instituicao.service.InstituicaoService;
 import com.datamonki.igris.instituicao.model.Instituicao;
@@ -135,6 +139,33 @@ public class AdminDesenvolvedorController {
     public ResponseEntity<ApiResponse<Usuario>> deleteUsuario(@PathVariable Long id) {
         Usuario usuario = usuarioService.deleteUsuarioById(id);
         return ResponseEntity.ok(ApiResponse.success("Usuário deletado com sucesso", usuario));
+    }
+
+    @GetMapping("/instituicao/{id}/usuarios")
+    public ResponseEntity<ApiResponse<Map<String, List<UsuarioGeralDto>>>> getUsuariosPorInstituicao(@PathVariable Integer id) {
+        Map<String, List<UsuarioGeralDto>> agrupados = usuarioService.getUsuariosAgrupadosPorInstituicao(id);
+        return ResponseEntity.ok(ApiResponse.success("Usuários agrupados recuperados com sucesso", agrupados));
+    }
+
+    @PostMapping("/instituicao/{id}/usuarios")
+    public ResponseEntity<ApiResponse<Usuario>> createUsuarioMaster(@PathVariable Integer id, @RequestBody CreateUsuarioMasterDto dto) {
+        // Cria o DTO com a senha fixa
+        UsuarioComEmailDto usuarioDto = new UsuarioComEmailDto(
+                dto.login(), dto.nome(), dto.apelido(), "mudar123", dto.email()
+        );
+        PerfilEnum perfilEnum = PerfilEnum.valueOf(dto.perfil());
+        
+        Usuario usuario = usuarioService.createUsuarioComPerfil(usuarioDto, perfilEnum, id);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Usuário criado com sucesso", usuario));
+    }
+
+    @PutMapping("/instituicao/{id}/usuarios/{idUsuario}/perfis")
+    public ResponseEntity<ApiResponse<Void>> sincronizarPerfis(
+            @PathVariable Integer id,
+            @PathVariable Long idUsuario,
+            @RequestBody SincronizarPerfisDto dto) {
+        usuarioService.sincronizarPerfisUsuario(idUsuario, id, dto.perfis());
+        return ResponseEntity.ok(ApiResponse.success("Perfis sincronizados com sucesso", null));
     }
 
     // =========== Curso (Catálogo Global) ===========

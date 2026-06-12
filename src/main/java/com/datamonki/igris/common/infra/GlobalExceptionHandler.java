@@ -21,8 +21,19 @@ import com.datamonki.igris.common.response.ApiErrorResponse;
 import io.jsonwebtoken.JwtException;
 import jakarta.persistence.EntityNotFoundException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @ControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    // Tratamento para requisições abortadas pelo cliente (ex: React AbortController)
+    @ExceptionHandler(org.apache.catalina.connector.ClientAbortException.class)
+    public void handleClientAbortException(org.apache.catalina.connector.ClientAbortException e) {
+        logger.warn("Conexão abortada pelo cliente (ClientAbortException). O processo foi interrompido silenciosamente.");
+    }
 
     // Tratar o caso do "Endpoint não encontrado" (404)
     @ExceptionHandler(NoHandlerFoundException.class)
