@@ -20,10 +20,12 @@ public interface CoordenacaoRepository extends JpaRepository<Coordenacao, Intege
 	@Query(value = """
 		    SELECT c.*
 		    FROM coordenacao c
-		    INNER JOIN coordenador_curso_instituicao cci
-		        ON cci.id_coordenacao = c.id_coordenacao
-		    WHERE cci.id_usuario = :idUsuario
-		      AND cci.id_instituicao = :idInstituicao
+		    LEFT JOIN coordenador_curso_instituicao cci
+		        ON cci.id_coordenacao = c.id_coordenacao AND cci.id_usuario = :idUsuario AND cci.id_instituicao = :idInstituicao
+		    LEFT JOIN coordenacao_vinculo cv
+		        ON cv.id_coordenacao = c.id_coordenacao AND cv.id_usuario = :idUsuario AND cv.id_instituicao = :idInstituicao AND cv.prioridade = 2
+		    WHERE cci.id_coordenador_curso_instituicao IS NOT NULL
+		       OR cv.id_coordenacao_vinculo IS NOT NULL
 		    LIMIT 1 
 		""", nativeQuery = true)
 		Optional<Coordenacao> findCoordenacaoByIdUsuarioAndInstituicao(

@@ -25,7 +25,7 @@ public class FeedbackController {
     private FeedbackService feedbackService;
 
     @PostMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_INSTITUICAO', 'ACESSO_COORDENADOR', 'ACESSO_PROFESSOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_MASTER', 'ACESSO_INSTITUICAO', 'ACESSO_COORDENADOR', 'ACESSO_PROFESSOR')")
     public ResponseEntity<Object> create(@RequestBody FeedbackDto feedbackDto) {
         Feedback feedback = feedbackService.create(feedbackDto);
 
