@@ -42,6 +42,7 @@ import com.datamonki.igris.usuario.model.Perfil;
 import com.datamonki.igris.usuario.model.PerfilEnum;
 import com.datamonki.igris.usuario.model.Usuario;
 import com.datamonki.igris.usuario.model.UsuarioPerfil;
+import com.datamonki.igris.usuario.dto.UsuarioGeralDto;
 import com.datamonki.igris.usuario.repository.PerfilRepository;
 import com.datamonki.igris.usuario.repository.UsuarioPerfilRepository;
 import com.datamonki.igris.usuario.repository.UsuarioRepository;
@@ -441,12 +442,95 @@ public class UsuarioServiceImpl implements UsuarioService {
 	}
 
 	@Override
-    public boolean verificarSenhaPadrao(Long idUsuario) {
-        Usuario usuario = usuarioRepository.findById(idUsuario)
-                .orElseThrow(() -> new IdNotFoundException("Usuário não encontrado: " + idUsuario));
-        
-        // Compara a hash do banco com a palavra "mudar123"
-        return passwordEncoder.matches("mudar123", usuario.getSenha());
-    }
-}
+	public boolean verificarSenhaPadrao(Long idUsuario) {
+		Usuario usuario = usuarioRepository.findById(idUsuario).orElseThrow(
+				() -> new IdNotFoundException("Usuário de ID: " + idUsuario + " não foi encontrado no banco de dados."));
+		return passwordEncoder.matches("mudar123", usuario.getSenha());
+	}
 
+	@Override
+	@Transactional
+	public Usuario deleteUsuarioById(Long idUsuario) {
+		Usuario usuario = usuarioRepository.findById(idUsuario).orElseThrow(
+				() -> new IdNotFoundException("Usuário não encontrado: " + idUsuario));
+		usuarioRepository.delete(usuario);
+		return usuario;
+	}
+
+	@Override
+	public Map<String, List<UsuarioGeralDto>> getUsuariosAgrupadosPorInstituicao(Integer idInstituicao) {
+		List<UsuarioPerfil> perfis = usuarioPerfilRepository.findComUsuarioEPerfilByInstituicaoId(idInstituicao);
+		return perfis.stream().collect(
+				Collectors.groupingBy(
+						up -> up.getPerfil().getNome(),
+						Collectors.mapping(
+								up -> new UsuarioGeralDto(
+										up.getUsuario().getIdUsuario(),
+										up.getUsuario().getLogin(),
+										up.getUsuario().getNome(),
+										up.getEmailUsuario(),
+										"", // telefone no est disponvel no BD
+										up.getAtivo() != null ? up.getAtivo() : false
+								),
+								Collectors.toList()
+						)
+				)
+		);
+	}
+
+	@Override
+	@Transactional
+	public void sincronizarPerfisUsuario(Long idUsuario, Integer idInstituicao, List<String> perfisDesejados) {
+		Usuario usuario = usuarioRepository.findById(idUsuario)
+				.orElseThrow(() -> new IdNotFoundException("Usuário não encontrado: " + idUsuario));
+		Instituicao instituicao = instituicaoRepository.findById(idInstituicao)
+				.orElseThrow(() -> new IdNotFoundException("Instituição não encontrada: " + idInstituicao));
+
+		List<UsuarioPerfil> perfisAtuais = usuarioPerfilRepository
+				.findByUsuarioIdUsuarioAndInstituicaoIdInstituicao(idUsuario, idInstituicao);
+
+		// Inativar os que não estão na lista
+		for (UsuarioPerfil up : perfisAtuais) {
+			if (!perfisDesejados.contains(up.getPerfil().getNome())) {
+				up.setAtivo(false);
+				usuarioPerfilRepository.save(up);
+			} else {
+				// Reativar os que estão na lista e estavam inativos
+				if (!up.getAtivo()) {
+					up.setAtivo(true);
+					usuarioPerfilRepository.save(up);
+				}
+			}
+		}
+
+		// Criar os novos que ainda não existem
+		for (String nomePerfil : perfisDesejados) {
+			boolean exists = perfisAtuais.stream()
+					.anyMatch(up -> up.getPerfil().getNome().equals(nomePerfil));
+			
+			if (!exists) {
+				Perfil perfil = perfilRepository.findByNome(nomePerfil)
+						.orElseThrow(() -> new IdNotFoundException("Perfil não encontrado: " + nomePerfil));
+				
+				UsuarioPerfil novoUp = new UsuarioPerfil();
+				novoUp.setUsuario(usuario);
+				novoUp.setPerfil(perfil);
+				novoUp.setInstituicao(instituicao);
+				novoUp.setAtivo(true);
+				
+				// Tentar pegar o email de algum vínculo existente para replicar, se possível
+				String emailReplicado = usuario.getLogin();
+				if (!perfisAtuais.isEmpty()) {
+					for(UsuarioPerfil p : perfisAtuais) {
+						if (p.getEmailUsuario() != null) {
+							emailReplicado = p.getEmailUsuario();
+							break;
+						}
+					}
+				}
+				novoUp.setEmailUsuario(emailReplicado);
+				usuarioPerfilRepository.save(novoUp);
+			}
+		}
+	}
+}

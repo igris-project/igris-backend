@@ -64,10 +64,11 @@ INSERT INTO dia_semana (id_dia_semana, descricao) VALUES
 (7, 'Sábado');
 
 INSERT INTO perfil (id_perfil, nome, descricao) VALUES
-(1, 'ACESSO_ADMIN', 'Perfil com acesso de administrador, pode gerenciar todo o sistema.'),
+(1, 'ACESSO_INSTITUICAO', 'Perfil com acesso de administrador da instituição, gerencia coordenadores, cursos e turmas.'),
 (2, 'ACESSO_COORDENADOR', 'Perfil de coordenador, com permissões de gerenciamento de cursos, turmas e professor'),
 (3, 'ACESSO_PROFESSOR', 'Perfil de professor, com permissões de preencher disponibilidades e consultar grades aprovadas'),
-(4, 'ACESSO_COMUM', 'Perfil default dos novos usuários da aplicação só podendo ver páginas básicas');
+(4, 'ACESSO_MASTER', 'Perfil de desenvolvedor do sistema'),
+(5, 'ACESSO_COMUM', 'Perfil default dos novos usuários da aplicação só podendo ver páginas básicas');
 
 INSERT INTO config_faculdade (campo, descricao) VALUES
 ('peso_conflito_dia_seguinte', 'Penalidade aplicada ao professor com aulas em dias consecutivos'),
@@ -97,9 +98,35 @@ INSERT INTO usuario (id_usuario, nome, apelido, login, senha) VALUES
 (5, 'João Victor Vieira Matos', 'Victor', 'joao.victor', 'default');
 
 INSERT INTO usuario_perfil (id_usuario, id_perfil, id_instituicao, email_usuario, ativo) VALUES
+-- Admin Igris na Instituicao 1 (GRADE MAKER)
+(1, 1, 1, 'admin.igris@udf.edu.br', true),
+(1, 2, 1, 'admin.igris@udf.edu.br', true),
+(1, 3, 1, 'admin.igris@udf.edu.br', true),
+(1, 4, 1, 'admin.igris@udf.edu.br', true),
+-- Admin Igris na Instituicao 2 (UDF)
 (1, 1, 2, 'admin.igris@udf.edu.br', true),
 (1, 2, 2, 'admin.igris@udf.edu.br', true),
 (1, 3, 2, 'admin.igris@udf.edu.br', true),
+(1, 4, 2, 'admin.igris@udf.edu.br', true),
+(1, 5, 2, 'admin.igris@udf.edu.br', true),
+-- Admin Igris na Instituicao 3 (IESB)
+(1, 1, 3, 'admin.igris@udf.edu.br', true),
+(1, 2, 3, 'admin.igris@udf.edu.br', true),
+(1, 3, 3, 'admin.igris@udf.edu.br', true),
+(1, 4, 3, 'admin.igris@udf.edu.br', true),
+(1, 5, 3, 'admin.igris@udf.edu.br', true),
+-- Admin Igris na Instituicao 4 (UNB - Inativo)
+(1, 1, 4, 'admin.igris@udf.edu.br', true),
+(1, 2, 4, 'admin.igris@udf.edu.br', true),
+(1, 3, 4, 'admin.igris@udf.edu.br', true),
+(1, 4, 4, 'admin.igris@udf.edu.br', true),
+(1, 5, 4, 'admin.igris@udf.edu.br', true),
+-- Admin Igris na Instituicao 5 (UNICEUB)
+(1, 1, 5, 'admin.igris@udf.edu.br', true),
+(1, 2, 5, 'admin.igris@udf.edu.br', true),
+(1, 3, 5, 'admin.igris@udf.edu.br', true),
+(1, 4, 5, 'admin.igris@udf.edu.br', true),
+(1, 5, 5, 'admin.igris@udf.edu.br', true),
 (2, 1, 1, 'weslleywilker10@gmail.com', true),
 (3, 1, 1, 'joaoboasorte1579@gmail.com', true),
 (4, 1, 1, 'ab13022004@gmail.com', true),

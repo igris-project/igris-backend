@@ -135,7 +135,7 @@ public class MainController {
 	 * Endpoint de Admin. Recebe todos os parâmetros, o que está correto.
 	 * Apenas adiciona o @AuthenticationPrincipal.
 	 */
-	@PreAuthorize("hasAnyAuthority('ACESSO_ADMIN')")
+	@PreAuthorize("hasAnyAuthority('ACESSO_INSTITUICAO')")
 	@PostMapping("/gerar-grade/admin/{ano}/{semestre}/{idInstituicao}")
 	public ResponseEntity<GradeResponse> gerarGradeAdmin(
 			@PathVariable Integer ano, @PathVariable Integer semestre,

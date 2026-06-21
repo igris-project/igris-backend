@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -56,7 +56,7 @@ public class ConfigSistemaServiceImpl implements ConfigSistemaService {
 	public Map<String, String> getByPrefixo(String prefixo) {
 		List<ConfigSistema> lista = configSistemaRepository.findByCampoStartingWith(prefixo);
 
-		Map<String, String> map = new HashMap<>();
+		Map<String, String> map = new LinkedHashMap<>();
 
 		for (ConfigSistema c : lista) {
 			map.put(c.getCampo(), c.getValor());
@@ -107,7 +107,8 @@ public class ConfigSistemaServiceImpl implements ConfigSistemaService {
 	@Override
 	public Map<String, String> getAllAsMap() {
 		return configSistemaRepository.findAll().stream()
-				.collect(Collectors.toMap(ConfigSistema::getCampo, ConfigSistema::getValor));
+				.collect(Collectors.toMap(ConfigSistema::getCampo, ConfigSistema::getValor,
+						(v1, v2) -> v1, LinkedHashMap::new));
 	}
 
 	@Override
@@ -115,7 +116,14 @@ public class ConfigSistemaServiceImpl implements ConfigSistemaService {
 
 		List<ConfigSistema> configs = configSistemaRepository.findAll();
 
-		Map<String, Object> resultado = new HashMap<>();
+		// Ordena a lista com base na ordem definida no ConfigSistemaEnum
+		configs.sort((c1, c2) -> {
+			ConfigSistemaEnum e1 = ConfigSistemaEnum.encontrarEnumPorChave(c1.getCampo());
+			ConfigSistemaEnum e2 = ConfigSistemaEnum.encontrarEnumPorChave(c2.getCampo());
+			return Integer.compare(e1.ordinal(), e2.ordinal());
+		});
+
+		Map<String, Object> resultado = new LinkedHashMap<>();
 
 		for (ConfigSistema config : configs) {
 

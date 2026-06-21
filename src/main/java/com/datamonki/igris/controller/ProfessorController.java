@@ -4,8 +4,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import com.datamonki.igris.grade.model.AlocacaoGrade;
-import com.datamonki.igris.grade.model.Grade;
 import com.datamonki.igris.grade.service.AlocacaoGradeService;
+import com.datamonki.igris.academico.service.MatrizService;
+import com.datamonki.igris.academico.model.Matriz;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -37,21 +38,31 @@ public class ProfessorController {
 	private final DisponibilidadeService disponibilidadeService;
 	private final UsuarioDisciplinaService usuarioDisciplinaService;
 	private final UsuarioService usuarioService;
+	private final MatrizService matrizService;
 	private AlocacaoGradeService alocacaoGradeService;
 
 	@Autowired
 	public ProfessorController(DisponibilidadeService disponibilidadeService,
 	                           UsuarioDisciplinaService usuarioDisciplinaService,
-	                           UsuarioService usuarioService, AlocacaoGradeService alocacaoGradeService) {
+	                           UsuarioService usuarioService, AlocacaoGradeService alocacaoGradeService,
+	                           MatrizService matrizService) {
 		this.disponibilidadeService = disponibilidadeService;
 		this.usuarioDisciplinaService = usuarioDisciplinaService;
 		this.usuarioService = usuarioService;
 		this.alocacaoGradeService = alocacaoGradeService;
+		this.matrizService = matrizService;
 	}
 
 
 
 
+
+	@GetMapping("/matrizes")
+	public ResponseEntity<Object> getAllMatrizes() {
+		List<Matriz> matrizes = matrizService.getAllMatrizes();
+		ApiResponse<List<Matriz>> response = ApiResponse.successForList("Matrizes encontradas com sucesso", matrizes);
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
 
 	// ================== Disponibilidade ==================
 
@@ -171,7 +182,17 @@ public class ProfessorController {
 			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
 		List<AlocacaoGrade> alocacoes =  alocacaoGradeService.getAlocacoesUsuarioByAnoSemestre(ano, semestre, usuarioLogado.getIdInstituicao(), usuarioLogado.getId());
 		ApiResponse<List<AlocacaoGrade>> response = new ApiResponse.Builder<List<AlocacaoGrade>>(
-				HttpStatus.OK.value(), "Preferências de disciplina encontradas com sucesso").data(alocacoes).build();
+				HttpStatus.OK.value(), "Horários encontrados com sucesso").data(alocacoes).build();
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
+	@GetMapping("/minha-grade-ativa")
+	public ResponseEntity<ApiResponse<List<AlocacaoGrade>>> buscarMinhaGradeAtiva(
+			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+		List<AlocacaoGrade> alocacoes = alocacaoGradeService.getAlocacoesAtivasDoUsuario(
+				usuarioLogado.getIdInstituicao(), usuarioLogado.getId());
+		ApiResponse<List<AlocacaoGrade>> response = new ApiResponse.Builder<List<AlocacaoGrade>>(
+				HttpStatus.OK.value(), "Grade ativa encontrada com sucesso").data(alocacoes).build();
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 

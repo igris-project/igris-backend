@@ -1,5 +1,6 @@
 package com.datamonki.igris.instituicao.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,14 +20,27 @@ public interface CoordenacaoRepository extends JpaRepository<Coordenacao, Intege
 	@Query(value = """
 		    SELECT c.*
 		    FROM coordenacao c
-		    INNER JOIN coordenador_curso_instituicao cci
-		        ON cci.id_coordenacao = c.id_coordenacao
-		    WHERE cci.id_usuario = :idUsuario
-		      AND cci.id_instituicao = :idInstituicao
+		    LEFT JOIN coordenador_curso_instituicao cci
+		        ON cci.id_coordenacao = c.id_coordenacao AND cci.id_usuario = :idUsuario AND cci.id_instituicao = :idInstituicao
+		    LEFT JOIN coordenacao_vinculo cv
+		        ON cv.id_coordenacao = c.id_coordenacao AND cv.id_usuario = :idUsuario AND cv.id_instituicao = :idInstituicao AND cv.prioridade = 2
+		    WHERE cci.id_coordenador_curso_instituicao IS NOT NULL
+		       OR cv.id_coordenacao_vinculo IS NOT NULL
 		    LIMIT 1 
 		""", nativeQuery = true)
 		Optional<Coordenacao> findCoordenacaoByIdUsuarioAndInstituicao(
 		        @Param("idUsuario") Long idUsuario,
 		        @Param("idInstituicao") Integer idInstituicao
 		);
+		
+	/**
+	 * Busca todas as coordenações que têm alguma ligação com a instituição
+	 * (através de coordenador_curso_instituicao ou coordenacao_vinculo).
+	 */
+	@Query("SELECT DISTINCT c FROM Coordenacao c " +
+	       "LEFT JOIN CoordenadorCursoInstituicao cci ON cci.coordenacao = c " +
+	       "LEFT JOIN CoordenacaoVinculo cv ON cv.coordenacao = c " +
+	       "WHERE (cci.instituicao.idInstituicao = :idInstituicao) " +
+	       "   OR (cv.instituicao.idInstituicao = :idInstituicao)")
+	List<Coordenacao> findCoordenacoesByInstituicao(@Param("idInstituicao") Integer idInstituicao);
 }

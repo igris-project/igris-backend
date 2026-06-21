@@ -64,17 +64,25 @@ public class CustomUserDetailService implements UserDetailsService {
         UsuarioPerfil perfilInicialSelecionado = null;
 
         if (!perfisAtivos.isEmpty()) {
-            Optional<UsuarioPerfil> perfilComumAtivo = perfisAtivos.stream()
+            Optional<UsuarioPerfil> perfilMaster = perfisAtivos.stream()
+                .filter(up -> PerfilEnum.ACESSO_MASTER.getNome().equals(up.getPerfil().getNome()))
+                .findFirst();
+
+            Optional<UsuarioPerfil> perfilComum = perfisAtivos.stream()
                 .filter(up -> PerfilEnum.ACESSO_COMUM.getNome().equals(up.getPerfil().getNome()))
                 .findFirst();
 
-            if (perfilComumAtivo.isPresent()) {
-                perfilInicialSelecionado = perfilComumAtivo.get();
+            if (perfilMaster.isPresent()) {
+                perfilInicialSelecionado = perfilMaster.get();
+                logger.info("Usuário {} logando com perfil inicial MASTER: {} na instituição {}",
+                             login, perfilInicialSelecionado.getPerfil().getNome(), perfilInicialSelecionado.getInstituicao().getNome());
+            } else if (perfilComum.isPresent()) {
+                perfilInicialSelecionado = perfilComum.get();
                 logger.info("Usuário {} logando com perfil inicial padrão (ACESSO_COMUM): {} na instituição {}",
                              login, perfilInicialSelecionado.getPerfil().getNome(), perfilInicialSelecionado.getInstituicao().getNome());
             } else {
                 perfilInicialSelecionado = perfisAtivos.get(0);
-                 logger.info("Usuário {} logando com o primeiro perfil ativo encontrado (não é ACESSO_COMUM): {} na instituição {}",
+                 logger.info("Usuário {} logando com o primeiro perfil ativo encontrado (não é master nem comum): {} na instituição {}",
                              login, perfilInicialSelecionado.getPerfil().getNome(), perfilInicialSelecionado.getInstituicao().getNome());
             }
         } else {
