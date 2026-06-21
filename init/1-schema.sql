@@ -216,15 +216,15 @@ CREATE TABLE feedback_categoria (
 
 CREATE TABLE coordenacao_vinculo (
     id_coordenacao_vinculo SERIAL PRIMARY KEY,
-    id_usuario BIGINT NOT NULL,
+    id_usuario BIGINT,
     id_coordenacao INTEGER NOT NULL,
     id_instituicao INTEGER NOT NULL,
-    prioridade INTEGER NOT NULL DEFAULT 1,
+    prioridade INTEGER NOT NULL DEFAULT 1, -- 0: Generico, 1: Professor, 2: Coordenador
     CONSTRAINT uq_uci UNIQUE (id_usuario, id_coordenacao, id_instituicao),
     CONSTRAINT fk_uci_usuario      FOREIGN KEY (id_usuario)     REFERENCES usuario(id_usuario) ON DELETE CASCADE,
     CONSTRAINT fk_uci_coordenacao  FOREIGN KEY (id_coordenacao) REFERENCES coordenacao(id_coordenacao) ON DELETE CASCADE,
     CONSTRAINT fk_uci_instituicao  FOREIGN KEY (id_instituicao) REFERENCES instituicao(id_instituicao) ON DELETE CASCADE,
-    CONSTRAINT ck_uci_prioridade CHECK (prioridade >= 1)
+    CONSTRAINT ck_uci_prioridade CHECK (prioridade >= 0)
 );
 
 
@@ -292,7 +292,7 @@ BEGIN
     )
     VALUES (
         NEW.id_usuario,   -- pega o id do usuário recém criado
-        4,                -- id do perfil default (ACESSO_COMUM)
+        5,                -- id do perfil default (ACESSO_COMUM)
         1,                -- id da instituição default (GRADE MAKER)
         NEW.login,        -- usa o login como email (ou ajuste se tiver outro campo)
         TRUE              -- status ativo

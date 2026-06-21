@@ -150,6 +150,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 			JOIN CoordenacaoVinculo cv ON cv.usuario.idUsuario = u.idUsuario
 			WHERE p.nome = 'ACESSO_PROFESSOR'
 			AND up.ativo = true
+			AND cv.prioridade = 1
 			AND cv.coordenacao.idCoordenacao = :idCoordenacao
 			AND cv.instituicao.idInstituicao = :idInstituicao
 			""")
@@ -170,6 +171,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 			JOIN CoordenacaoVinculo cv ON cv.usuario.idUsuario = u.idUsuario
 			WHERE p.nome = 'ACESSO_PROFESSOR'
 			AND up.ativo = true
+			AND cv.prioridade = 1
 			AND cv.coordenacao.idCoordenacao IN :idsCoordenacao
 			AND cv.instituicao.idInstituicao = :idInstituicao
 			""")

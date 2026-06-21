@@ -36,7 +36,7 @@ public class UsuarioDisciplinaController {
      * @return ResponseEntity com o vínculo criado.
      */
     @PostMapping("/admin-coordenador")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_INSTITUICAO', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse<UsuarioDisciplina>> createVinculo(@RequestBody UsuarioDisciplinaDto dto) {
         UsuarioDisciplina usuarioDisciplina = usuarioDisciplinaService.createVinculo(dto);
         ApiResponse<UsuarioDisciplina> response = new ApiResponse.Builder<UsuarioDisciplina>(HttpStatus.CREATED.value(), "Vínculo usuário-disciplina criado com sucesso").data(usuarioDisciplina).build();
@@ -49,7 +49,7 @@ public class UsuarioDisciplinaController {
      * @return ResponseEntity com a lista de vínculos criados.
      */
     @PostMapping("/admin-coordenador/lista")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_INSTITUICAO', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> createAllVinculosCoordenador(@RequestBody List<UsuarioDisciplinaDto> dtos) {
         List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.createAllVinculosByCoordenador(dtos);
         ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.CREATED.value(), "Vínculos de disciplina salvos com sucesso").data(usuarioDisciplinas).build();
@@ -95,7 +95,7 @@ public class UsuarioDisciplinaController {
      * @return ResponseEntity com a lista de todos os vínculos.
      */
     @GetMapping
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_INSTITUICAO', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> getAllVinculos() {
         List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.getAllVinculos();
         ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Vínculos encontrados com sucesso").data(usuarioDisciplinas).build();
@@ -108,7 +108,7 @@ public class UsuarioDisciplinaController {
      * @return ResponseEntity com o vínculo encontrado.
      */
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_INSTITUICAO', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse<UsuarioDisciplina>> getVinculoById(@PathVariable Integer id) {
         UsuarioDisciplina usuarioDisciplina = usuarioDisciplinaService.getVinculoById(id);
         ApiResponse<UsuarioDisciplina> response = new ApiResponse.Builder<UsuarioDisciplina>(HttpStatus.OK.value(), "Vínculo encontrado com sucesso").data(usuarioDisciplina).build();
@@ -121,7 +121,7 @@ public class UsuarioDisciplinaController {
      * @return ResponseEntity com a lista de vínculos do usuário.
      */
     @GetMapping("/usuario")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_INSTITUICAO', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> getVinculosByUsuarioId(@RequestParam Long idUsuario) {
         List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.getVinculosByUsuarioId(idUsuario);
         ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Vínculos encontrados para o usuário").data(usuarioDisciplinas).build();
@@ -146,7 +146,7 @@ public class UsuarioDisciplinaController {
      * @return ResponseEntity com a lista de vínculos deletados.
      */
     @DeleteMapping
-    @PreAuthorize("hasAuthority('ACESSO_ADMIN')")
+    @PreAuthorize("hasAuthority('ACESSO_INSTITUICAO')")
     public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> deleteAllVinculos() {
         List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.deleteAllVinculos();
         ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Todos os vínculos usuário-disciplina foram deletados").data(usuarioDisciplinas).build();
@@ -159,7 +159,7 @@ public class UsuarioDisciplinaController {
      * @return ResponseEntity com o vínculo deletado.
      */
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_INSTITUICAO', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse<UsuarioDisciplina>> deleteVinculoById(@PathVariable Integer id) {
         UsuarioDisciplina usuarioDisciplina = usuarioDisciplinaService.deleteVinculoById(id);
         ApiResponse<UsuarioDisciplina> response = new ApiResponse.Builder<UsuarioDisciplina>(HttpStatus.OK.value(), "Vínculo deletado com sucesso").data(usuarioDisciplina).build();
@@ -187,7 +187,7 @@ public class UsuarioDisciplinaController {
      * @return ResponseEntity com a lista de vínculos deletados.
      */
     @DeleteMapping("/usuario")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_INSTITUICAO', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> deleteVinculosByUsuarioId(@RequestParam Long idUsuario) {
         List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.deleteVinculosByUsuarioId(idUsuario);
         ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Vínculos do usuário deletados com sucesso").data(usuarioDisciplinas).build();
@@ -200,7 +200,7 @@ public class UsuarioDisciplinaController {
      * @return ResponseEntity com a lista de vínculos deletados.
      */
     @DeleteMapping("/disciplina")
-    @PreAuthorize("hasAnyAuthority('ACESSO_ADMIN', 'ACESSO_COORDENADOR')")
+    @PreAuthorize("hasAnyAuthority('ACESSO_INSTITUICAO', 'ACESSO_COORDENADOR')")
     public ResponseEntity<ApiResponse<List<UsuarioDisciplina>>> deleteVinculosByDisciplinaId(@RequestParam Integer idDisciplina) {
         List<UsuarioDisciplina> usuarioDisciplinas = usuarioDisciplinaService.deleteVinculosByDisciplinaId(idDisciplina);
         ApiResponse<List<UsuarioDisciplina>> response = new ApiResponse.Builder<List<UsuarioDisciplina>>(HttpStatus.OK.value(), "Vínculos da disciplina deletados com sucesso").data(usuarioDisciplinas).build();

@@ -28,6 +28,10 @@ import com.datamonki.igris.grade.dto.GradeDto;
 import com.datamonki.igris.grade.model.Grade;
 import com.datamonki.igris.grade.service.GradeService;
 import com.datamonki.igris.instituicao.model.Coordenacao;
+import com.datamonki.igris.academico.service.MatrizService;
+import com.datamonki.igris.academico.model.Matriz;
+import com.datamonki.igris.academico.dto.MatrizDto;
+import java.util.Optional;
 import com.datamonki.igris.instituicao.service.CoordenacaoService;
 import com.datamonki.igris.microservices.dto.GradeResponse;
 import com.datamonki.igris.microservices.morpheus.MorpheusService;
@@ -59,6 +63,8 @@ public class CoordenadorController {
 	@Autowired
 	private TurmaService turmaService;
 	@Autowired
+	private MatrizService matrizService;
+	@Autowired
 	private GradeService gradeService;
 	@Autowired
 	private SunnyService sunnyService;
@@ -66,7 +72,7 @@ public class CoordenadorController {
 	private MorpheusService morpheusService;
 	@Autowired
 	private RocketService rocketService;
-	
+
 	private static final Logger logger = LoggerFactory.getLogger(CoordenadorController.class);
 
 	// =========== Professor ===========
@@ -212,7 +218,7 @@ public class CoordenadorController {
 	/**
 	 * Retorna as turmas vinculadas à coordenação do coordenador logado.
 	 */
-	@GetMapping("/turmas") // Nome do endpoint mais claro
+	@GetMapping("/turmas")
 	public ResponseEntity<Object> getTurmasDaMinhaCoordenacao(
 			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
 		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(usuarioLogado.getId(),
@@ -230,6 +236,34 @@ public class CoordenadorController {
 			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
 		Turma turma = turmaService.createTurmaComIdInstituicao(turmaDto, usuarioLogado.getIdInstituicao());
 		ApiResponse<Turma> response = ApiResponse.success("Turma criada com sucesso", turma);
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
+	}
+
+	@GetMapping("/matrizes")
+	public ResponseEntity<Object> getMatrizesDaMinhaCoordenacao(
+			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+		// Coordenador pode ver todas as matrizes para montar turmas e grades
+		List<Matriz> matrizes = matrizService.getAllMatrizes();
+		ApiResponse<List<Matriz>> response = ApiResponse.successForList("Matrizes encontradas com sucesso", matrizes);
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
+	@GetMapping("/matriz/turma")
+	public ResponseEntity<Object> getMatrizesByIdTurma(@RequestParam Integer idTurma) {
+		List<Matriz> matrizes = matrizService.getMatrizesByIdTurma(idTurma);
+		ApiResponse<List<Matriz>> response = ApiResponse.successForList("Matrizes encontradas com sucesso", matrizes);
+		return ResponseEntity.status(HttpStatus.OK).body(response);
+	}
+
+	@PostMapping("/matriz/lista")
+	public ResponseEntity<Object> createAllMatrizes(@RequestBody List<MatrizDto> matrizesDto,
+			@AuthenticationPrincipal UsuarioSecurityDto usuarioLogado) {
+		Coordenacao coordenacao = coordenacaoService.getCoordenacaoByIdUsuarioAndInstituicao(usuarioLogado.getId(),
+				usuarioLogado.getIdInstituicao());
+		List<Matriz> matrizes = matrizService.createAllMatrizes(matrizesDto,
+				Optional.of(coordenacao.getIdCoordenacao()));
+		ApiResponse<List<Matriz>> response = ApiResponse.successForList("Grade da turma atualizada com sucesso",
+				matrizes);
 		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 

@@ -33,4 +33,24 @@ public interface AlocacaoGradeRepository extends JpaRepository<AlocacaoGrade, Lo
             @Param("semestre") Integer semestre,
             @Param("idInstituicao") Integer idInstituicao
     );
+
+    @Query("""
+                SELECT DISTINCT a
+                FROM AlocacaoGrade a
+                JOIN FETCH a.matriz m
+                JOIN FETCH m.turma t
+                JOIN FETCH m.disciplina disc
+                JOIN FETCH a.disponibilidade d
+                JOIN FETCH d.diaSemana ds
+                JOIN FETCH d.usuario u
+                JOIN FETCH a.grade g
+                JOIN FETCH g.instituicao i
+                WHERE u.idUsuario = :idUsuario
+                  AND i.idInstituicao = :idInstituicao
+                  AND g.ativo = true
+            """)
+    List<AlocacaoGrade> findAlocacoesAtivasByUsuarioEInstituicao(
+            @Param("idUsuario") Long idUsuario,
+            @Param("idInstituicao") Integer idInstituicao
+    );
 }

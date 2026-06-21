@@ -19,6 +19,12 @@ public interface CoordenadorCursoInstituicaoRepository extends JpaRepository<Coo
 	 */
 	@Query("SELECT cci FROM CoordenadorCursoInstituicao cci WHERE cci.instituicao.idInstituicao = :idInstituicao")
     List<CoordenadorCursoInstituicao> findByInstituicaoId(@Param("idInstituicao") Integer idInstituicao);
+
+	/**
+	 * Busca todos os vínculos de um determinado usuário (coordenador) em uma instituição específica.
+	 */
+	@Query("SELECT cci FROM CoordenadorCursoInstituicao cci WHERE cci.usuario.idUsuario = :idUsuario AND cci.instituicao.idInstituicao = :idInstituicao")
+	List<CoordenadorCursoInstituicao> findByUsuarioIdAndInstituicaoId(@Param("idUsuario") Long idUsuario, @Param("idInstituicao") Integer idInstituicao);
 	
 	/**
 	 * Busca todas as coordenações distintas às quais um usuário está vinculado 

@@ -92,14 +92,26 @@ public class FeedbackServiceImpl implements FeedbackService {
     }
 
     @Override
+    @Transactional
     public List<Feedback> getAll() {
-        return feedbackRepository.findAll();
+        List<Feedback> feedbacks = feedbackRepository.findAll();
+        // Força carregamento dos relacionamentos LAZY antes de fechar a sessão
+        feedbacks.forEach(f -> {
+            if (f.getUsuario() != null) f.getUsuario().getNome();
+            if (f.getCategorias() != null) f.getCategorias().size();
+        });
+        return feedbacks;
     }
 
     @Override
+    @Transactional
     public Feedback getById(Integer idFeedback) {
         verificarId(idFeedback);
-        return feedbackRepository.findById(idFeedback).get();
+        Feedback feedback = feedbackRepository.findById(idFeedback).get();
+        // Força carregamento dos relacionamentos LAZY
+        if (feedback.getUsuario() != null) feedback.getUsuario().getNome();
+        if (feedback.getCategorias() != null) feedback.getCategorias().size();
+        return feedback;
     }
 
     @Override

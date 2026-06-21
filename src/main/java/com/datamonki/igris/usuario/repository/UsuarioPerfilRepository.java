@@ -41,7 +41,7 @@ public interface UsuarioPerfilRepository extends JpaRepository<UsuarioPerfil, In
 	 * @return Lista de UsuarioPerfil ativos (não-comuns).
 	 */
 	@Query("SELECT up FROM UsuarioPerfil up " + "WHERE up.usuario.login = :login " + "AND up.ativo = true "
-			+ "AND up.perfil.idPerfil != 4")
+			+ "AND up.perfil.idPerfil != 5")
 	List<UsuarioPerfil> findPerfisAtivosByUsuarioLogin(@Param("login") String login);
 
 	/**
@@ -125,4 +125,8 @@ public interface UsuarioPerfilRepository extends JpaRepository<UsuarioPerfil, In
 			                      @Param("idInstituicao") Integer idInstituicao,
 			                      @Param("ativo") boolean ativo);
 
+	@Query("SELECT up FROM UsuarioPerfil up JOIN FETCH up.usuario u JOIN FETCH up.perfil p WHERE up.instituicao.idInstituicao = :idInstituicao")
+	List<UsuarioPerfil> findComUsuarioEPerfilByInstituicaoId(@Param("idInstituicao") Integer idInstituicao);
+
+	List<UsuarioPerfil> findByUsuarioIdUsuarioAndInstituicaoIdInstituicao(Long idUsuario, Integer idInstituicao);
 }

@@ -32,8 +32,6 @@ public class SunnyService {
 	@Autowired
 	private SunnyClient sunnyClient;
 	@Autowired
-	private DisponibilidadeRepository dispositivoRepository; // Corrigido para corresponder ao seu uso original
-	@Autowired
 	private DisponibilidadeRepository disponibilidadeRepository;
 	@Autowired
 	private MatrizRepository matrizRepository;
